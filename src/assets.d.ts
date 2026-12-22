@@ -1,5 +1,15 @@
 declare module '@engine/engine.js' {
-  const logistics: { units: [string, string, string, string[][]][] }
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const logistics: {
+    units: [string, string, string, string[][]][]
+    steps: string[][]
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    sim: (...args: any[]) => any
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    markers: any[]
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    create: (...args: any[]) => any
+  }
   export default logistics
 }
 
@@ -14,6 +24,8 @@ declare module '@engine/process/line.js' {
   export const plan: Record<string, any>
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   export function line(): any
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  export function exportStation(...args: any[]): Promise<void>
 }
 
 declare module '@engine/*' {
