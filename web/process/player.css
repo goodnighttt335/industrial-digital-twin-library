@@ -31,7 +31,7 @@
 #stationName{left:17px;gap:9px;font-weight:610;font-size:14px;background:#fffe;padding:6px 12px 6px 6px;border-radius:9px;box-shadow:0 2px 10px #21486e12}
 #stationName span,.stationPin{font:600 12px/1.5 Consolas,monospace}
 #stationName span{background:var(--accent);border-radius:6px;color:white;padding:4px 7px}
-.gesture{right:18px;bottom:20px}
+.gesture{left:50%;right:auto;bottom:8px;transform:translateX(-50%);white-space:nowrap;font-size:11px;opacity:.76}
 .stationPin{position:absolute;z-index:1;transform:translate(-50%,4px);background:white;color:#435d7a;padding:3px 8px;border-radius:7px;box-shadow:0 2px 7px #36577526;border:1px solid #d4e3f2}
 .stationPin.active,.stationPin:hover{background:#1561dd;color:white;border-color:#1561dd}
 .track{padding:11px 17px;gap:9px;background:#fff}
@@ -66,8 +66,9 @@ body.watching{overflow:hidden}
  #page:has(#theater) .mast{position:relative;padding-right:123px}
 }
 @media(max-width:760px){
- .stage{height:clamp(319px,44dvh,485px)}
- .stageTop{inset:9px 9px auto;align-items:flex-start;gap:5px}
+ .stage{display:flex;flex-direction:column;height:clamp(360px,50dvh,520px)}
+ #world{position:relative;inset:auto;flex:1;min-height:0;width:100%}
+ .stageTop{position:relative;inset:auto;flex:none;padding:8px 10px 4px;align-items:flex-start;gap:5px;z-index:2}
  .stageTop>div:first-child{display:grid;gap:1px}
  .stageTop b{font-size:14px;line-height:1.35}
  .stageTop small{font-size:10px}
