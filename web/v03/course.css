@@ -1,0 +1,19 @@
+body{height:auto;display:block;overflow:auto}
+#tabs{gap:12px}#tabs a{padding:11px 18px;white-space:nowrap;border-bottom:3px solid transparent}#tabs .on{color:var(--accent);border-color:currentColor;font-weight:700}
+main{height:clamp(456px,55vh,800px);padding:14px 18px 0}
+#detail{padding:20px;overflow:auto}#detail h2,#quiz h2{margin:6px 0;font-size:21px}
+#detail p,#quiz p{margin:6px 0 14px;color:var(--sub);font-size:14px}
+#detail small,#quiz small,#now{color:var(--accent);font-weight:700;letter-spacing:1px}
+#now{background:var(--panel);padding:6px 10px;border-radius:8px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:12px 0}
+.pair button,.pair div{border:1px solid var(--line);border-radius:8px;text-align:left;padding:8px 10px;font-size:13px}
+.pair div{background:var(--tone)}.pair i{float:right;font-style:normal;font-weight:bold}
+.pair .lit{color:var(--ok);background:var(--green)}
+#transport{margin:12px 18px}#steps{display:grid;grid-template-columns:repeat(4,1fr)}
+#steps button{text-align:center;justify-content:center}
+#quiz{background:var(--panel);margin:0 18px;padding:20px 24px;display:grid;grid-template-columns:1fr 1.2fr;gap:3vw;border-radius:var(--rad);border:1px solid var(--line)}
+#quiz button{margin:3px 5px 3px 0;border:1px solid var(--line);min-width:36px}
+#quiz .done{color:var(--ok);background:var(--green)}
+#steps .picked,.pair .picked,#quiz .picked{background:var(--accent);color:white}
+#quiz h3{margin:10px 0}#quiz #response{margin:8px 0 0;min-height:22px}
+@media(max-width:900px){body{display:flex;flex-direction:column}main{height:auto;display:contents}aside{order:4;margin-inline:10px}#quiz{order:5}footer{order:6}#scene{height:48vh;min-height:320px}aside{height:auto;max-height:none;margin-top:10px}#quiz{display:block;margin:10px}#quiz>div+div{margin-top:14px}#transport{margin:10px}#steps{grid-template-columns:1fr 1fr}#tabs{gap:0}#tabs a{padding:10px;font-size:13px}#detail{padding:14px}body{height:auto;overflow:auto}.transport #step{display:block}.scenefoot{display:flex}#tabs{padding-inline:2%}header .brand{font-size:15px}}

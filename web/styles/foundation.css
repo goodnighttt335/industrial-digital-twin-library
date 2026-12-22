@@ -1,0 +1,115 @@
+/* ---------- 统一映射所有旧页面 CSS 变量 ---------- */
+:root, body, body.fusion, body.night {
+  --bg: var(--t-bg) !important;
+  --fg: var(--t-ink) !important;
+  --ink: var(--t-ink) !important;
+  --sub: var(--t-muted) !important;
+  --line: var(--t-line) !important;
+  --accent: var(--t-accent) !important;
+  --a: var(--t-accent) !important;
+  --pale: var(--t-accent-soft) !important;
+  --wash: var(--t-accent-soft) !important;
+  --teal: var(--t-teal) !important;
+  --amber: var(--t-gold) !important;
+  --st-gold: var(--t-gold) !important;
+  --panel: var(--t-surface) !important;
+  --tone: var(--t-surface-2) !important;
+  --floor: var(--t-bg) !important;
+  --grid: var(--t-grid) !important;
+  --ok: var(--t-teal) !important;
+  --green: var(--t-teal-soft) !important;
+}
+
+html, body {
+  background: var(--t-bg) !important;
+  color: var(--t-ink) !important;
+  -webkit-font-smoothing: antialiased;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- 全局精致细滚动条（彻底替换丑陋原生粗滚动条） ---------- */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--t-scroll) transparent;
+}
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--t-scroll);
+  border-radius: 99px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--t-scroll-hover);
+}
+
+/* ---------- 全局表单控件精修（下拉框 select / 滑块 range） ---------- */
+select {
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  background-color: var(--t-surface) !important;
+  background-image: var(--t-arrow) !important;
+  background-repeat: no-repeat !important;
+  background-position: right 11px center !important;
+  background-size: 12px 12px !important;
+  border: 1px solid var(--t-line-strong) !important;
+  border-radius: 9px !important;
+  color: var(--t-ink) !important;
+  padding: 7px 32px 7px 12px !important;
+  font-size: 13px !important;
+  cursor: pointer;
+  outline: none;
+  transition: border-color 0.15s;
+}
+select:hover, select:focus {
+  border-color: var(--t-accent) !important;
+}
+select option {
+  background: var(--t-surface);
+  color: var(--t-ink);
+}
+
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  border-radius: 99px;
+  background: var(--t-line-strong);
+  outline: none;
+  cursor: pointer;
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: var(--t-accent) !important;
+  border: 2px solid var(--t-surface) !important;
+  box-shadow: 0 0 0 1px var(--t-accent) !important;
+  cursor: pointer;
+}
+
+/* ---------- 统一链接色（彻底消灭暗底刺眼亮蓝 #115bcd） ---------- */
+a, .scope a, .machineBox a, .uses a, .libraryFoot a,
+dialog a, .link, .product, .unit, .headrow a, .crumb a,
+.source, .checks b, .eyeline, .catalog small, .intro small,
+#lotresult button, td button, .sources summary, .uses summary {
+  color: var(--t-accent) !important;
+}
+a:hover, .uses a:hover, .machineBox a:hover {
+  color: var(--t-accent-hover) !important;
+}
+h1, h2, h3 {
+  color: var(--t-ink) !important;
+}
+p {
+  color: var(--t-ink-2) !important;
+}
+small, footer, .crumb, .meta small, .sectionline span {
+  color: var(--t-muted) !important;
+}

@@ -1,0 +1,845 @@
+/* ---------- 6. library.html 顶部工具条、收藏路线与导出表格按钮精修对齐 ---------- */
+.toolbar {
+  display: flex;
+  align-items: center !important;
+  gap: 12px !important;
+  min-height: 54px !important;
+  padding: 6px 0 !important;
+}
+.toolbar .find {
+  width: min(380px, 48%) !important;
+  margin-left: auto !important;
+}
+.toolbar .find input {
+  height: 36px !important;
+  padding: 0 38px 0 36px !important;
+  border-radius: 10px !important;
+  font-size: 13px !important;
+}
+.toolbar .find:before {
+  top: 11px !important;
+  left: 13px !important;
+}
+.toolbar .find:after {
+  top: 22px !important;
+  left: 23px !important;
+}
+.toolbar .find kbd {
+  top: 7px !important;
+  right: 10px !important;
+  height: 22px;
+  line-height: 20px;
+  font-size: 11px;
+  color: var(--t-muted);
+  border-color: var(--t-line-strong) !important;
+  background: var(--t-surface);
+}
+#page:has(#theater) .mast {
+  padding-right: 0 !important;
+}
+#page:has(#theater) .mast .title {
+  margin: 0 !important;
+  display: flex !important;
+  align-items: center;
+  gap: 12px;
+}
+#page:has(#theater) .mast:has(.title button) .title button,
+.title button[data-fav] {
+  position: static !important;
+  height: 34px !important;
+  padding: 0 13px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px;
+  border-radius: 9px !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  border: 1px solid var(--t-line-strong) !important;
+  background: var(--t-surface) !important;
+  color: var(--t-ink) !important;
+  margin-left: auto;
+}
+.title button[data-fav]:hover {
+  border-color: var(--t-accent) !important;
+  color: var(--t-accent) !important;
+}
+@media (min-width: 1100px) {
+  #page:has(#theater) .mast {
+    justify-content: space-between;
+  }
+  #page:has(#theater) .mast .routes {
+    margin-left: auto;
+  }
+}
+.switch {
+  display: flex !important;
+  align-items: center !important;
+  gap: 20px !important;
+  margin: 8px 0 14px !important;
+  border-bottom: 1px solid var(--t-line) !important;
+}
+.switch .export {
+  margin-left: auto !important;
+  margin-bottom: 6px !important;
+  height: 32px !important;
+  padding: 0 12px !important;
+  border-radius: 8px !important;
+  border: 1px solid var(--t-line-strong) !important;
+  background: var(--t-surface) !important;
+  color: var(--t-ink-2) !important;
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  border-bottom: 1px solid var(--t-line-strong) !important;
+}
+.switch .export:hover {
+  border-color: var(--t-accent) !important;
+  color: var(--t-accent) !important;
+}
+
+.field, .explain, #lotresult, .checks a, th, .signals, .card, .box {
+  background: var(--t-surface-2) !important;
+  color: var(--t-ink-2) !important;
+  border-color: var(--t-line) !important;
+}
+.signals .on {
+  background: var(--t-teal-soft) !important;
+  color: var(--t-teal) !important;
+}
+.switch {
+  border-bottom: 1px solid var(--t-line) !important;
+}
+.switch .here {
+  border-color: var(--t-accent) !important;
+  color: var(--t-accent) !important;
+}
+#inspect {
+  border-top: 2px solid var(--t-accent) !important;
+}
+h2 em, .code {
+  background: var(--t-accent-soft) !important;
+  color: var(--t-accent) !important;
+}
+
+/* 弹窗（工位三维预览）精致布局 */
+dialog.machineBox {
+  width: min(94vw, 920px) !important;
+  max-height: 90dvh !important;
+  padding: 20px 24px 18px !important;
+  border-radius: 18px !important;
+  box-shadow: 0 24px 64px rgba(10, 16, 28, 0.24) !important;
+}
+html[data-theme="dark"] dialog.machineBox {
+  box-shadow: 0 28px 72px rgba(0, 0, 0, 0.6) !important;
+}
+.mb-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.mb-titles small {
+  display: block;
+  font-size: 12px;
+  color: var(--t-muted) !important;
+  margin-bottom: 2px;
+}
+.mb-titles h2 {
+  margin: 0 !important;
+  font-size: 20px !important;
+  line-height: 1.25;
+}
+dialog.machineBox .exit {
+  float: none !important;
+  width: 34px;
+  height: 34px;
+  padding: 0 !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px !important;
+  line-height: 1;
+  flex-shrink: 0;
+}
+dialog.machineBox .machineStage {
+  height: min(52vh, 470px) !important;
+  border: 1px solid var(--t-line) !important;
+  border-radius: 14px !important;
+  overflow: hidden;
+}
+.mb-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+}
+.mb-flow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--t-ink-2);
+  padding: 6px 12px;
+  border-radius: 9px;
+  background: var(--t-surface-2);
+  border: 1px solid var(--t-line);
+}
+.mb-flow em {
+  font-style: normal;
+  color: var(--t-accent);
+  font-weight: 700;
+}
+.mb-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.mb-actions button,
+.mb-actions a.mb-link {
+  height: 34px !important;
+  padding: 0 13px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border-radius: 9px !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  line-height: 1 !important;
+  text-decoration: none !important;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.mb-actions .motion {
+  background: var(--t-accent) !important;
+  border: 1px solid var(--t-accent) !important;
+  color: var(--t-accent-ink) !important;
+}
+.mb-actions .resetView,
+.mb-actions .exportGLB,
+.mb-actions a.mb-link {
+  background: var(--t-surface-2) !important;
+  border: 1px solid var(--t-line-strong) !important;
+  color: var(--t-ink) !important;
+}
+.mb-actions .resetView:hover,
+.mb-actions .exportGLB:hover,
+.mb-actions a.mb-link:hover {
+  border-color: var(--t-accent) !important;
+  color: var(--t-accent) !important;
+}
+dialog.machineBox .uses {
+  margin-top: 14px !important;
+  padding: 12px 0 0 !important;
+  gap: 8px 14px !important;
+  font-size: 12.5px !important;
+}
+dialog.machineBox .uses summary {
+  padding: 4px 10px;
+  border-radius: 7px;
+  background: var(--t-surface-2);
+  border: 1px solid var(--t-line);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+dialog.machineBox .uses summary:hover {
+  border-color: var(--t-accent);
+}
+
+dialog, dialog.favoritesBox, dialog.machineBox, #hits {
+  background: var(--t-surface) !important;
+  color: var(--t-ink) !important;
+  border: 1px solid var(--t-line-strong) !important;
+}
+dialog .exit, dialog .close {
+  background: var(--t-surface-2) !important;
+  color: var(--t-ink) !important;
+  border: 1px solid var(--t-line-strong) !important;
+  border-radius: 9px !important;
+}
+dialog .exit:hover, dialog .close:hover {
+  border-color: var(--t-accent) !important;
+  color: var(--t-accent) !important;
+}
+#hits a {
+  color: var(--t-ink) !important;
+}
+#hits a:hover {
+  background: var(--t-accent-soft) !important;
+}
+.machineStage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.machineStage canvas {
+  position: relative;
+  z-index: 2;
+}
+/* Interlocking paths from the Liangye mark. No minimum display duration. */
+.machineStage .st-loader{
+ position:absolute;inset:0;z-index:4;display:grid;place-items:center;
+ background:var(--t-stage-bg);color:var(--t-ink);pointer-events:none;
+}
+.ly-reveal{
+ display:flex;flex-direction:column;align-items:center;opacity:0;
+ animation:lyAppear .22s ease-out .14s forwards;
+}
+.ly-reveal svg{width:clamp(74px,11vh,104px);height:auto;overflow:visible}
+.ly-reveal .ly-guide{stroke:var(--t-line-strong);opacity:.54}
+.ly-ink,.ly-brass{stroke:var(--t-accent);stroke-dasharray:100;animation:lyTrace 2.25s cubic-bezier(.55,0,.26,1) infinite both}
+.ly-brass{stroke:#aa7534;animation-delay:.15s}
+html[data-theme=dark] .ly-ink{stroke:#ebf3ff}
+html[data-theme=dark] .ly-brass{stroke:#dfba80}
+.machineStage .ly-reveal strong{font:700 17px/1.5 "Microsoft YaHei",sans-serif;letter-spacing:.23em;padding-left:.23em;color:var(--t-ink)}
+.machineStage .ly-reveal span{font:12px/1.65 "Microsoft YaHei",sans-serif;letter-spacing:.1em;margin:5px 0 13px;color:var(--t-muted)}
+.ly-reveal i{width:118px;height:2px;border-radius:4px;background:var(--t-line-strong);overflow:hidden}
+.ly-reveal i:after{content:"";display:block;height:100%;width:55%;background:linear-gradient(90deg,transparent,var(--t-accent),transparent);animation:lySweep 1.6s ease-in-out infinite}
+@keyframes lyAppear{to{opacity:1}}
+@keyframes lyTrace{0%{stroke-dashoffset:100}36%,72%{stroke-dashoffset:0}100%{stroke-dashoffset:-100}}
+@keyframes lySweep{from{transform:translateX(-100%)}to{transform:translateX(185%)}}
+@media(prefers-reduced-motion:reduce){
+ .ly-reveal,.ly-ink,.ly-brass,.ly-reveal i:after{animation:none;opacity:1}
+}
+.machineBox .mb-actions button:disabled,.machineBox .resetView:disabled{opacity:.55;cursor:wait}
+
+.uses {
+  border-top: 1px solid var(--t-line) !important;
+  color: var(--t-muted) !important;
+}
+.uses a {
+  padding: 5px 10px !important;
+  border-radius: 7px;
+  background: var(--t-surface-2);
+  border: 1px solid var(--t-line);
+  margin: 2px 4px 2px 0;
+  text-decoration: none;
+}
+.uses a:hover {
+  border-color: var(--t-accent);
+  background: var(--t-accent-soft);
+}
+/* V11 · 工位检查与目录（保持与 01 阿尔卑斯冷瓷 / 03 黑曜香槟金 统一） */
+html[data-theme=light]{--t-muted:#64748b;--t-bg:#f3f5f9;--t-accent:#183a6e;--t-accent-hover:#10294e;--t-accent-soft:rgba(24,58,110,0.09)}
+html[data-theme=dark]{--t-muted:#8c8980;--t-ink-2:#cac3b4;--t-ink:#f1ece0;--t-accent:#caaf7e;--t-accent-hover:#dcc59b;--t-accent-soft:rgba(202,175,126,0.15)}
+html:has(dialog[open]){overflow:hidden}
+html:has(.shell){scroll-padding-top:90px}
+body :is(button,a,input,summary,select):focus-visible{outline:2px solid var(--t-accent);outline-offset:2px}
+body .shell .sample,body .shell>aside,body .shell .scope,body .shell .intro,body:has(.shell) header.unified{box-shadow:0 2px 6px #152e4c08!important;border-radius:12px!important}
+body .shell .sample:hover{border-color:var(--t-accent)!important;box-shadow:0 6px 15px #14315d12!important}
+body .shell .treeSectorBtn.chosen,body .shell .treeRoutes .chosen,body #links .chosen{background:var(--t-accent-soft)!important;color:var(--t-accent)!important;box-shadow:inset 3px 0 var(--t-accent);font-weight:700}
+#links .treeSub>button[data-atlas]{display:block;text-align:left;font-size:13px;width:100%;padding:10px;color:var(--t-ink-2);border-radius:6px}
+#links .treeSub>button[data-atlas]:hover{background:var(--t-surface-2)}
+.trainingNote{padding:14px 18px;line-height:1.6;background:var(--t-accent-soft);border-radius:10px;color:var(--t-ink-2);margin-top:20px}
+.trainingNote button{margin-left:8px;font-weight:600;color:var(--t-accent)!important}
+body .shell .routes a.openTour{background:var(--t-accent-soft)!important;color:var(--t-accent)!important;border:1px solid var(--t-line-strong)!important}
+body dialog.stationDialog.machineBox{width:min(94vw,1080px)!important;padding:0!important;overscroll-behavior:contain}
+body dialog::backdrop{background:#0c1b3299;backdrop-filter:blur(4px)}
+.stationDialog .mb-head{position:sticky;top:0;z-index:4;background:var(--t-surface);align-items:center;padding:18px 22px;margin:0;border-bottom:1px solid var(--t-line)}
+.stationDialog .mb-titles h2{margin-top:4px!important;font-size:22px!important}
+.stationDialog .exit{background:var(--t-surface-2)!important;color:var(--t-ink)!important;border-radius:50%!important}
+.stationBody{display:grid;grid-template-columns:minmax(0,1fr) 292px;gap:22px;padding:20px 22px}
+.previewPane{min-width:0}
+body dialog.stationDialog.machineBox .machineStage{height:clamp(270px,53dvh,510px)!important;border-radius:10px!important}
+.stationDialog .mb-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%}
+.stationDialog .mb-actions button{box-shadow:none!important;height:38px!important;padding:0 4px!important}
+.stationInfo{max-height:calc(clamp(270px,53dvh,510px) + 52px);overflow:auto;min-width:0;padding:2px 4px}
+.stationInfo h3{font-size:15px;color:var(--t-ink);margin:0 0 12px}
+.materialPath{display:grid;grid-template-columns:auto 1fr;gap:16px 14px;align-items:baseline;margin:0 0 16px;font-size:15px;color:var(--t-ink)}
+.materialPath small{background:var(--t-surface-2);color:var(--t-muted)!important;padding:2px 9px;border-radius:5px;font-weight:600}
+.materialPath small:nth-child(3){background:var(--t-teal-soft);color:var(--t-teal)!important}
+body dialog .stationInfo a.mb-link,body dialog .stationInfo .uses>a,body dialog .stationInfo .uses>button{display:flex;align-items:center;justify-content:center;min-height:42px;width:100%;margin:0;padding:8px!important;font-size:14px;line-height:1.5;border-radius:8px;box-sizing:border-box;text-decoration:none!important;font-weight:600}
+body dialog .stationInfo a.mb-link{background:var(--t-accent)!important;color:var(--t-accent-ink)!important;font-size:14px}
+body dialog .stationInfo a.mb-link:hover{background:var(--t-accent-hover)!important}
+body dialog .stationInfo .uses{display:grid;gap:10px;margin:18px 0 0;padding:14px 0 0;grid-template-columns:minmax(0,1fr)}
+body dialog .stationInfo .uses>a,body dialog .stationInfo .uses>button{background:var(--t-accent-soft)!important;color:var(--t-accent)!important;border:1px solid var(--t-line-strong)!important}
+body dialog .stationInfo .uses>:is(a,button):hover{border-color:var(--t-accent)!important}
+.stationInfo .uses strong{font-size:13px;color:var(--t-muted)}
+.stationInfo .uses details summary{white-space:normal;line-height:1.7}
+.stationInfo .uses details a{width:100%;box-sizing:border-box}
+@media(max-width:940px){
+body:has(.shell) header.unified{border-radius:0!important}
+body .shell .crumb{height:auto!important;flex-wrap:wrap!important;gap:8px!important;padding-block:8px;line-height:1.6}
+body .shell .crumb a{margin-left:0!important}
+body .shell .crumb a.film{margin-left:auto!important}
+body .shell .scope{gap:10px!important;padding:14px!important}
+body .shell .scope h1{font-size:19px!important}
+body .shell .scope>a{font-size:13px!important}
+body .shell .switch{display:flex;flex-wrap:wrap;gap:4px!important;justify-content:space-between;align-items:center;height:auto!important}
+body .shell .switch button{flex:none!important;font-size:13px!important;padding:9px 2px!important;white-space:nowrap}
+body .shell .switch button.export{margin:0 0 4px auto!important;padding:6px 10px!important}
+}
+@media(max-width:800px){
+body dialog.stationDialog.machineBox{width:96vw!important;max-width:96vw;max-height:96dvh!important}
+.stationDialog .mb-head{padding:12px 14px}
+.stationDialog .mb-titles h2{font-size:18px!important}
+.stationBody{display:block;padding:12px}
+body dialog.stationDialog.machineBox .machineStage{height:clamp(200px,34dvh,340px)!important}
+.stationInfo{max-height:none;overflow:visible;padding:14px 0 0}
+.stationInfo h3{display:none}
+.materialPath{gap:8px;font-size:14px;margin-bottom:12px}
+.stationDialog .mb-actions button{font-size:12px!important}
+body dialog .stationInfo .uses{gap:7px;margin-top:10px;padding-top:10px}
+.stationDialog .mb-bar{margin-top:8px}
+}
+@media(max-width:580px){
+body .shell .crumb{font-size:0!important}
+body .shell .crumb :is(a,button){font-size:12px!important}
+body .shell .crumb button[data-atlas="sector:-1"]{display:none}
+body .shell .switch button[data-mode]{font-size:12px!important}
+body .shell .switch button.export{font-size:12px!important}
+body .shell .families{gap:10px;font-size:13px}
+body .shell .families button{margin:0;padding:7px}
+}
+@media(prefers-reduced-motion:reduce){.shell *{transition:none!important;scroll-behavior:auto!important}}
+/* 共用行业目录 */
+@media(min-width:941px){
+body .shell>aside,body .shell>.rail{width:288px!important;padding:16px 12px!important}
+body:not(.rail-collapsed) .shell>main{margin-left:317px!important}
+body.rail-collapsed .shell>aside{visibility:hidden}
+}
+.shell aside :is(#links,#tree){padding:0 4px 18px 0!important;scrollbar-width:thin;scrollbar-gutter:stable;overscroll-behavior:contain}
+.shell aside .treeGroups,.shell aside .treeSub,.shell aside .treeRoutes{display:block;min-width:0;border:0;padding:0;margin:0}
+.shell aside .treeGroup{margin:0;border-bottom:1px solid var(--t-line);padding:3px 0}
+.shell aside .treeGroup>summary{font-size:14px;color:var(--t-ink);height:42px;padding:0 6px;gap:10px}
+.shell aside .treeGroup>summary i{font:12px "Microsoft YaHei",sans-serif;letter-spacing:0;color:var(--t-muted)}
+.shell aside .treeCaret{display:block;flex:0 0 7px;height:7px;width:7px;font-size:0;margin:0 4px 0 1px;border-top:1.6px solid currentColor;border-right:1.6px solid currentColor;transform:rotate(45deg);color:var(--t-muted)}
+.shell aside details[open]>summary>.treeCaret{transform:rotate(135deg);color:var(--t-accent);margin-top:-3px}
+.shell aside .treeSector>summary{padding:0!important;gap:0!important;min-height:37px;margin:1px 0}
+.shell aside .treeSector>summary>.treeCaret{margin-left:7px;margin-right:9px}
+.shell aside :is(#tree,#links) :is(.treeSectorBtn,.treeSectorLink){display:grid!important;grid-template-columns:22px minmax(0,1fr) auto;gap:5px!important;align-items:center;min-height:36px;padding:6px!important;line-height:1.4;margin:0!important}
+.shell aside :is(#tree,#links) :is(.treeSectorBtn,.treeSectorLink) span{font:500 13px/1.5 "Microsoft YaHei",sans-serif;color:inherit!important;text-align:left}
+.shell aside :is(#tree,#links) :is(.treeSectorBtn,.treeSectorLink) i{min-width:19px;font:11px/18px Consolas,monospace;text-align:center;background:var(--t-surface-2);color:var(--t-muted)!important;border-radius:5px}
+.shell aside :is(#tree,#links) :is(.treeSectorBtn,.treeSectorLink).chosen{box-shadow:none!important;background:var(--t-accent-soft)!important;color:var(--t-accent)!important}
+.shell aside :is(#tree,#links) .chosen i{background:var(--t-surface);color:var(--t-accent)!important}
+.shell aside :is(#tree,#links) .chosen span{font-weight:700!important}
+.shell aside #links .lessonSector{margin-left:22px!important;width:calc(100% - 22px)!important}
+.shell aside .treeRoutes{margin:4px 0 9px 33px;border-left:1px solid var(--t-line-strong);padding-left:9px}
+ .shell aside #links .lineLabel{display:flex;align-items:center;gap:7px;min-height:38px;font:600 13px/1.5 "Microsoft YaHei",sans-serif;color:var(--t-ink-2);padding:6px!important;margin:2px 0}
+.shell aside #links .lineLabel i{flex:none;font:11px "Microsoft YaHei",sans-serif;color:var(--t-muted)!important}
+.shell aside #links .equipmentRoute[open]>.lineLabel{color:var(--t-accent)}
+.shell aside #links .equipmentRoute+.equipmentRoute{border-top:1px solid var(--t-line);margin-top:5px;padding-top:3px}
+.shell aside #links .equipmentRoute button.treeSubEquip{padding-left:23px!important}
+@media(max-width:940px){.shell aside #links .lineLabel{min-height:44px}}
+.shell aside #links button.treeSubEquip,.shell aside #tree .treeRoutes a{display:flex!important;align-items:center;gap:10px;min-height:33px;margin:1px 0!important;padding:5px 6px!important;font-size:13px!important;line-height:1.45!important;color:var(--t-ink-2)!important;text-align:left;justify-content:flex-start}
+.shell aside #links button.treeSubEquip span{font-size:13px!important;color:inherit!important;overflow:hidden;text-overflow:ellipsis}
+.shell aside #links button.treeSubEquip small{color:var(--t-muted);font:12px Consolas,monospace}
+.shell aside #links button.treeSubEquip:is(:hover,[aria-current]),.shell aside #tree .treeRoutes a:hover{background:var(--t-surface-2)!important;color:var(--t-accent)!important}
+.shell aside #tree .treeRoutes a.chosen{color:var(--t-accent)!important}
+@media(max-width:940px){
+.shell aside #links button.treeSubEquip,.shell aside #tree .treeRoutes a,.shell aside .treeSector>summary{min-height:40px}
+}
+.shell aside :is(.rheading,.railTitle){display:flex;align-items:center;gap:10px;padding:0!important;margin:0 5px 14px!important;font:700 17px/26px "Microsoft YaHei",sans-serif;justify-content:flex-start}
+.shell aside :is(.rheading,.railTitle) small{font:12px "Microsoft YaHei",sans-serif;color:var(--t-muted);margin-left:auto}
+.shell aside :is(.rheading,.railTitle) button{margin-left:0;width:30px!important}
+.shell aside .rs,.shell aside #filter{margin:0 0 10px!important;box-sizing:border-box;width:100%;min-height:40px;height:40px;padding:0 12px!important;font:13px "Microsoft YaHei",sans-serif;border-radius:8px!important;background:var(--t-surface-2)!important;border:1px solid var(--t-line)!important}
+.shell aside .rs input#tree{margin:0!important;outline:none!important;padding:0!important;height:36px!important;background:transparent!important;border:0!important;box-shadow:none!important}
+.shell aside .rs svg{width:16px;height:16px;color:var(--t-muted)}
+.shell aside :is(#links,#tree) :is(.allSectors,.everything){width:100%;padding:8px!important;line-height:21px!important;font-size:13px!important;border-radius:7px!important;font-weight:600}
+.emptySaved{padding:20px;background:var(--t-surface-2);border-radius:12px;color:var(--t-ink)}
+.emptySaved p{color:var(--t-muted);margin:8px 0 16px;line-height:1.8}
+.favoritesBox .emptySaved a{display:inline-block;margin:3px;padding:8px 12px;background:var(--t-surface);color:var(--t-accent)!important;border-radius:7px}
+
+.favoritesBox .emptySaved{margin-top:20px}
+/* One surface for the disclosure and its navigation target. */
+.shell aside .treeSector>summary:has(>.chosen){background:var(--t-accent-soft)!important;color:var(--t-accent)}
+.shell aside :is(#tree,#links) .treeSector>summary>:is(.treeSectorBtn,.treeSectorLink){
+ align-self:stretch;transform:none!important;transition:none!important;background:transparent!important;box-shadow:none!important
+}
+.shell aside .treeSector>summary:hover>.treeCaret{color:var(--t-accent)}
+
+/* 移动端目录关闭按钮绝对居中 + 禁止遗留悬停位移污染 */
+#close {
+  width: 30px !important;
+  min-width: 30px !important;
+  height: 30px !important;
+  min-height: 30px !important;
+  padding: 0 !important;
+  line-height: 1 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border-radius: 50% !important;
+  transform: none !important;
+}
+#close:hover {
+  background: var(--t-accent-soft) !important;
+  color: var(--t-accent) !important;
+  transform: none !important;
+}
+/* v03 工作台沉浸模式消除顶栏空隙，确保底栏完整显示 */
+body.legacyScene {
+  padding-top: 0 !important;
+}
+body.legacyScene #tabs {
+  padding-left: 72px !important;
+}
+body.legacyScene .shell, body.legacyScene main {
+  padding-top: 0 !important;
+}
+
+/* ==========================================================================
+   V130 · 正式主题精修层（01 阿尔卑斯冷瓷 日间 × 03 黑曜香槟金 夜间）
+   ========================================================================== */
+html, body {
+  font-family: "HarmonyOS Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif !important;
+  -webkit-font-smoothing: antialiased;
+}
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 99990;
+  pointer-events: none;
+  opacity: 0.018;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+html[data-theme="dark"] body::after {
+  opacity: 0.028;
+}
+h1, h2, h3, .hero h1, .industry h1, .stationHeading h1, .stationReadout h2 {
+  font-family: "HarmonyOS Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif !important;
+  color: var(--t-ink) !important;
+  letter-spacing: -0.02em;
+}
+
+/* 顶栏：悬浮磨砂胶囊 + 纯净胶囊导航（彻底清除旧 border-bottom 弧线残留） */
+@media (min-width: 941px) {
+  body header.unified,
+  body > header:not(.unified) {
+    border-radius: 999px !important;
+    background: var(--t-glass) !important;
+    border: 1px solid var(--t-line) !important;
+    box-shadow: var(--t-shadow) !important;
+    backdrop-filter: blur(24px) saturate(165%) !important;
+    -webkit-backdrop-filter: blur(24px) saturate(165%) !important;
+    padding-inline: 18px 12px !important;
+  }
+  html[data-theme="dark"] body header.unified,
+  html[data-theme="dark"] body > header:not(.unified) {
+    backdrop-filter: blur(24px) saturate(140%) !important;
+    -webkit-backdrop-filter: blur(24px) saturate(140%) !important;
+  }
+}
+header.unified nav {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+}
+html body header.unified nav a,
+html body header.unified nav a.current,
+html body header.unified nav a:hover {
+  height: 34px !important;
+  padding: 0 14px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  border-radius: 999px !important;
+  border: 0 !important;
+  border-bottom: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+  line-height: 1 !important;
+  transition: background 0.16s ease, color 0.16s ease;
+}
+html body header.unified nav a {
+  color: var(--t-muted) !important;
+  background: transparent !important;
+}
+html body header.unified nav a.current,
+html body header.unified nav a:hover {
+  color: var(--t-accent) !important;
+  background: var(--t-accent-soft) !important;
+  font-weight: 600 !important;
+}
+header.unified #bookmarks,
+.st-icon-toggle,
+#stThemeToggle,
+#night {
+  border-radius: 999px !important;
+  border: 1px solid var(--t-line) !important;
+  background: var(--t-surface-2) !important;
+  color: var(--t-ink) !important;
+}
+header.unified #bookmarks:hover,
+.st-icon-toggle:hover,
+#stThemeToggle:hover,
+#night:hover {
+  border-color: var(--t-line-strong) !important;
+  color: var(--t-accent) !important;
+  background: var(--t-accent-soft) !important;
+}
+
+/* 左侧悬浮栏 & 主内容卡片统一圆角、阴影与边框语言 */
+@media (min-width: 941px) {
+  body .shell > aside,
+  body .shell > .rail {
+    background: var(--t-glass) !important;
+    backdrop-filter: blur(24px) saturate(165%) !important;
+    -webkit-backdrop-filter: blur(24px) saturate(165%) !important;
+    border: 1px solid var(--t-line) !important;
+    border-radius: var(--t-radius) !important;
+    box-shadow: var(--t-shadow) !important;
+  }
+  html[data-theme="dark"] body .shell > aside,
+  html[data-theme="dark"] body .shell > .rail {
+    backdrop-filter: blur(24px) saturate(140%) !important;
+    -webkit-backdrop-filter: blur(24px) saturate(140%) !important;
+  }
+}
+body .shell .sample,
+body .shell .scope,
+body .shell .intro,
+.hero, .industry, .sectorHero, .card, .meta, .panel, #deck, #timeline, .routeCard, .highlight, .highlights > a {
+  background: var(--t-surface) !important;
+  border: 1px solid var(--t-line) !important;
+  border-radius: var(--t-radius) !important;
+  box-shadow: var(--t-shadow) !important;
+}
+.hero {
+  background: var(--t-hero-bg) !important;
+}
+body .shell .sample:hover,
+.highlights > a:hover,
+.card:hover {
+  border-color: var(--t-line-strong) !important;
+  box-shadow: var(--t-shadow) !important;
+}
+html[data-theme="dark"] .treeRoutes a.chosen,
+html[data-theme="dark"] .rail #links .treeRoutes button.treeSubEquip.chosen,
+html[data-theme="dark"] .rail button.chosen,
+.treeRoutes a.chosen,
+.rail #links .treeRoutes button.treeSubEquip.chosen,
+.rail button.chosen {
+  background: var(--t-accent-soft) !important;
+  color: var(--t-accent) !important;
+  border-radius: 10px !important;
+}
+button.primary, button.solid, .primary, .cta, #lookup button, .actions a:first-child,
+#tour {
+  background: var(--t-accent) !important;
+  color: var(--t-accent-ink) !important;
+  border-color: var(--t-accent) !important;
+  border-radius: 999px !important;
+  box-shadow: none !important;
+}
+button.primary:hover, button.solid:hover, .primary:hover, .cta:hover, #lookup button:hover {
+  background: var(--t-accent-hover) !important;
+  border-color: var(--t-accent-hover) !important;
+}
+input[type="search"], input[type="text"], #filter, #lookup input {
+  background-color: var(--t-surface-2) !important;
+  border: 1px solid var(--t-line) !important;
+  border-radius: 12px !important;
+  color: var(--t-ink) !important;
+}
+input[type="search"]:focus, input[type="text"]:focus, #filter:focus, #lookup input:focus {
+  border-color: var(--t-accent) !important;
+  outline: none !important;
+}
+input[type="range"] {
+  accent-color: var(--t-accent) !important;
+}
+input[type="range"]::-webkit-slider-thumb {
+  background: var(--t-accent) !important;
+  border-color: var(--t-surface) !important;
+}
+
+/* 炼油 / 叠片机 / 化工 / E-204 统一舞台与控件 */
+body.hxScene {
+  padding-top: 0 !important;
+  background: var(--t-bg) !important;
+  color: var(--t-ink) !important;
+}
+body.hxScene main {
+  height: 100dvh !important;
+}
+body.hxScene .stage,
+body.refine #stage,
+body.stacklab #display {
+  background: var(--t-stage-bg) !important;
+}
+body.hxScene .hxActions {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 5px;
+  margin-bottom: 14px;
+}
+body.hxScene .hxActions :is(a, button) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 28px;
+  padding: 0 9px;
+  font-size: 11.5px;
+  white-space: nowrap;
+  border-radius: 999px;
+  border: 1px solid var(--t-line);
+  background: var(--t-surface-2);
+  color: var(--t-ink-2) !important;
+  transition: border-color .15s, color .15s, background .15s;
+}
+body.hxScene .hxActions :is(a, button):hover {
+  border-color: var(--t-line-strong);
+  background: var(--t-accent-soft);
+  color: var(--t-accent) !important;
+}
+body.hxScene .hxActions #hxTheme {
+  width: 28px !important;
+  height: 28px !important;
+  flex: 0 0 28px;
+  padding: 0 !important;
+  margin-left: auto;
+}
+body.hxScene .controls {
+  bottom: 42px !important;
+}
+body.hxScene .legend {
+  bottom: 14px !important;
+}
+@media (max-width: 940px) {
+  body.hxScene main {
+    height: auto !important;
+  }
+}
+body.hxScene > header {
+  background: var(--t-glass) !important;
+  border-bottom: 1px solid var(--t-line) !important;
+  color: var(--t-ink) !important;
+  backdrop-filter: blur(22px) saturate(155%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(155%) !important;
+}
+body.hxScene > header a,
+body.hxScene > header button {
+  color: var(--t-ink-2) !important;
+  border-color: var(--t-line) !important;
+  border-radius: 999px !important;
+}
+body.hxScene > header a:hover,
+body.hxScene > header button:hover {
+  color: var(--t-accent) !important;
+  background: var(--t-accent-soft) !important;
+  border-color: var(--t-line-strong) !important;
+}
+body.hxScene .head,
+body.hxScene .head span,
+body.hxScene .head .kicker {
+  text-shadow: none !important;
+  color: var(--t-muted) !important;
+}
+body.hxScene .head h1 {
+  color: var(--t-ink) !important;
+  text-shadow: none !important;
+}
+body.hxScene .switch,
+body.hxScene .controls,
+body.hxScene #tag,
+body.stacklab #bar,
+body.refine .views,
+body.refine .caption {
+  background: var(--t-glass) !important;
+  border: 1px solid var(--t-line) !important;
+  border-radius: var(--t-radius) !important;
+  color: var(--t-ink) !important;
+  box-shadow: var(--t-shadow) !important;
+  backdrop-filter: blur(22px) saturate(155%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(155%) !important;
+}
+body.hxScene .switch,
+body.hxScene .controls {
+  border-radius: 999px !important;
+}
+body.hxScene .controls label {
+  border-left-color: var(--t-line) !important;
+  color: var(--t-ink-2) !important;
+}
+body.hxScene .controls button,
+body.hxScene .switch button {
+  color: var(--t-muted) !important;
+  border-radius: 999px !important;
+}
+body.hxScene .controls button:hover,
+body.hxScene .switch button:hover {
+  color: var(--t-accent) !important;
+  background: var(--t-accent-soft) !important;
+}
+body.hxScene button.on {
+  background: var(--t-accent) !important;
+  color: var(--t-accent-ink) !important;
+  font-weight: 600 !important;
+}
+body.hxScene #tag {
+  background: var(--t-accent) !important;
+  color: var(--t-accent-ink) !important;
+  border-color: transparent !important;
+  border-radius: 999px !important;
+}
+body.hxScene aside {
+  background: var(--t-surface) !important;
+  border-left: 1px solid var(--t-line) !important;
+  color: var(--t-ink) !important;
+}
+body.hxScene .item {
+  background: var(--t-surface-2) !important;
+  border: 1px solid transparent !important;
+  border-radius: 12px !important;
+  color: var(--t-ink) !important;
+}
+body.hxScene .item code,
+body.hxScene .eye {
+  color: var(--t-muted) !important;
+}
+body.hxScene .item.sel {
+  border-color: var(--t-accent) !important;
+  background: var(--t-accent-soft) !important;
+  box-shadow: inset 3px 0 var(--t-accent) !important;
+  color: var(--t-ink) !important;
+}
+body.hxScene .item.sel code,
+body.hxScene .item.off .eye {
+  color: var(--t-accent) !important;
+}
+body.hxScene #detail {
+  border-top-color: var(--t-line) !important;
+}
+body.hxScene #detail strong,
+body.hxScene .controls output,
+body.hxScene #auto,
+body.hxScene aside footer a {
+  color: var(--t-accent) !important;
+}
+body.hxScene #detail p,
+body.hxScene #detail small,
+body.hxScene aside footer {
+  color: var(--t-ink-2) !important;
+}
+body.hxScene #focus,
+body.hxScene #alone,
+body.hxScene #clear,
+body.hxScene #natural {
+  border-color: var(--t-line) !important;
+  border-radius: 999px !important;
+  color: var(--t-ink) !important;
+}
+body.hxScene #focus:hover,
+body.hxScene #alone:hover,
+body.hxScene #clear:hover,
+body.hxScene #natural:hover {
+  border-color: var(--t-line-strong) !important;
+  background: var(--t-accent-soft) !important;
+  color: var(--t-accent) !important;
+}
+body.hxScene .legend {
+  color: var(--t-muted) !important;
+}
+@media (max-width: 940px) {
+  body.hxScene > header {
+    border-radius: 0 !important;
+  }
+}

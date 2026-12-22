@@ -1,0 +1,33 @@
+html body header.unified .st-header-actions :is(.lyGit,[data-ly]){
+ display:inline-flex;gap:7px;justify-content:center;align-items:center;height:34px;min-width:34px;padding:0 8px;
+ color:var(--fg);background:transparent;box-shadow:none;border:0;border-radius:10px;text-decoration:none;font:600 13px system-ui;cursor:pointer;white-space:nowrap
+}
+html body header.unified .st-header-actions :is(.lyGit,[data-ly]):hover{background:var(--soft);color:var(--accent)}
+html body .lyFeedback,#stationRoot.floatView .stationReadout .lyFeedback{display:inline-flex;width:auto;background:transparent;border:0;padding:4px 0;color:var(--accent);cursor:pointer;font:600 13px system-ui;box-shadow:none}
+#stationRoot .lyFeedback{margin-top:12px}
+html body .lyFeedback:hover{text-decoration:underline}
+#lyDialog,#lyToast{--paper:#fff;--text:#15263c;--dim:#53657e;--tint:#eef4fa;--primary:#154980;--inverse:white}
+[data-theme=dark] :is(#lyDialog,#lyToast){--paper:#151f2e;--text:#eff6ff;--dim:#bccbdf;--tint:#233348;--primary:#a9d2ff;--inverse:#102136}
+html body #lyDialog{
+ position:fixed;inset:0;margin:auto;padding:clamp(20px,4vw,32px);max-height:88dvh;width:min(490px,94vw);height:fit-content;
+ overflow:auto;background:var(--paper);color:var(--text);border:0;border-radius:22px;box-sizing:border-box;
+ box-shadow:0 22px 90px #102a4833;font:14px/1.7 system-ui,sans-serif;text-align:left
+}
+#lyDialog::backdrop{background:#0e22374d;backdrop-filter:blur(5px)}
+#lyDialog .lyHead,#lyDialog .lyRow{display:flex;align-items:center;gap:10px;font-weight:650}
+#lyDialog .lyHead button{margin-left:auto;font-size:20px;padding:0;width:34px;height:34px}
+#lyDialog h2{font:700 25px/1.4 system-ui;margin:22px 0 8px;color:inherit}
+#lyDialog h3{font:650 16px system-ui;margin:20px 0 4px;color:inherit}
+#lyDialog p{color:var(--dim);font-size:14px;margin:6px 0 14px;line-height:1.75}
+#lyDialog a{color:var(--primary);font-weight:600}
+#lyDialog :is(button,textarea,select){border:0;border-radius:11px;background:var(--tint);color:var(--text);padding:10px 14px;font:inherit;cursor:pointer;box-sizing:border-box}
+#lyDialog :is(textarea,select){width:100%;display:block;margin:6px 0 16px}
+#lyDialog textarea{height:125px;resize:vertical;cursor:text}
+#lyDialog .lyPrimary{background:var(--primary);color:var(--inverse);flex:1;font-weight:600}
+#lyDialog button:hover{filter:brightness(.92)}
+#lyDialog .lyStats{display:grid;grid-template-columns:repeat(4,1fr);padding:14px 0;text-align:center;background:var(--tint);border-radius:14px;font-size:12px}
+#lyDialog .lyStats b{display:block;font:700 22px/1.4 system-ui;color:var(--primary)}
+#lyDialog .lyRow{margin-top:22px}
+#lyToast:not(:empty){position:fixed;z-index:99999;top:12%;left:50%;transform:translateX(-50%);background:var(--text);color:var(--paper);padding:11px 18px;border-radius:14px;font:14px system-ui;pointer-events:none;width:max-content;max-width:85vw}
+@media(max-width:1050px){.lyGit span{display:none}header.unified .st-header-actions{gap:2px}}
+@media(max-width:760px){html body header.unified .st-header-actions :is(.lyGit,[data-ly=about]){display:none}#lyDialog .lyStats{font-size:11px}}

@@ -1,0 +1,90 @@
+.stackEntry{display:flex;align-items:center;gap:12px 24px;flex-wrap:wrap;padding:20px;margin:18px 0;background:var(--t-accent-soft);border-radius:12px;text-decoration:none}
+.stackEntry b{font-size:18px}.stackEntry span{color:var(--t-ink-2);font-size:14px}.stackEntry strong{margin-left:auto}
+/* Device detail occupies the catalogue's main column. */
+.shell main.stationPage{padding:0 24px 20px}
+.stationPage .stationCrumb,.stationHeading,.stationNav,.stationTools{display:flex;align-items:center;gap:12px}
+.stationPage .stationCrumb{height:auto;min-height:44px;margin:0;line-height:1.4;color:var(--t-muted)}
+.stationPage .stationCrumb a,.stationPage .stationCrumb button{font-size:13px;margin:0!important;color:var(--t-ink-2)!important}
+.stationNav{margin-left:auto;font-size:13px}
+.stationNav b,.stationHeading code{font:600 13px Consolas,monospace;color:var(--t-muted)}
+.stationPage .stationNav button,.stationTools button{padding:8px 12px;background:var(--t-surface);color:var(--t-ink);border:1px solid var(--t-line-strong);border-radius:7px;font-size:13px;white-space:nowrap;cursor:pointer}
+.stationPage button:disabled{opacity:.42;cursor:default}
+.stationPage button:enabled:hover{border-color:var(--t-accent);color:var(--t-accent)!important}
+.stationHeading{padding:12px 0 19px}
+.stationHeading h1{font-size:clamp(22px,2vw,32px);margin:0;line-height:1.3;color:var(--t-ink)}
+.stationHeading code{padding:4px 8px;background:var(--t-surface-3);border-radius:5px}
+.stationPage .stationHeading .bookmark{position:static;margin-left:auto;flex-shrink:0}
+.stationDesk{display:grid;grid-template-columns:minmax(0,1fr) clamp(260px,21vw,352px);gap:26px;align-items:start}
+.stationViewer{position:relative;min-width:0;background:var(--t-surface);overflow:hidden;border:1px solid var(--t-line);border-radius:12px;display:flex;flex-direction:column;height:max(435px,calc(100dvh - 232px))}
+.stationViewer .machineStage{height:auto;flex:1;min-height:0;border-radius:0}
+.stationViewer:fullscreen{width:100%;height:100%;border:0;border-radius:0}
+.stationTools{padding:12px;gap:9px;border-top:1px solid var(--t-line)}
+.stationTools input{flex:1;min-width:45px;width:0;accent-color:var(--t-accent)}
+.stationPage .stationTools button.motion,.stationPage .stationReadout .mb-link{background:var(--t-accent)!important;color:var(--t-accent-ink)!important;border-color:var(--t-accent);text-decoration:none}
+.stationPage .stationTools button.motion:hover,.stationPage .stationReadout .mb-link:hover{background:var(--t-accent-hover)!important;color:var(--t-accent-ink)!important}
+.stationReadout{padding:10px 0 24px;color:var(--t-ink);min-width:0;font-size:14px}
+.stationReadout small,.stationReadout dt{color:var(--t-muted)!important;font-size:13px}
+.stationReadout h2{margin:8px 0 18px;font-size:22px}
+.stationReadout dl{display:grid;grid-template-columns:46px 1fr;gap:15px 10px;align-items:baseline;border-block:1px solid var(--t-line-strong);padding:20px 0;margin:0;line-height:1.5}
+.stationReadout dd{margin:0;font-weight:600;font-size:16px}
+.stationReadout .product{color:var(--t-teal)}
+.checkNote{margin:22px 0;line-height:1.7}
+.checkNote p{margin:5px 0 0;color:var(--t-ink-2)}
+.stationReadout .mb-link{display:block;text-align:center;padding:13px 10px;font-weight:600;border-radius:8px}
+.stationReadout .uses{border:none!important;display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin:0;padding:10px 0}
+.stationReadout .uses>strong{display:none}
+.stationPage .stationReadout .uses>:is(a,button){display:block;background:var(--t-accent-soft)!important;color:var(--t-accent)!important;font-size:14px;text-align:center;border:1px solid var(--t-line-strong);margin:0;padding:10px!important;font-weight:600}
+.stationReadout .uses details{border-top:1px solid var(--t-line);padding-top:13px;margin-top:5px}
+.stationReadout .uses details a{display:block;font-size:13px}
+.stationPage .uses summary{color:var(--t-ink-2)!important;font-size:13px}
+.shell aside #links button.treeSubEquip[aria-current=page]{color:var(--t-accent)!important;background:var(--t-accent-soft)!important;box-shadow:none!important;font-weight:650!important}
+@media(max-width:1140px){
+.shell main.stationPage{padding-inline:14px}
+.stationDesk{gap:16px;grid-template-columns:minmax(0,1fr) 240px}
+.stationTools{flex-wrap:wrap;gap:6px}
+.stationTools button{padding:9px 7px}
+.stationTools input{order:-1;width:100%;flex-basis:100%}
+}
+@media(max-width:800px){
+.stationDesk{display:block}
+.stationViewer{height:max(390px,54dvh)}
+.stationReadout{padding-top:22px}
+.stationPage .stationCrumb>a,.stationPage .stationCrumb>span{display:none}
+.stationHeading{padding:8px 0 14px}
+.stationPage .stationNav{gap:6px}
+.stationPage .stationNav button{padding:8px 6px}
+.stationNav b{font-size:11px}
+.stationPage .stationCrumb{gap:4px!important}
+.stationTools{justify-content:space-between;padding:9px}
+.stationTools button{font-size:12px;padding:9px 6px}
+}
+@media(max-width:460px){.stationPage .stationCrumb .mobile{font-size:0!important}.stationHeading h1{font-size:20px}.stationHeading code{font-size:11px}.stationPage .stationNav button{font-size:12px!important}}
+@media(max-width:365px){.stationNav b{display:none}.stationTools{gap:3px}.stationTools button{padding-inline:4px}}
+/* Process equipment shares the station viewer, controls and readout. */
+.unitDesk [hidden]{display:none!important}
+.unitDesk [data-ui=transport]{display:contents}
+.unitDesk .unitView,.unitDesk .opLegend{position:absolute;z-index:2;display:flex;align-items:center;gap:9px}
+.unitDesk .unitView{right:14px;top:12px}
+.unitDesk .unitView :is(button,select){font-size:13px!important;background-color:transparent!important;border-color:transparent!important;padding-block:6px!important;color:var(--t-ink)!important}
+.unitDesk .unitView [aria-pressed=true]{color:var(--t-accent)!important}
+.unitDesk .opLegend{bottom:13px;left:16px;pointer-events:none;color:var(--t-ink-2);font-size:12px;gap:16px}
+.unitDesk .opLegend small{display:none}
+.unitDesk .opLegend span:before{display:inline-block;content:"";width:7px;height:7px;border-radius:50%;background:#0cb6d8;margin-right:6px}
+.unitDesk .opLegend span+span:before{background:#ff883d}
+.unitDesk .unitHeading,.unitDesk [data-ui=balance] label{display:flex;align-items:center;justify-content:space-between;min-height:36px;margin:16px 0 8px}
+.unitDesk .unitHeading button,.unitDesk .unitView button{cursor:pointer;font:inherit;background:none;color:var(--t-accent);padding:6px}
+.unitDesk [data-ui=parts]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.unitDesk [data-ui=parts] button{padding:10px 3px;border:1px solid var(--t-line-strong);border-radius:7px;color:var(--t-ink);background:var(--t-surface);font:inherit;cursor:pointer}
+.unitDesk [data-ui=parts] button.on{background:var(--t-accent-soft);border-color:var(--t-accent);color:var(--t-accent);font-weight:600}
+.unitDesk .checkNote .mb-link{width:100%;cursor:pointer;margin-top:14px}
+.unitDesk [data-ui=balance] input{width:100%;accent-color:var(--t-accent)}
+.unitDesk #values{color:var(--t-ink-2);font-size:13px;line-height:1.9}
+.unitDesk .stationTools .resetView{margin-left:auto}
+@media(max-width:640px){.unitDesk .stationTools{justify-content:flex-start;gap:6px}.unitDesk .stationTools button{flex:1;padding:7px 5px}.unitDesk .opLegend{bottom:7px;left:10px}}
+.shell aside #links .equipmentRoute[data-route^="native-"] button.treeSubEquip small{min-width:49px!important;width:49px!important;flex:0 0 49px!important;white-space:nowrap;text-align:left!important}
+.shell aside #links .equipmentRoute[data-route^="native-"] button.treeSubEquip{gap:6px!important;padding-left:12px!important}
+body #app .stationPage #stationRoot:has(.unitDesk) .stationHeading{padding-right:0}
+@media(min-width:801px){.unitCards:has(>article:only-child){grid-template-columns:minmax(0,1fr)!important}
+.unitCards:has(>article:only-child) .sample .inspect{display:flex;align-items:center;text-align:left;width:100%}
+.unitCards:has(>article:only-child) .sample .render{flex:0 0 26%;height:128px}
+.unitCards:has(>article:only-child) .sample .meta{flex:1;min-width:0}}

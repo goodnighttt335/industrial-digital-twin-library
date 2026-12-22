@@ -1,0 +1,219 @@
+/* ---------- 3. 修复截图 2：.library .scope 拥挤排版与下方区域分隔 ---------- */
+.library .scope {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 18px 24px !important;
+  padding: 22px 26px !important;
+  margin-bottom: 22px !important;
+  background: var(--t-surface) !important;
+  border: 1px solid var(--t-line) !important;
+  border-radius: 16px !important;
+  box-shadow: var(--t-shadow) !important;
+  flex-wrap: wrap;
+}
+.library .scope > div:first-child {
+  min-width: 150px;
+}
+.library .scope h1 {
+  margin: 4px 0 0 !important;
+  font-size: 24px !important;
+  line-height: 1.25 !important;
+}
+.library .scope #lookup {
+  flex: 1 1 240px !important;
+  min-width: 0 !important;
+  max-width: 420px !important;
+  margin: 0 0 0 auto !important;
+  padding: 5px 6px 5px 14px !important;
+  border-radius: 11px !important;
+  box-shadow: none !important;
+}
+.library .scope #lookup button {
+  padding: 8px 18px !important;
+  border-radius: 8px !important;
+}
+.library .scope > a {
+  padding: 9px 14px;
+  border-radius: 9px;
+  border: 1px solid var(--t-line-strong);
+  background: var(--t-surface-2);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  text-decoration: none;
+}
+.library .scope > a:hover {
+  border-color: var(--t-accent);
+}
+.nothing {
+  margin-top: 8px !important;
+  padding: 26px 24px !important;
+  border-radius: 14px !important;
+  background: var(--t-surface) !important;
+  border: 1px dashed var(--t-line-strong) !important;
+  color: var(--t-ink-2) !important;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+/* ---------- 4. equipment.html & 通用卡片、按钮 ---------- */
+.hero {
+  background: var(--t-hero-bg) !important;
+  border: 1px solid var(--t-line) !important;
+  border-radius: 18px !important;
+  color: var(--t-ink) !important;
+}
+.hero .eyebrow {
+  color: var(--t-accent) !important;
+}
+.orbit {
+  border-color: var(--t-line-strong) !important;
+  box-shadow: none !important;
+}
+.terms button, .suggestion button, .library .terms a {
+  background: var(--t-surface) !important;
+  border: 1px solid var(--t-line-strong) !important;
+  color: var(--t-ink-2) !important;
+}
+.terms button:hover, .suggestion button:hover {
+  border-color: var(--t-accent) !important;
+  color: var(--t-accent) !important;
+}
+.render {
+  background: var(--t-stage-bg) !important;
+}
+.render span {
+  color: var(--t-muted) !important;
+}
+.bookmark {
+  background: var(--t-surface) !important;
+  border-color: var(--t-line-strong) !important;
+  color: var(--t-muted) !important;
+}
+.suggestion, .journey {
+  background: var(--t-surface) !important;
+  border-color: var(--t-line) !important;
+  color: var(--t-ink-2) !important;
+}
+.question b {
+  background: var(--t-accent-soft) !important;
+  color: var(--t-accent) !important;
+}
+
+article, .mapbox, .tablecard, .sources, .intro,
+.issue, .library .lessons a, .sample,
+.pane, .readout, .barset, main > aside, #transport, #quiz {
+  background: var(--t-surface) !important;
+  border: 1px solid var(--t-line) !important;
+  border-radius: var(--t-radius) !important;
+  box-shadow: var(--t-shadow);
+  color: var(--t-ink) !important;
+}
+.intro {
+  background: var(--t-hero-bg) !important;
+}
+.hotHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 16px;
+  flex-wrap: wrap;
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--t-line);
+}
+.hotHead b {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--t-ink);
+  letter-spacing: 0.02em;
+}
+.hotHead span {
+  font-size: 12.5px;
+  color: var(--t-muted);
+}
+.highlights {
+  margin-top: 10px !important;
+}
+.highlights a {
+  background: var(--t-surface) !important;
+  border: 1px solid var(--t-line) !important;
+  border-radius: var(--t-radius) !important;
+}
+.highlights a strong {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.highlights a strong em {
+  font-style: normal;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 99px;
+  background: var(--t-accent-soft);
+  color: var(--t-accent);
+  line-height: 1.4;
+}
+.highlights a:hover, .sample:hover {
+  border-color: var(--t-accent) !important;
+}
+
+/* 次级按钮统一 */
+.routes a, .routes [data-group], .title button, .play button,
+.tablecard .row button, .balance button, .families button, .uses button,
+#tools button, #moments button, .chips button, #answers button,
+.barset button, .tools button, .scenefoot button, .transport button,
+#steps button, header .right button, header .right a, .machineBox .exportGLB {
+  background: var(--t-surface-2) !important;
+  border: 1px solid var(--t-line-strong) !important;
+  color: var(--t-ink) !important;
+  border-radius: 9px !important;
+}
+.routes a:hover, #tools button:hover, #moments button:hover, .chips button:hover,
+.tools button:hover, .scenefoot button:hover, #steps button:hover, header .right button:hover {
+  border-color: var(--t-accent) !important;
+  color: var(--t-accent) !important;
+}
+
+/* 主强调按钮统一 */
+.routes .active, .routes .selected, .download,
+.library .heroModel b, #lookup button, .machineBox .motion, .machineBox .resetView,
+.barset button.start, .transport button.start, header .right button.accent,
+#moments button.on, .chips button.on, #tools button.on, .tools button.on, #steps button.on,
+.tools .activated, .track [data-play], .track [data-play]:hover,
+#stationName span, .stationPin.active, .stationPin:hover {
+  background: var(--t-accent) !important;
+  border-color: var(--t-accent) !important;
+  color: var(--t-accent-ink) !important;
+  box-shadow: 0 2px 8px rgba(17, 24, 39, 0.18) !important;
+  font-weight: 650 !important;
+}
+
+/* 特色深色条（总览横幅 / E-204 / 课程入口） */
+.through, .hxFeature, .lessonLink {
+  background: var(--t-banner-bg) !important;
+  color: var(--t-banner-ink) !important;
+  border: 1px solid var(--t-line) !important;
+  border-radius: 14px !important;
+}
+.through h1, .through h2, .through h3, .through strong,
+.hxFeature strong, .lessonLink h3 {
+  color: var(--t-banner-ink) !important;
+}
+.through p, .hxFeature span, .lessonLink p {
+  color: var(--t-banner-ink) !important;
+  opacity: 0.84;
+}
+.through small, .through b, .hxFeature small, .lessonLink small {
+  color: var(--t-banner-sub) !important;
+}
+.lessonLink strong {
+  background: var(--t-banner-ink) !important;
+  color: #101826 !important;
+}

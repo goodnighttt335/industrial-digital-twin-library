@@ -1,0 +1,501 @@
+/* ---------- 2. 悬浮式左侧导航栏（桌面端：独立圆角毛玻璃浮卡，无底部截断） ---------- */
+@media (min-width: 941px) {
+  .shell {
+    display: block !important;
+    max-width: none !important;
+  }
+  .shell > aside,
+  .shell > .rail {
+    position: fixed !important;
+    top: 84px !important;
+    bottom: 16px !important;
+    left: 16px !important;
+    width: 268px !important;
+    height: auto !important;
+    z-index: 30;
+    border-radius: 16px !important;
+    border: 1px solid var(--t-line) !important;
+    background: var(--t-surface) !important;
+    box-shadow: 0 12px 32px rgba(17, 24, 39, 0.08) !important;
+    padding: 18px 12px 14px !important;
+    overflow: hidden;
+    display: flex !important;
+    flex-direction: column;
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+  }
+  html[data-theme="dark"] .shell > aside,
+  html[data-theme="dark"] .shell > .rail {
+    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.42) !important;
+  }
+  .shell > main,
+  .shell > .browser {
+    margin-left: 300px !important;
+    width: auto !important;
+    min-width: 0;
+    transition: margin-left 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  body.rail-collapsed .shell > aside,
+  body.rail-collapsed .shell > .rail {
+    transform: translateX(calc(-100% - 24px)) !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+    width: 268px !important;
+    padding: 18px 12px 14px !important;
+    border: 1px solid var(--t-line) !important;
+  }
+  body.rail-collapsed .shell > main,
+  body.rail-collapsed .shell > .browser {
+    margin-left: 0 !important;
+  }
+}
+
+/* 顶栏升级为真正的固定悬浮磨砂玻璃条 + 顶部防透字渐隐遮罩 */
+@media (min-width: 941px) {
+  body::before {
+    content: "";
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 42px;
+    z-index: 35;
+    pointer-events: none;
+    background: linear-gradient(180deg, var(--t-bg) 0%, var(--t-bg) 42%, transparent 100%);
+  }
+  body header.unified {
+    position: fixed !important;
+    top: 12px !important;
+    left: 16px !important;
+    right: 16px !important;
+    z-index: 40;
+    margin: 0 !important;
+    height: 58px !important;
+    border-radius: 14px !important;
+    border: 1px solid var(--t-line) !important;
+    background: var(--t-glass) !important;
+    backdrop-filter: blur(18px) saturate(140%);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    box-shadow: 0 10px 28px rgba(17, 24, 39, 0.08) !important;
+  }
+  html[data-theme="dark"] body header.unified {
+    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.44) !important;
+  }
+  .shell {
+    padding-top: 82px !important;
+  }
+  /* 同步适配 v03/index.html 与 v03/course.html 悬浮磨砂顶栏 */
+  body > header:not(.unified) {
+    position: fixed !important;
+    top: 12px !important;
+    left: 16px !important;
+    right: 16px !important;
+    z-index: 40;
+    height: 56px !important;
+    border-radius: 14px !important;
+    border: 1px solid var(--t-line) !important;
+    background: var(--t-glass) !important;
+    backdrop-filter: blur(18px) saturate(140%);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    box-shadow: 0 10px 28px rgba(17, 24, 39, 0.08) !important;
+  }
+  html[data-theme="dark"] body > header:not(.unified) {
+    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.44) !important;
+  }
+  body:not(.hxScene):not(.legacyScene):has(> header:not(.unified)) {
+    padding-top: 78px !important;
+  }
+}
+
+.shell > aside,
+.rail {
+  background: var(--t-surface) !important;
+  border-right: 1px solid var(--t-line) !important;
+  color: var(--t-ink) !important;
+}
+.rail h4, .rheading {
+  color: var(--t-ink) !important;
+}
+.railHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 4px !important;
+}
+.rail button.railReset {
+  width: auto !important;
+  padding: 2px 8px !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  border-radius: 6px !important;
+  color: var(--t-accent) !important;
+  background: var(--t-accent-soft) !important;
+  line-height: 1.5;
+}
+.rail button.railReset:hover {
+  opacity: 0.85;
+}
+.hero .copy {
+  min-width: 0;
+  padding-right: 18px !important;
+}
+.hero #lookup {
+  max-width: 100%;
+  min-width: 0;
+}
+.hero #lookup button {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+.rail button,
+#tree a {
+  color: var(--t-ink-2) !important;
+  background: transparent !important;
+}
+.rail button:hover,
+#tree a:hover {
+  background: var(--t-surface-2) !important;
+  color: var(--t-ink) !important;
+}
+.rail button span, .rail button i, #tree a small, #tree i {
+  color: var(--t-muted) !important;
+}
+.rail button.chosen,
+.rail button.chosen:hover,
+#tree .chosen,
+#tree .chosen:hover {
+  background: var(--t-accent-soft) !important;
+  color: var(--t-accent) !important;
+  box-shadow: none !important;
+  border-radius: 8px !important;
+  font-weight: 650 !important;
+}
+#tree {
+  padding-left: 2px !important;
+  padding-right: 4px !important;
+  overflow-x: hidden !important;
+}
+.rail button.chosen span, .rail .chosen svg {
+  color: var(--t-accent) !important;
+}
+/* 左侧折叠分组行业树 */
+.treeGroups {
+  margin: 4px 0 10px 8px;
+  padding-left: 8px;
+  border-left: 1px solid var(--t-line);
+  display: grid;
+  gap: 4px;
+}
+.treeGroup summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 8px;
+  border-radius: 8px;
+  cursor: pointer;
+  color: var(--t-ink-2);
+  font-size: 13px;
+  user-select: none;
+  transition: background 0.14s, color 0.14s;
+}
+.treeGroup summary::-webkit-details-marker {
+  display: none;
+}
+.treeGroup summary:hover {
+  background: var(--t-surface-2);
+  color: var(--t-ink);
+}
+.treeGroup summary b {
+  font-weight: 600;
+}
+.treeGroup summary i {
+  margin-left: auto;
+  font-style: normal;
+  font: 500 11.5px Consolas, "Microsoft YaHei", sans-serif;
+  color: var(--t-muted);
+}
+.treeCaret {
+  display: inline-block;
+  width: 12px;
+  text-align: center;
+  font-size: 15px;
+  line-height: 1;
+  color: var(--t-muted);
+  transition: transform 0.16s ease;
+}
+.treeGroup[open] > summary .treeCaret {
+  transform: rotate(90deg);
+  color: var(--t-accent);
+}
+.treeSub {
+  display: grid;
+  gap: 1px;
+  padding: 2px 0 4px 6px;
+}
+.treeSub a {
+  padding: 6px 9px !important;
+  font-size: 13px !important;
+}
+.treeCases {
+  margin-top: 8px !important;
+  padding-top: 10px !important;
+  border-top: 1px solid var(--t-line);
+  border-radius: 0 !important;
+}
+.treeEmpty {
+  margin: 6px 8px;
+  font-size: 12.5px;
+  color: var(--t-muted);
+}
+
+/* 桌面端左侧导航栏一键折叠/展开（悬浮位移逻辑在上方 @media min-width:941px 中统一控制） */
+.st-rail-toggle {
+  flex-shrink: 0;
+}
+@media (max-width: 940px) {
+  .st-rail-toggle {
+    display: none !important;
+  }
+}
+
+/* 二级行业可展开子菜单 */
+.treeSector summary {
+  padding: 4px 6px !important;
+  gap: 4px !important;
+}
+.treeSectorLink,
+.treeSectorBtn {
+  display: flex !important;
+  align-items: center;
+  gap: 7px;
+  flex: 1;
+  min-width: 0;
+  width: auto !important;
+  padding: 4px 6px !important;
+  border-radius: 7px !important;
+  text-decoration: none;
+  text-align: left;
+  color: var(--t-ink-2) !important;
+  background: transparent !important;
+  border: 0 !important;
+}
+.treeSectorLink:hover,
+.treeSectorBtn:hover {
+  background: var(--t-surface-2) !important;
+  color: var(--t-ink) !important;
+}
+.treeSectorLink.chosen,
+.treeSectorBtn.chosen {
+  background: var(--t-accent-soft) !important;
+  color: var(--t-accent) !important;
+  font-weight: 650;
+}
+.treeSectorLink small,
+.treeSectorBtn small {
+  font: 600 11.5px Consolas, monospace;
+  color: var(--t-muted);
+  min-width: 18px;
+}
+.treeSectorLink span,
+.treeSectorBtn span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+}
+.treeSectorLink i,
+.treeSectorBtn i {
+  margin-left: auto;
+  font-style: normal;
+  font: 500 11px Consolas, monospace;
+  color: var(--t-muted);
+}
+/* 统一 library.html (.treeRoutes a) 与 equipment.html (.treeRoutes button.treeSubEquip) 二级子项样式 */
+.treeRoutes {
+  margin: 2px 0 6px 14px;
+  padding-left: 10px;
+  border-left: 1px solid var(--t-line);
+  display: grid;
+  gap: 2px;
+}
+.treeRoutes a,
+.rail #links .treeRoutes button.treeSubEquip,
+button.treeSubEquip {
+  display: block !important;
+  box-sizing: border-box !important;
+  width: 100% !important;
+  height: 30px !important;
+  min-height: 30px !important;
+  padding: 0 10px !important;
+  margin: 0 !important;
+  font: 500 12.5px/30px "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif !important;
+  text-align: left !important;
+  text-decoration: none !important;
+  border-radius: 7px !important;
+  border: 0 !important;
+  background: transparent !important;
+  color: var(--t-ink-2) !important;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.14s ease, color 0.14s ease;
+}
+.treeRoutes a:hover,
+.rail #links .treeRoutes button.treeSubEquip:hover,
+button.treeSubEquip:hover {
+  background: var(--t-surface-2) !important;
+  color: var(--t-ink) !important;
+}
+.treeRoutes a.chosen,
+.rail #links .treeRoutes button.treeSubEquip.chosen,
+.rail #links .treeRoutes button.treeSubEquip[aria-current="page"] {
+  background: var(--t-accent-soft) !important;
+  color: var(--t-accent) !important;
+  font-weight: 650 !important;
+  box-shadow: none !important;
+}
+#links {
+  overflow-x: hidden !important;
+}
+.treeSector[open] > summary .treeCaret {
+  transform: rotate(90deg);
+  color: var(--t-accent);
+}
+
+/* 行业子级卡片总览页 (#sector/13 .. #sector/43) */
+.sectorHero {
+  margin-bottom: 18px;
+}
+.sectorHead {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.sectorActions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.sectorLink {
+  padding: 8px 14px;
+  border-radius: 9px;
+  border: 1px solid var(--t-line-strong);
+  background: var(--t-surface);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.sectorLink:hover {
+  border-color: var(--t-accent);
+}
+.sectorGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+  gap: 16px;
+}
+.sectorCard {
+  padding: 0 !important;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: border-color 0.16s, transform 0.16s;
+}
+.sectorCard:hover {
+  border-color: var(--t-accent) !important;
+  transform: translateY(-2px);
+}
+.sectorThumb {
+  position: relative;
+  height: 184px;
+  background: var(--t-stage-bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  overflow: hidden;
+  border-bottom: 1px solid var(--t-line);
+}
+.sectorThumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+.sectorThumb em {
+  position: absolute;
+  top: 10px;
+  left: 12px;
+  font-style: normal;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 99px;
+  background: var(--t-surface);
+  border: 1px solid var(--t-line-strong);
+  color: var(--t-accent);
+}
+.sectorBody {
+  padding: 16px 18px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+}
+.sectorTitle h3 {
+  margin: 0;
+  font-size: 17px;
+}
+.sectorFlow {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--t-teal);
+}
+.sectorQ {
+  margin: 0;
+  font-size: 13px;
+  color: var(--t-muted) !important;
+  line-height: 1.55;
+}
+.sectorLinks {
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid var(--t-line);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.sectorLinks a {
+  font-size: 12.5px;
+  font-weight: 600;
+  text-decoration: none;
+  padding: 5px 10px;
+  border-radius: 7px;
+  background: var(--t-surface-2);
+  border: 1px solid var(--t-line);
+}
+.sectorLinks a.primaryLink {
+  background: var(--t-accent) !important;
+  border-color: var(--t-accent) !important;
+  color: var(--t-accent-ink) !important;
+}
+
+/* 搜索框与输入框 */
+#filter, .find input, #findCase, .rs, #lookup, .weights input {
+  background: var(--t-surface-2) !important;
+  border: 1px solid var(--t-line-strong) !important;
+  color: var(--t-ink) !important;
+}
+.rs input, #lookup input {
+  color: var(--t-ink) !important;
+}
+.rs input::placeholder, #lookup input::placeholder, #filter::placeholder, .find input::placeholder {
+  color: var(--t-muted) !important;
+}
