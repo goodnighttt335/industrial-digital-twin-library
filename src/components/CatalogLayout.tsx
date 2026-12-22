@@ -1,3 +1,4 @@
+import DirectoryCover from './DirectoryCover'
 import HeaderBar from './HeaderBar'
 type Props = {
   section: string
@@ -171,7 +172,7 @@ export default function CatalogLayout(props: Props) {
                     </div>
                     <a href="stack/index.html#run" className="heroModel">
                       <span className="orbit" />
-                      <img
+                      <DirectoryCover featured variant="cards"
                         src={section === 'training' ? 'v03/assembly.webp' : 'v03/hero.webp'}
                         alt="双头叠片机"
                       />
