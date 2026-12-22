@@ -1,4 +1,4 @@
-import { loadLine, showRetry } from './loadLine'
+import { failureMessage, loadLine, showRetry } from './loadLine'
 import * as TwinUI from '../main'
 import { processBook } from '../../web/process/routes'
 import { industries, z } from './data'
@@ -142,10 +142,12 @@ export function start(scope: PageScope) {
           playing = false
           time = saved.time
         }
+        let rendering = false
         try {
           const host = $('world')
-          const TwinEngine = await loadLine(r.id, () => ticket === generation)
+          const TwinEngine = await loadLine(r.id, () => ticket === generation, host)
           if (ticket !== generation || !TwinEngine) return
+          rendering = true
           engine = TwinEngine.line()
           engine.attach($('world'), r.id, n, pick, one)
           engine.setTheme?.(getEngineTheme())
@@ -163,7 +165,7 @@ export function start(scope: PageScope) {
           playing = false
           update()
           $('machineNote').textContent = '三维未就绪，仍可查看工序和台账。'
-          showRetry($('world'), '三维加载失败，请检查网络或硬件加速')
+          showRetry($('world'), failureMessage(error, rendering))
           return
         }
         raf = requestAnimationFrame(loop)
