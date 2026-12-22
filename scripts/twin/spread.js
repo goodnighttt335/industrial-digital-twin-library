@@ -36,7 +36,7 @@ export function spreadCell(cell,collect){
    if(!bins.has(key))bins.set(key,new T.Box3())
    bins.get(key).union(box)
    const role=instanceRoles.get(o)?.[i]||mechanism(o)
-   rows.push({o,i,start,inverse,box,key,role})
+   rows.push({o,i,start,inverse,box,key,role,moving:root===cell.m})
   }
  })
  const bounds=new T.Box3()
@@ -61,6 +61,18 @@ export function spreadCell(cell,collect){
   if(row.role==='panel')dir=V(.52,.15,.68)
   if(row.role==='belt')dir=V(0,.33,0)
   if(row.role==='motor')dir=V(dir.x*.42,.47,.88)
+  if(row.role==='guard')dir=V(0,.22,-.62)
+  if(row.role==='gauge')dir=V(dir.x*.35,.48,.48)
+  if(row.role==='manifold')dir=V(0,.16,.76)
+  if(row.role==='piping')dir=V(dir.x*.55,.52,dir.z*.45)
+  if(row.role==='flange')dir=V(dir.x*.4,.36,dir.z*.4)
+  if(row.role==='filter')dir=V(dir.x*.42,.62,0)
+  if(row.role==='gantry')dir=V(0,.78,0)
+  if(row.role==='press')dir=V(0,.88,0)
+  if(row.role==='sensor')dir=V(0,.82,.25)
+  if(row.role==='head')dir=V(0,.92,.18)
+  if(row.role==='fillhead')dir=V(0,.72,.24)
+  if(row.role==='bearing')dir=V(dir.x*.58,.08,dir.z*.38)
   dir=cell.zones?.get(row.o)?.[row.i]?.clone()||dir
   collect?.(row,dir)
   row.offset=dir.applyMatrix3(row.inverse);row.delay=delay

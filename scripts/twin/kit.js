@@ -43,6 +43,7 @@ export function rod(p,c,a,d,r=.04){
  o.quaternion.setFromUnitVectors(V(0,1,0),v.sub(u).normalize());return o
 }
 export function pipe(p,c,pts,r=.07){
+ if(!mechanism(p)){const _r=group(p);_r.userData.mechanism='piping';p=_r}
  for(let i=1;i<pts.length;i++){
   rod(p,c,pts[i-1],pts[i],r)
   if(i<pts.length-1)mesh(p,c,cached('round',()=>new T.SphereGeometry(1,16,12)),...pts[i]).scale.setScalar(r)
@@ -110,6 +111,7 @@ export function panel(p,x,y,z){
  for(let j=0;j<3;j++)cy(m,[green,gold,'#d64426'][j],0,.55+j*.069,0,.041,.066)
 }
 export function rail(p,x,y,z,len,posts=4){
+ if(!mechanism(p)){const _r=group(p);_r.userData.mechanism='guard';p=_r}
  for(let j=0;j<=posts;j++)rod(p,safety,[x+j*len/posts,y,z],[x+j*len/posts,y+.55,z],.023)
  for(let j of [.29,.55])rod(p,gold,[x,y+j,z],[x+len,y+j,z],.025)
  b(p,safety,x+len/2,y+.04,z,len,.08,.03)

@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {mesh,group,b,cy,ring,rod,pipe,mat,pi,steel,alu,ink,navy,blue,dark,safety,white,gold,green,smooth} from './kit.js'
+import {mesh,group,b,cy,ring,rod,pipe,mat,pi,steel,alu,ink,navy,blue,dark,safety,white,gold,green,smooth,mechanism} from './kit.js'
 const sides=[-1,1],glass=new T.MeshStandardMaterial({color:0xc3ecf5,roughness:.18,metalness:.18,transparent:true,opacity:.28,depthWrite:false})
 export function bolt(p,x,y,z,r=.018,axis='z'){
  cy(p,ink,x,y,z,r*1.46,.009,axis,1,12)
@@ -12,6 +12,7 @@ function socket(p,x,y,z,r){
  for(let i=0;i<6;i++)bolt(p,x+Math.sin(i*pi/3)*r*.83,y+Math.cos(i*pi/3)*r*.83,z+.027,r*.08)
 }
 export function dial(p,x,y,z,r=.11){
+ const _r=group(p);_r.userData.mechanism='gauge';p=_r
  cy(p,steel,x,y,z,r,.085,'z')
  cy(p,white,x,y,z+.045,r*.9,.01,'z')
  ring(p,ink,x,y,z+.05,r*.92,.009,'z')
@@ -23,6 +24,7 @@ export function dial(p,x,y,z,r=.11){
  cy(p,ink,x,y,z+.062,.014,.012,'z')
 }
 export function flange(p,x,y,z,r,axis='y'){
+ if(!mechanism(p)){const _r=group(p);_r.userData.mechanism='flange';p=_r}
  const g=group(p,x,y,z)
  if(axis==='x')g.rotation.z=pi/2
  if(axis==='z')g.rotation.x=pi/2
@@ -54,6 +56,7 @@ export function vessel(q,r,H,mixed){
  dial(q,dx,H+.07,r*1.07,.092)
 }
 export function filterUnit(f,x,r){
+ const _r=group(f);_r.userData.mechanism='filter';f=_r
  cy(f,steel,x,2.335,-.34,r*.91,.13,'y',1.11)
  flange(f,x,2.273,-.34,r+.051)
  cy(f,steel,x,2.46,-.34,.061,.18)
@@ -63,6 +66,7 @@ export function filterUnit(f,x,r){
 }
 export const liftProfile=u=>smooth((u-.24)/.117)*smooth((.631-u)/.099)
 export function fillHead(f,head,m,i,output,on){
+ const _r=group(f);_r.userData.mechanism='fillhead';f=_r
  const x=i*.825,bucket=output==='bucket',soap=output==='detergent',r=bucket?.297:soap?.206:.166
  const tint=bucket?'#d8ded6':soap?'#45ab91':'#268cb5'
  const g=group(m,x,.963,-.29),h=bucket?.48:.56
@@ -122,6 +126,7 @@ export function hopperRibs(p,x,y,z,r){
  cy(p,navy,x,y-.289,z,r*.354,.084,'y',1,12)
 }
 export function support(p,x,y,z,r){
+ if(!mechanism(p)){const _r=group(p);_r.userData.mechanism='bearing';p=_r}
  socket(p,x,y,z,.107)
  for(let j of sides){
   b(p,steel,x+j*.066,y*.5,z-.066,.022,y-.13,.144)
@@ -185,6 +190,7 @@ export function turning(f,g){
  for(let j=-23;j<=23;j++)ring(f,ink,j*.042,.863,.517,.05,.007,'x')
 }
 export function furnaceBands(g,f,k,hood=g){
+ if(!mechanism(g)){const _r=group(g);_r.userData.mechanism='shell';g=_r}
  for(let i=0;i<16;i++){
   const a=i*pi/8,s=Math.sin(a),c=Math.cos(a)
   rod(g,ink,[.678*s,-.61,.678*c],[.818*s,.625,.818*c],.024)
@@ -253,6 +259,7 @@ export function joint(p,x,y,z,r){
  cy(p,steel,x,y,z+.064,r*.32,.023,'z',1,8)
 }
 export function gantry(f,x,H){
+ const _r=group(f);_r.userData.mechanism='gantry';f=_r
  for(let j of sides){
   const z=j*.91
   for(let s of sides){
@@ -265,6 +272,7 @@ export function gantry(f,x,H){
  }
 }
 export function pressKit(f,g){
+ const _r=group(f);_r.userData.mechanism='press';f=_r
  for(let j of sides){
   cy(f,navy,0,3.064+j*.181,0,.421,.074)
   for(let s of sides){
@@ -281,6 +289,7 @@ export function pressKit(f,g){
  }
 }
 export function optics(f,scan,inspect){
+ const _r=group(f);_r.userData.mechanism='sensor';f=_r
  for(let j of sides){
   b(f,navy,0,2.132,j*.281,1.88,.102,.079)
   b(f,steel,0,2.089,j*.281,1.852,.031,.084)
@@ -301,6 +310,7 @@ export function optics(f,scan,inspect){
  }
 }
 export function manifold(f){
+ const _r=group(f);_r.userData.mechanism='manifold';f=_r
  for(let x of [-.528,1.185]){
   pipe(f,steel,[[x,.834,.488],[x,.834,-.22]],.074)
   flange(f,x,.834,.386,.107,'z')
@@ -315,6 +325,7 @@ export function manifold(f){
  flange(f,-1.83,1.807,-.6,.109)
 }
 export function smt(f,m,on,pcb){
+ const _r=group(f);_r.userData.mechanism='head';f=_r
  const bridge=group(m),slide=group(bridge),spindle=group(slide)
  for(const s of sides){
   b(f,navy,s*.79,1.141,-.685,.126,2.27,.152)
