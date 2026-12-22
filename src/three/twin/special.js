@@ -1,6 +1,3 @@
-import {stacker} from '../stacker.js'
-import {signals,initial} from '../station-sim.js'
-import {hardware} from '../stack/hardware.js'
 import * as T from 'three'
 import {mesh,group,b,cy,ring,pi,rod,pipe,roll,motor,panel,feet,belt,rail,ink,navy,blue,white,steel,alu,dark,safety,gold,green,kraft,pulp,wet,water,smooth,clamp} from './kit.js'
 import {bolt,flange,joint,gantry} from './detail.js'
@@ -10,7 +7,7 @@ const stencilGlass=new T.MeshStandardMaterial({transparent:true,opacity:.48,dept
 const ovenGlass=new T.MeshStandardMaterial({color:'#789897',roughness:.266,transparent:true,opacity:.249,depthWrite:false})
 const sprayMist=new T.MeshBasicMaterial({color:'#c5b081',transparent:true,opacity:.26})
 const vatGlass=new T.MeshStandardMaterial({color:0xb2d4ee,transparent:true,opacity:.19,depthWrite:false})
-export function dedicated(id,f,m,input,output){
+export function dedicated(id,f,m,input,output,stackMotion){
  if(!id)return
  const anim=[],on=fn=>anim.push(fn)
  const match=(...ids)=>ids.includes(id)
@@ -928,11 +925,9 @@ export function dedicated(id,f,m,input,output){
  }
  if(id==='38a-02'){
   const root=group(m)
-  const pose=stacker(null,null,hardware,null,root)
+  on(stackMotion(root))
   root.scale.setScalar(1.037)
   root.traverse(o=>{if(o.geometry)o.geometry.userData.release=true;if(o.material)o.material.userData.stackOwned=true})
-  const state=initial();state.run=true
-  on(u=>{state.t=u*24;pose(signals(state))})
   return done('双头交替取片，极片随吸头移动，叠台横移折膜。为观察内部动作隐藏护罩。')
  }
  function bridge(w=1.423,h=2.282){

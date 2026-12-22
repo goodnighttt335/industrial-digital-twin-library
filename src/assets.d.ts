@@ -23,6 +23,7 @@ declare module '@engine/process/line.js' {
   import type { StationCell, StationEngine } from './engine/types'
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   export const plan: Record<string, any>
+  export function prepare(key: string): Promise<void>
   export function line(): StationEngine
   export function exportStation(cell: StationCell, key: string, title: string): Promise<void>
 }

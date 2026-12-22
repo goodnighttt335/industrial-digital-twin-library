@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "line": "esbuild twin/line.js --bundle --format=esm --minify --outfile=../../web/process/line.js",
+    "line": "node build-line.js",
     "station": "esbuild workshop.js --bundle --format=esm --minify --outfile=../../web/v03/station.js",
     "build": "esbuild main.js --bundle --format=esm --minify --outfile=../../web/engine.js",
     "hx": "esbuild exchanger/viewer.js --bundle --format=esm --minify --outfile=../../web/exchanger/viewer.js",

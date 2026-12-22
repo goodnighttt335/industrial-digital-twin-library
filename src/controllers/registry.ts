@@ -1,5 +1,5 @@
 import * as TwinUI from '../main'
-import * as TwinEngine from '@engine/process/line.js'
+import { plan } from '../three/twin/routes.js'
 import { processBook } from '../../web/process/routes'
 import type { Route } from '../domain/catalog'
 // Shared process bindings. A family is a teaching mechanism, not a vendor model.
@@ -13,7 +13,7 @@ export const registry = (() => {
   }
   const index = TwinUI.createRegistry(
     processBook.routes as unknown as Record<string, Route>,
-    TwinEngine.plan,
+    plan,
   )
   return { ...index, settle, panel: (key: string) => TwinUI.linksFor(index, key) }
 })()

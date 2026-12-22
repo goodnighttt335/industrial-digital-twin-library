@@ -1,5 +1,4 @@
 import * as TwinUI from '../main'
-import * as TwinEngine from '@engine/process/line.js'
 import { processBook } from '../../web/process/routes'
 import { industries } from './data'
 import { actions, lessonNames, workbench, more, order, flowIds } from './catalog'
@@ -544,7 +543,7 @@ export function start(scope: PageScope) {
     },
     true,
   )
-  function openMachine(key: string) {
+  async function openMachine(key: string) {
     if (Object.hasOwn(deviceByKey, key))
       return showProcessDevice(deviceByKey[key])
     const [id, j] = key.split('-'),
@@ -557,10 +556,13 @@ export function start(scope: PageScope) {
     const firstNav = document.querySelector<HTMLAnchorElement>('header.unified nav a')
     if (firstNav) firstNav.href = processURL
     const station = TwinUI.stationView(r, i)
+    let active = true
+    releaseStation = () => { active = false }
+    let engine: ReturnType<typeof import('@engine/process/line.js').line> | undefined
     TwinUI.viewer(box, {
       item: station,
       related: registry.panel(key),
-      preset: (v: unknown) => TwinEngine.line().preset(v),
+      preset: (v: unknown) => engine?.preset(v),
     })
     const backBtn = box.querySelector<HTMLElement>('.backList')
     if (backBtn) backBtn.onclick = returnToList
@@ -574,9 +576,21 @@ export function start(scope: PageScope) {
       if (rect.bottom > bounds.bottom - 30 || rect.top < bounds.top)
         rail.scrollTop += rect.top - bounds.top - bounds.height * 0.45
     }
+    const TwinEngine = await import('@engine/process/line.js')
+      .then(async (module) => {
+        if (!active) return null
+        await module.prepare(id)
+        return module
+      })
+      .catch(() => null)
+    if (!active) return
+    if (!TwinEngine) {
+      registry.settle(box.querySelector<HTMLElement>('.machineStage')!, '三维资源加载失败，请刷新重试。')
+      return
+    }
     const detach = TwinUI.connectStation(box, id, i, key, d, {
       station,
-      engine: TwinEngine.line,
+      engine: () => (engine = TwinEngine.line()),
       settle: registry.settle,
       exportGLB: TwinEngine.exportStation,
       split: splitControl,

@@ -1,13 +1,11 @@
-import {dairy} from './dairy.js'
 import {dedicated} from './special.js'
 import {manifold,smt,liftProfile,joint,gantry,pressKit,optics,furnaceBands,trough,vents,rotary,turning,screenDrive,vessel,filterUnit,fillHead,hopperRibs,support,extrusion,bolt} from './detail.js'
 import {group,b,cy,pi,clamp,smooth,ring,rod,pipe,roll,motor,panel,rail,feet,belt,arcShell,ink,navy,blue,trim,white,steel,alu,dark,safety,gold,green,kraft,pulp,wet,water} from './kit.js'
 import {sample,tint} from './materials.js'
 import * as T from 'three'
 const both=[-1,1]
-export function buildMachine({machine:k,input,output,variant,code},f,m){
- if(code?.startsWith("14a-"))return dairy(code,f,m)
- const custom=dedicated(code,f,m,input,output)
+export function buildMachine({machine:k,input,output,variant,code},f,m,stackMotion){
+ const custom=dedicated(code,f,m,input,output,stackMotion)
  if(custom&&!custom.extra)return custom
  const fn=[],on=a=>fn.push(a),inSet=(...a)=>a.includes(k),h=.89
  const source=tint[input]||steel,color=tint[output]||blue
