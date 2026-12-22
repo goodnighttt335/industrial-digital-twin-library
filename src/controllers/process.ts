@@ -4,11 +4,12 @@ import { processBook } from '../../web/process/routes'
 import { industries, z } from './data'
 import { registry } from './registry'
 import { installNavigation } from './navigation'
-export function start(scope) {
-  let resume = null
+import type { PageScope } from '../usePage'
+export function start(scope: PageScope) {
+  let resume: { id: string; time: number; one: boolean; compare: boolean } | null = null
   const player = (() => {
     let compare = false,
-      engine,
+      engine: any = null,
       time = 0,
       playing = false,
       rate = 1,
@@ -19,24 +20,23 @@ export function start(scope) {
       expanded = false
     function update() {
       if (!$('theater')) return
-      const u = time - n,
-        cell = engine?.cells[n],
+      const cell = engine?.cells[n],
         step = r.steps[n]
       $('theater').classList.toggle('expanded', expanded)
       document
-        .querySelector('[data-line="overview"]')
+        .querySelector('[data-line="overview"]')!
         .classList.toggle('activated', !one && !compare)
-      document.querySelector('[data-line="compare"]').classList.toggle('activated', compare)
+      document.querySelector('[data-line="compare"]')!.classList.toggle('activated', compare)
       $('stationName').hidden = compare
       $('specimens').hidden = !compare
       $('specimens').innerHTML = '<b>投入　' + input(n) + '</b><b>产出　' + step[2] + '</b>'
-      document.querySelector('[data-line="follow"]').classList.toggle('activated', one && !compare)
+      document.querySelector('[data-line="follow"]')!.classList.toggle('activated', one && !compare)
       $('stationName').innerHTML = `<span>${z(n + 1)}</span>${step[1]}`
       $('flowstate').textContent = input(n) + '　→　' + step[2]
       $('machineNote').textContent = compare
         ? '同一工序的两种交接状态，样件独立缩放。只表示外观类别，检验与记录变化请看台账。'
         : (cell?.display ? '前台左进右出。' : '') + (cell?.note || '正在装入设备…')
-      document.querySelector('[data-play]').textContent = playing
+      document.querySelector('[data-play]')!.textContent = playing
         ? 'Ⅱ 暂停'
         : time >= r.steps.length
           ? '↺ 重播'
@@ -44,8 +44,9 @@ export function start(scope) {
       bar()
     }
     function bar() {
-      $('progress').value = Math.round(time * 500)
-      $('progress').style.setProperty('--at', (time / r.steps.length) * 100 + '%')
+      const progress = $('progress') as HTMLInputElement
+      progress.value = String(Math.round(time * 500))
+      progress.style.setProperty('--at', (time / r.steps.length) * 100 + '%')
       const f = time - n
       const phase = compare
         ? '前后样品'
@@ -61,7 +62,7 @@ export function start(scope) {
       $('phase').textContent = (playing ? '● ' : 'Ⅱ ') + phase
       $('seconds').textContent = (time * 5).toFixed(1) + ' / ' + r.steps.length * 5 + ' s'
     }
-    function seek(t, force = false) {
+    function seek(t: number, force = false) {
       if (!$('theater')) return
       time = Math.max(0, Math.min(r.steps.length, t))
       const i = Math.min(r.steps.length - 1, Math.floor(time))
@@ -75,7 +76,7 @@ export function start(scope) {
       engine?.seek(time)
       bar()
     }
-    function loop(stamp) {
+    function loop(stamp: number) {
       if (!$('theater')) return
       const delta = prev ? Math.min(0.44, (stamp - prev) / 1000) : 0
       prev = stamp
@@ -89,7 +90,7 @@ export function start(scope) {
       if (engine?.dirty) engine.draw()
       raf = requestAnimationFrame(loop)
     }
-    function pick(i) {
+    function pick(i: number) {
       if (compare) {
         compare = false
         engine?.compare(false)
@@ -152,15 +153,15 @@ export function start(scope) {
         raf = requestAnimationFrame(loop)
       })
     }
-    function go(i) {
+    function go(i: number) {
       playing = false
       seek(((i + r.steps.length) % r.steps.length) + 0.09, true)
     }
-    function action(key) {
+    function action(key: string) {
       if (!$('theater')) return
       if (key === 'speed') {
         rate = rate === 1 ? 2 : rate === 2 ? 0.5 : 1
-        document.querySelector('[data-line="speed"]').textContent = rate + '×'
+        document.querySelector('[data-line="speed"]')!.textContent = rate + '×'
       }
       if (key === 'play') {
         if (!playing && time >= r.steps.length) seek(0, true)
@@ -196,15 +197,16 @@ export function start(scope) {
       }
       update()
     }
-    scope.listen(document, 'input', (e) => {
-      if (e.target.id === 'progress') {
+    scope.listen(document, 'input', (e: Event) => {
+      const target = e.target as HTMLInputElement | null
+      if (target?.id === 'progress') {
         playing = false
-        seek(+e.target.value / 500)
+        seek(+target.value / 500)
         update()
       }
     })
-    scope.listen(document, 'keydown', (e) => {
-      if (e.key === 'Escape' && expanded) action('expand')
+    scope.listen(document, 'keydown', (e: Event) => {
+      if ((e as KeyboardEvent).key === 'Escape' && expanded) action('expand')
     })
     return {
       init,
@@ -228,18 +230,29 @@ export function start(scope) {
     }
   })()
 
-  const $ = (id) => document.getElementById(id),
-    { routes, refs } = processBook,
-    all = Object.values(routes)
+  const $ = (id: string) => document.getElementById(id)!,
+    routes = processBook.routes as unknown as Record<string, any>,
+    refs = processBook.refs as unknown as Record<string, string[]>,
+    statusMap = processBook.status as unknown as Record<string, string>,
+    linksAll = processBook.links as unknown as [
+      string,
+      number,
+      string,
+      number,
+      string,
+      string,
+      string,
+    ][],
+    all: any[] = Object.values(routes)
   const names =
     '农副食品加工业|食品制造业|酒、饮料和精制茶制造业|烟草制品业|纺织业|纺织服装、服饰业|皮革、毛皮、羽毛及其制品和制鞋业|木材加工和木、竹、藤、棕、草制品业|家具制造业|造纸和纸制品业|印刷和记录媒介复制业|文教、工美、体育和娱乐用品制造业|石油、煤炭及其他燃料加工业|化学原料和化学制品制造业|医药制造业|化学纤维制造业|橡胶和塑料制品业|非金属矿物制品业|黑色金属冶炼和压延加工业|有色金属冶炼和压延加工业|金属制品业|通用设备制造业|专用设备制造业|汽车制造业|铁路、船舶、航空航天和其他运输设备制造业|电气机械和器材制造业|计算机、通信和其他电子设备制造业|仪器仪表制造业|其他制造业|废弃资源综合利用业|金属制品、机械和设备修理业'.split(
       '|',
     )
   const codes = names.map((_, i) => String(i + 13))
-  const short = (c) => industries[+c - 13][1]
-  const subset = (c) => all.filter((r) => r.id.startsWith(c))
-  const name = (c) => names[+c - 13]
-  const aliases = {
+  const short = (c: string) => String(industries[+c - 13][1])
+  const subset = (c: string) => all.filter((r) => r.id.startsWith(c))
+  const name = (c: string) => names[+c - 13]
+  const aliases: Record<string, string> = {
     13: '粮油 磨面',
     14: '乳业 乳品 奶酪 烘焙',
     15: '茶厂 瓶装水',
@@ -265,18 +278,18 @@ export function start(scope) {
     42: '废品回收 循环经济',
     43: '修船 维修',
   }
-  const normalize = (s) =>
+  const normalize = (s: unknown) =>
     String(s)
       .toLowerCase()
       .replace(/[\s、，/-]/g, '')
   const favKey = 'ly27.routes.v5'
-  let favorites = [],
-    r,
-    c,
+  let favorites: string[] = [],
+    r: any,
+    c = '',
     n = 0,
     mode = 'map'
   try {
-    favorites = JSON.parse(localStorage.getItem(favKey) || '[]').filter((id) =>
+    favorites = JSON.parse(localStorage.getItem(favKey) || '[]').filter((id: string) =>
       Object.hasOwn(routes, id),
     )
   } catch {}
@@ -286,15 +299,15 @@ export function start(scope) {
     TwinUI.industryTree($('tree'), {
       mode: 'library',
       rows: registry,
-      words: industries,
+      words: industries.map((row) => row.map(String)),
       active: code ? Number(code) - 13 : -1,
-      query: $('filter').value,
+      query: ($('filter') as HTMLInputElement).value,
       target: location.hash.slice(1).split('/')[0],
       aliases,
       total: all.length,
     })
   }
-  const connect = {
+  const connect: Record<string, [string, string][]> = {
     '16a': [
       ['16b', '片烟到制丝'],
       ['16e', '碎片的一种去向'],
@@ -345,29 +358,29 @@ export function start(scope) {
     '43b': [['37a', '新船制造']],
     '39a': [['39b', '电子模组示例']],
   }
-  const scenes = {
+  const scenes: Record<string, [number, string, string]> = {
     '38a': [1, 'stack/index.html#run', '叠片机工作台'],
     '34a': [0, 'v03/course.html?id=3', '车床运动示意'],
     '36a': [3, 'equipment.html#flow', '线边交接示意'],
     '16b': [7, 'equipment.html#flow', '箱式物流示意'],
   }
-  function reachLabel(key) {
-    const status = processBook.status[key]
+  function reachLabel(key: string) {
+    const status = statusMap[key]
     return status === 'PDF'
       ? '已读取 PDF 文件头'
       : status === 'page'
         ? '网页有响应'
         : '本机未确认可访问 · ' + status
   }
-  function sourceList(row) {
+  function sourceList(row: any) {
     return row.refs
       .concat('1x1', '1')
       .sort(
-        (a, b) =>
-          Number(!['PDF', 'page'].includes(processBook.status[a])) -
-          Number(!['PDF', 'page'].includes(processBook.status[b])),
+        (a: string, b: string) =>
+          Number(!['PDF', 'page'].includes(statusMap[a])) -
+          Number(!['PDF', 'page'].includes(statusMap[b])),
       )
-      .map((key, i) => {
+      .map((key: string) => {
         const [title, url] = refs[key],
           u = new URL(url),
           p = u.hash.match(/page=(\d+)/)
@@ -379,11 +392,11 @@ export function start(scope) {
       })
   }
   function handovers() {
-    const items = processBook.links.filter(([s, , d]) => s === r.id || d === r.id)
+    const items = linksAll.filter(([s, , d]) => s === r.id || d === r.id)
     if (!items.length) return ''
     return `<article class="handoffs"><h2>上下游交接 <small>　·　示例路径</small></h2>${items
       .map(([s, i, d, j, mat, kind, note]) => {
-        const edge = (id, k) =>
+        const edge = (id: string, k: number) =>
           `<a href="#${id}/map/${k}" class="${id === r.id && k === n + 1 && mode === 'map' ? 'match' : ''}">${routes[id].title} · ${z(k)} ${routes[id].steps[k - 1][0]} ↗</a>`
         return `<div class="handoff"><div>${edge(s, i)}<b>→　${mat}　→</b>${edge(d, j)}</div><p><strong>${kind}</strong>　${note}</p></div>`
       })
@@ -401,7 +414,7 @@ export function start(scope) {
       .slice(0, 4)
     TwinUI.sheet($('page'), { r, mode, links, sources: sourceList(r) })
   }
-  function input(i) {
+  function input(i: number) {
     return i ? r.steps[i - 1][2] : r.raw
   }
   function detail() {
@@ -425,10 +438,10 @@ export function start(scope) {
     nodes.forEach((el, i) => {
       el.classList.toggle('here', i === n)
       el.classList.toggle('past', i < n)
-      el.setAttribute('aria-pressed', i === n)
+      el.setAttribute('aria-pressed', String(i === n))
     })
-    const el = nodes[n],
-      box = document.querySelector('.scroller')
+    const el = nodes[n] as HTMLElement,
+      box = document.querySelector('.scroller') as HTMLElement
     box.scrollLeft = el.offsetLeft - (box.clientWidth - el.offsetWidth) / 2
   }
   function display() {
@@ -455,14 +468,14 @@ export function start(scope) {
     $('bridges').innerHTML = handovers()
   }
   function saveURL() {
-    const tour = document.querySelector('.openTour')
+    const tour = document.querySelector('.openTour') as HTMLAnchorElement | null
     if (tour) tour.href = 'refinery/index.html#watch/' + (n + 1)
     processRouter.track('#' + r.id + '/' + mode + '/' + (n + 1))
   }
   function stop() {
     player.pause()
   }
-  function jump(i) {
+  function jump(i: number) {
     if (mode !== 'map') {
       mode = 'map'
       n = i
@@ -475,16 +488,16 @@ export function start(scope) {
     TwinUI.dispose('process', 'detail', 'report', 'stage')
     player.remove()
     $('hits').hidden = true
-    $('search').value = ''
+    ;($('search') as HTMLInputElement).value = ''
     document.body.classList.remove('open')
-    $('sheet').close()
+    ;($('sheet') as HTMLDialogElement).close()
     const { name: page, params } = processRouter.resolve(location.hash)
     const id =
         params.routeId ||
         params.section ||
         (page === 'home' ? '' : page === 'overview' ? 'all' : page),
-      m = params.mode || params.code,
-      k = params.step
+      m = params.mode || params.code || '',
+      k = params.step || ''
     if (['equipment', 'flow', 'training', 'pinned'].includes(id)) {
       location.replace('equipment.html' + location.hash)
       return
@@ -494,9 +507,9 @@ export function start(scope) {
     c = ['all', 'cases', 'sector'].includes(id) || !id ? '' : r.id.slice(0, 2)
     mode = ['table', 'sources', 'batch'].includes(m) ? m : 'map'
     n = +k >= 1 && +k <= r.steps.length && Number.isInteger(+k) ? +k - 1 : 0
-    if (!$('tree').children.length || !$('filter').value) rail()
+    if (!$('tree').children.length || !($('filter') as HTMLInputElement).value) rail()
     else {
-      $('filter').value = ''
+      ;($('filter') as HTMLInputElement).value = ''
       rail()
     }
     $('crumb').innerHTML =
@@ -517,10 +530,10 @@ export function start(scope) {
         aliases,
       })
     if (id === 'cases') $('crumb').innerHTML += '　/　现场问题'
-    const top = document.querySelector('header.unified nav')
+    const top = document.querySelector('header.unified nav')!
     const ec = sectorCode || c
-    top.children[1].href = 'equipment.html#equipment' + (ec ? '/' + ec : '')
-    top.children[2].href = 'equipment.html#training' + (ec ? '/' + ec : '')
+    ;(top.children[1] as HTMLAnchorElement).href = 'equipment.html#equipment' + (ec ? '/' + ec : '')
+    ;(top.children[2] as HTMLAnchorElement).href = 'equipment.html#training' + (ec ? '/' + ec : '')
     document.title =
       (sectorCode ? name(sectorCode) : c ? r.title : id === 'cases' ? '现场问题库' : '全部行业') +
       ' · 良夜工业'
@@ -533,7 +546,7 @@ export function start(scope) {
     window.scrollTo(0, 0)
   }
   function csv(full = false) {
-    const rows = [
+    const rows: (string | number)[][] = [
       [
         '分类',
         '行业',
@@ -557,8 +570,8 @@ export function start(scope) {
     ]
     for (const v of full ? all : [r]) {
       const cc = v.id.slice(0, 2)
-      v.steps.forEach(([s, d, o, obs, feed, off], i) => {
-        const extra = processBook.links
+      v.steps.forEach(([s, d, o, obs, feed, off]: string[], i: number) => {
+        const extra = linksAll
           .filter(([s, j, t, k]) => (s === v.id && j === i + 1) || (t === v.id && k === i + 1))
           .map(
             ([s, j, t, k, mat, type, note]) =>
@@ -581,7 +594,7 @@ export function start(scope) {
           v.q,
           v.answer,
           extra.join(' | '),
-          v.refs.map((k) => refs[k].join(' ') + ' (' + reachLabel(k) + ')').join(' | '),
+          v.refs.map((k: string) => refs[k].join(' ') + ' (' + reachLabel(k) + ')').join(' | '),
           'library.html#' + v.id + '/map/' + (i + 1),
         ])
       })
@@ -603,22 +616,22 @@ export function start(scope) {
     setTimeout(() => URL.revokeObjectURL(a.href), 2000)
   }
   function search() {
-    const q = normalize($('search').value)
+    const q = normalize(($('search') as HTMLInputElement).value)
     if (!q) {
       $('hits').hidden = true
       return
     }
-    const hits = []
+    const hits: [number, string, string, string][] = []
     if (['物流', 'agv', '物流车', '自动导引车', '厂内物流'].includes(q))
       hits.push([-1, 'flow', '跨行业物流 · AGV', '进入设备与教学流程库'])
     for (const v of all) {
       const cc = v.id.slice(0, 2),
-        test = (s) => normalize(s).includes(q)
-      const steps = v.steps.flatMap((st, i) => (st.some(test) ? [i] : []))
+        test = (s: unknown) => normalize(s).includes(q)
+      const steps = v.steps.flatMap((st: string[], i: number) => (st.some(test) ? [i] : []))
       if (steps.length)
         for (const i of steps) {
           const st = v.steps[i]
-          hits.push([0, v.id + '/map/' + (i + 1), v.title + ' · ' + st[0], st.find(test)])
+          hits.push([0, v.id + '/map/' + (i + 1), v.title + ' · ' + st[0], st.find(test) || ''])
         }
       else if (
         [
@@ -646,59 +659,62 @@ export function start(scope) {
       (hits.length ? '' : '<p>试试“片烟”“白车身”或“板坯”。</p>')
     $('hits').hidden = false
   }
-  TwinUI.header(document.querySelector('header.unified'), 'library', '#all')
+  TwinUI.header(document.querySelector('header.unified')!, 'library', '#all')
   $('filter').oninput = rail
   $('search').oninput = search
   $('search').onfocus = search
-  $('search').onkeydown = (e) => {
+  $('search').onkeydown = (e: KeyboardEvent) => {
     if (e.key === 'Enter' && !$('hits').hidden) $('hits').querySelector('a')?.click()
   }
-  scope.listen(document, 'keydown', (e) => {
-    if (e.key === 'Escape') {
+  scope.listen(document, 'keydown', (e: Event) => {
+    const ke = e as KeyboardEvent
+    if (ke.key === 'Escape') {
       $('hits').hidden = true
       document.body.classList.remove('open')
     }
-    if (e.key === '/' && e.target.tagName !== 'INPUT') {
-      e.preventDefault()
+    if (ke.key === '/' && (ke.target as Element | null)?.tagName !== 'INPUT') {
+      ke.preventDefault()
       $('search').focus()
     }
   })
-  scope.listen(document, 'click', (e) => {
-    if (!e.target.closest('.find')) $('hits').hidden = true
-    if (e.target.closest('header nav .current')) {
+  scope.listen(document, 'click', (e: Event) => {
+    const target = e.target as Element | null
+    if (!target) return
+    if (!target.closest('.find')) $('hits').hidden = true
+    if (target.closest('header nav .current')) {
       e.preventDefault()
       return
     }
-    if (e.target.closest('a[href^="#"]')) {
-      if (e.target.closest('a').hash === location.hash) render()
+    if (target.closest('a[href^="#"]')) {
+      if (target.closest('a')?.hash === location.hash) render()
       return
     }
-    if (e.target.closest('.shade')) document.body.classList.remove('open')
-    const b = e.target.closest('button')
+    if (target.closest('.shade')) document.body.classList.remove('open')
+    const b = target.closest('button')
     if (!b) return
     const a = b.dataset
     if (b.id === 'menu' || b.id === 'close') document.body.classList.toggle('open', b.id === 'menu')
-    if (b.classList.contains('close')) $('sheet').close()
+    if (b.classList.contains('close')) ($('sheet') as HTMLDialogElement).close()
     if ('play' in a) {
       player.action('play')
       return
     }
-    if ('line' in a) {
+    if ('line' in a && a.line) {
       player.action(a.line)
       return
     }
     if ('pick' in a) return
     if ('lot' in a || 'impact' in a) return
     stop()
-    if ('mode' in a) {
+    if ('mode' in a && a.mode) {
       mode = a.mode
       saveURL()
       headings()
       display()
     }
     if ('step' in a) {
-      if (b.closest('.film')) player.pick(+a.step)
-      else jump(+a.step)
+      if (b.closest('.film')) player.pick(+a.step!)
+      else jump(+a.step!)
     }
     if ('prev' in a) jump(n - 1)
     if ('next' in a) jump(n + 1)
@@ -720,7 +736,7 @@ export function start(scope) {
   })
   const processRouter = TwinUI.createNavigation(render)
 
-  const smoke = {
+  const smoke: Record<string, string[]> = {
     '16a': [
       '收料界面要问清烟包毛重还是扣皮净重，等级单和过磅单分别能证明什么。',
       '混合投料时，一箱成品可能牵涉多个原烟批。单看成品箱签难以还原每次投料。',
@@ -764,7 +780,7 @@ export function start(scope) {
       '再造烟叶是另一个生产边界的产品。从薄片到制丝用料还存在中间加工。',
     ],
   }
-  const topics = {
+  const topics: Record<string, string[]> = {
     '16a': ['216x1', '3.1', '3.1', '3.1', '210', '210', '210'],
     '16b': ['11', '11', '11', '5', '6', '11', '6', '205'],
     '16c': ['5.1x1', '5.1x2', '5.1x2', '11', '5.1', '5.1', '5.1'],
@@ -792,7 +808,7 @@ export function start(scope) {
   installNavigation(scope, {
     player,
     render,
-    restore: (state) => {
+    restore: (state: any) => {
       resume = state
     },
   })

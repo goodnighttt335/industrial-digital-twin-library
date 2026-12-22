@@ -1,5 +1,57 @@
 import workshop from '@engine/v03/station.js'
-export function start(scope) {
+import type { PageScope } from '../usePage'
+
+interface TrialState {
+  i: number
+  a: number
+  b: number
+  invA: boolean
+  invB: boolean
+  invQ: boolean
+  gate: number
+  elapsed: number
+  count: number
+  feedback: string
+  passed: number[]
+}
+
+interface ProbeState {
+  enabled: boolean
+  task: number
+  gate: number
+  negA: boolean
+  negB: boolean
+  negY: boolean
+  checked: boolean
+}
+
+interface PracticeState {
+  probe: ProbeState
+  page: number
+  s: Record<string, any>
+  k: number
+  tag: number
+  labels: boolean
+  clear: boolean
+  expand: boolean
+  door: number
+  opened: boolean
+  e: number
+  speed: number
+  drawer: boolean
+  solo: boolean
+  soloBefore?: boolean
+  watch: number[]
+  filter: string
+  events: [string, string][]
+  rack: number
+  savedCam: [number, number, number] | null
+  restoreCam?: boolean
+  guide: boolean
+  tour?: boolean
+}
+
+export function start(scope: PageScope) {
   let frameHandle = 0
   // Closed teaching sandbox. No program addresses, controller or external side effects.
   const lessons = [
@@ -16,7 +68,7 @@ export function start(scope) {
     ],
     ['边沿计数', '使 A 从灭变亮三次，观察计数。持续点亮只计一次。', '先关再开才产生新的一次变化。'],
   ]
-  const trial = {
+  const trial: TrialState = {
     i: 0,
     a: 0,
     b: 0,
@@ -30,12 +82,12 @@ export function start(scope) {
     passed: [],
   }
   const trials = ['与 AND', '或 OR', '异或 XOR', '只看 A']
-  function truth(a, b) {
+  function truth(a: number, b: number) {
     const A = a ^ Number(trial.invA),
       B = b ^ Number(trial.invB)
     return [A & B, A | B, A ^ B, A][trial.gate] ^ Number(trial.invQ)
   }
-  function taskStart(i) {
+  function taskStart(i: number) {
     Object.assign(trial, {
       i,
       a: 0,
@@ -56,18 +108,18 @@ export function start(scope) {
         ? +(trial.count >= 3)
         : truth(trial.a, trial.b)
   }
-  function taskAction(a, i) {
+  function taskAction(a: string, i: number) {
     if (a === 'task') taskStart(i)
     if (a === 'default') taskStart(trial.i)
     if (a === 'gate') trial.gate = (trial.gate + 1) % 4
-    if (['a', 'b'].includes(a)) {
+    if (a === 'a' || a === 'b') {
       trial[a] = 1 - trial[a]
       if (a === 'a') {
         if (trial.a) trial.count++
         else trial.elapsed = 0
       }
     }
-    if (['invA', 'invB', 'invQ'].includes(a)) trial[a] = !trial[a]
+    if (a === 'invA' || a === 'invB' || a === 'invQ') trial[a] = !trial[a]
     trial.feedback = ''
     if (a === 'hint') trial.feedback = lessons[trial.i][2]
     if (a === 'check') {
@@ -103,20 +155,21 @@ export function start(scope) {
  ${binary ? '<table><tr><th>A</th><th>B</th><th>预期</th><th>你的结果</th></tr>' + [0, 1, 2, 3].map((k) => '<tr class="' + (k === 2 * t.a + t.b ? 'current' : '') + '"><td>' + (k >> 1) + '</td><td>' + (k % 2) + '</td><td>' + lessons[i][3][k] + '</td><td>' + truth(k >> 1, k % 2) + '</td></tr>').join('') + '</table>' : ''}
  <div class="choices">${button('check', '检查答案', true)}${button('hint', '讲思路')}${button('default', '恢复默认')}${button('task:' + ((i + 1) % 8), '下一题 →')}</div><b class="feedback">${t.feedback}</b></div>`
   }
-  function taskTick(dt) {
+  function taskTick(dt: number) {
     if (trial.i === 6 && trial.a) trial.elapsed = Math.min(2, trial.elapsed + dt)
     const count = $('counter')
     if (count)
       count.textContent =
         trial.i === 6 ? trial.elapsed.toFixed(1) + ' / 2.0 s' : trial.count + ' / 3 次'
-    if ($('bulb')) {
-      $('bulb').className = output() ? 'on' : ''
-      $('bulb').textContent = output() ? '● 亮' : '○ 灭'
+    const bulb = $('bulb')
+    if (bulb) {
+      bulb.className = output() ? 'on' : ''
+      bulb.textContent = output() ? '● 亮' : '○ 灭'
     }
   }
 
   // A separate observation lamp reads the animation, never drives it.
-  const freshProbe = () => ({
+  const freshProbe = (): ProbeState => ({
     enabled: false,
     task: 0,
     gate: 1,
@@ -130,7 +183,7 @@ export function start(scope) {
     { length: 20 },
     (_, i) => 6 * Math.floor(i / 5) + (workshop.gates[i % 5] + workshop.gates[(i % 5) + 1]) / 2,
   )
-  function lampRead(p) {
+  function lampRead(p: any) {
     const r = S.probe
     const a = +p.code[12],
       b = +(p.d < 0),
@@ -156,7 +209,7 @@ export function start(scope) {
  <div class="bar">${button('audit', '验算 20 个阶段', true)} ${button('probeDefault', '恢复默认')}</div>
  ${r.checked ? `<div class="audit">${rows.map((v, i) => `<button data-a="checkpoint:${i}" title="第 ${Math.floor(i / 5) + 1} 轮 · ${phases[i % 5][0]} · ${checkpoints[i]} 秒" class="${v.ok ? 'yes' : 'no'}">${v.ok ? '✓' : '×'} ${i + 1}</button>`).join('')}</div><p>正常批次 · ${rows.filter((x) => x.ok).length} / 20 吻合。${miss < 0 ? '所有阶段中点均通过。' : '点击标记回看对应动作。'}</p>${miss < 0 ? '' : button('checkpoint:' + miss, '定位首个不符点 →')}` : ''}`
   }
-  function probeUpdate(p) {
+  function probeUpdate(p: any) {
     const on = S.page === 0 && S.probe.enabled
     const panel = $('observation')
     panel.hidden = !on
@@ -168,7 +221,7 @@ export function start(scope) {
     panel.innerHTML = `<span>A ${v.a}　B ${v.b}</span> <b class="${v.result ? 'glow' : ''}">● 观察灯 ${v.result}</b><span>目标 ${v.expected}</span><strong>${v.ok ? '✓ 吻合' : '× 不符'}</strong>`
     panel.classList.toggle('miss', !v.ok)
   }
-  function probeAction(op, i) {
+  function probeAction(op: string, i: number) {
     const r = S.probe
     if (op === 'probe') {
       if (S.page !== 0) go(0)
@@ -193,7 +246,7 @@ export function start(scope) {
       if (op === 'probeDefault') Object.assign(r, freshProbe(), { enabled: true, task: r.task })
       if (op === 'goal') r.task = i
       if (op === 'logic') r.gate = (r.gate + 1) % 4
-      if (['negA', 'negB', 'negY'].includes(op)) r[op] = !r[op]
+      if (op === 'negA' || op === 'negB' || op === 'negY') r[op] = !r[op]
     }
     lastInfo = ''
     refresh()
@@ -201,7 +254,7 @@ export function start(scope) {
   }
 
   const { parts, phases, gates, initial, signals, command, tags, rules } = workshop
-  const $ = (id) => document.getElementById(id)
+  const $ = (id: string) => document.getElementById(id)!
   const tabs = [
     '3D 设备',
     '逻辑图',
@@ -213,10 +266,10 @@ export function start(scope) {
     '程序信息',
     '入门练习',
   ]
-  const button = (op, title, on = false) =>
+  const button = (op: string, title: string, on = false) =>
     `<button data-a="${op}" class="${on ? 'active' : ''}">${title}</button>`
-  const badge = (i) => `<span class="value" data-bit="${i}"></span>`
-  const S = {
+  const badge = (i: number) => `<span class="value" data-bit="${i}"></span>`
+  const S: PracticeState = {
     probe: freshProbe(),
     page: 0,
     s: initial(),
@@ -239,56 +292,58 @@ export function start(scope) {
     guide: false,
   }
   const savedKey = 'ly.workshop.v03'
-  let model,
+  let model: any = null,
     lastFrame = performance.now(),
     lastStamp = '',
     lastInfo = '',
     lastBits = '',
     lastPhase = -1,
-    tid
+    tid: ReturnType<typeof setTimeout> | undefined
   const query = new URLSearchParams(location.search)
-  const pad = (i) => String(i).padStart(2, '0')
-  const safe = (t) =>
+  const pad = (i: number) => String(i).padStart(2, '0')
+  const safe = (t: unknown) =>
     String(t)
       .replaceAll('&', '&amp;')
       .replaceAll('<', '&lt;')
       .replaceAll('>', '&gt;')
       .replaceAll('"', '&quot;')
-  function notify(t) {
+  function notify(t: string) {
     $('toast').textContent = t
     $('toast').className = 'show'
     clearTimeout(tid)
     tid = setTimeout(() => ($('toast').className = ''), 3200)
   }
-  function record(t) {
+  function record(t: string) {
     S.events.unshift([S.s.t.toFixed(2), t])
     S.events.length = Math.min(48, S.events.length)
   }
-  function setState(op, a) {
+  function setState(op: string, a?: number) {
     const was = signals(S.s)
     S.s = command(S.s, op, a)
     const p = signals(S.s)
     if (op !== 'tick') {
-      const name = {
-        start: '启动',
-        pause: '暂停',
-        step: '单步',
-        manual: '模式切换',
-        seek: '跳转',
-        stop: '急停演练',
-        door: '防护门',
-        reset: '复位',
-        emptyL: '左仓缺片',
-        emptyR: '右仓缺片',
-        lost: '吸附反馈',
-      }[op]
+      const name = (
+        {
+          start: '启动',
+          pause: '暂停',
+          step: '单步',
+          manual: '模式切换',
+          seek: '跳转',
+          stop: '急停演练',
+          door: '防护门',
+          reset: '复位',
+          emptyL: '左仓缺片',
+          emptyR: '右仓缺片',
+          lost: '吸附反馈',
+        } as Record<string, string>
+      )[op]
       if (name) record(name + '　' + p.reason)
     } else if (p.phase !== was.phase || p.i !== was.i || p.done !== was.done) {
       record(p.done ? '示意批次完成' : (p.d < 0 ? '左侧 ' : '右侧 ') + phases[p.phase][0])
       if (!p.ok && !p.done) notify(p.reason)
     }
   }
-  function go(page) {
+  function go(page: number) {
     if (page === S.page) return
     if (S.expand) rebuild()
     if (S.page === 2 || page === 2) {
@@ -307,28 +362,28 @@ export function start(scope) {
     S.page = page
     S.filter = ''
     $('workspace').scrollTop = 0
-    document.querySelector('aside').scrollTop = 0
+    document.querySelector('aside')!.scrollTop = 0
     if (page !== 0 && page !== 2) document.body.classList.remove('wide')
     render()
   }
-  function focusPart(i) {
+  function focusPart(i: number) {
     S.probe.enabled = false
     if (i >= 8 && S.page !== 2) go(2)
     else if (i < 8 && S.page !== 0) go(0)
     S.k = i
     if (i >= 9) S.opened = true
-    const j = tags.findIndex((v) => v[2] === i)
+    const j = tags.findIndex((v: any) => v[2] === i)
     if (j >= 0) S.tag = j
     render()
   }
-  function selectTag(i) {
+  function selectTag(i: number) {
     S.tag = i
     S.k = tags[i][2]
     if (S.page === 0 && S.k >= 8) S.solo = false
     lastInfo = ''
     render()
   }
-  function blockTag(i) {
+  function blockTag(i: number) {
     const v = tags[i]
     return `<button data-a="tag:${i}" class="node ${i === S.tag ? 'picked' : ''}" data-node="${i}"><code>${v[0]}</code>${v[1]}${badge(i)}</button>`
   }
@@ -338,7 +393,7 @@ export function start(scope) {
       [6, 7, 8, 9, 12],
       [10, 11, 13, 14, 15],
     ]
-    const nodes = {}
+    const nodes: Record<number, [number, number]> = {}
     columns.forEach((ids, c) =>
       ids.forEach((id, j) => (nodes[id] = [c * 330, 20 + j * (c ? 93 : 66) + (c ? 10 : 0)])),
     )
@@ -364,7 +419,7 @@ export function start(scope) {
  <small>蓝框为选中项，绿线表示来源值为真。阶段条件见右侧说明。</small>`
   }
   function ladder() {
-    const rows = [
+    const rows: [number, (number | string)[]][] = [
       [7, [0, 1, 5]],
       [8, [6, 7, '反馈满足', '未完成']],
       [9, [8, '播放请求']],
@@ -381,7 +436,7 @@ export function start(scope) {
     const watch = S.page === 5
     return `<div class="bar"><h2>${watch ? '监控表' : 'I/O 与变量'}</h2>${button('page:' + (watch ? 4 : 5), watch ? '＋ 添加监控' : '查看监控 ' + S.watch.length)}</div>
  <input id="filter" type="search" placeholder="搜索编号或名称" value="${safe(S.filter)}" aria-label="搜索信号">
- <table><thead><tr><th>编号</th><th>名称</th><th>状态</th><th>监控</th></tr></thead><tbody>${tags.map(([code, name], j) => (watch && !S.watch.includes(j) ? '' : `<tr data-row="${j}"><td><code>${code}</code></td><td>${button('tag:' + j, name, j === S.tag)}</td><td>${badge(j)}</td><td>${button('pin:' + j, S.watch.includes(j) ? '移除' : '＋ 添加')}</td></tr>`)).join('')}</tbody></table><p id="noRows" hidden>暂无符合条件的信号。</p>
+ <table><thead><tr><th>编号</th><th>名称</th><th>状态</th><th>监控</th></tr></thead><tbody>${tags.map(([code, name]: [string, string], j: number) => (watch && !S.watch.includes(j) ? '' : `<tr data-row="${j}"><td><code>${code}</code></td><td>${button('tag:' + j, name, j === S.tag)}</td><td>${badge(j)}</td><td>${button('pin:' + j, S.watch.includes(j) ? '移除' : '＋ 添加')}</td></tr>`)).join('')}</tbody></table><p id="noRows" hidden>暂无符合条件的信号。</p>
  ${watch ? '<h3>最近 12 秒 · 模拟时间</h3><div id="trend"></div><small>横向每格 1 秒，亮色为真。按当前演练条件重算，非历史采集。</small>' : ''}`
   }
   function faults() {
@@ -413,7 +468,7 @@ export function start(scope) {
       '<p>功能模块按教学用途分组，可点击器件或下表定位。</p>' +
         parts
           .slice(9)
-          .map(([t], i) => button('part:' + (i + 9), pad(i + 1) + '　' + t, i + 9 === S.k))
+          .map(([t]: [string], i: number) => button('part:' + (i + 9), pad(i + 1) + '　' + t, i + 9 === S.k))
           .join(''),
       '<p>从上到下依次观察供电与逻辑、输入输出、端子分界。隔离显示可看清不同层次。</p>' +
         button('part:9', '上层 · 供电') +
@@ -447,7 +502,7 @@ export function start(scope) {
  <article><b>${parts[i][0]}</b><p>${parts[i][1]}</p></article>
  <div class="partgrid">${parts
    .slice(0, 9)
-   .map(([name], j) => button('part:' + j, pad(j + 1) + '　' + name, j === i))
+   .map(([name]: [string], j: number) => button('part:' + j, pad(j + 1) + '　' + name, j === i))
    .join('')}</div>
  <div class="bar">${button('page:1', '信号追踪 →')}${button('probe', '随动验算')}${button('guide', '缺片挑战')}</div>`
   }
@@ -479,16 +534,21 @@ export function start(scope) {
       '</small>'
   }
   function render() {
-    document.body.dataset.page = S.page
+    document.body.dataset.page = String(S.page)
     $('tabs').innerHTML = tabs.map((t, i) => button('page:' + i, t, S.page === i)).join('')
     const three = [0, 2].includes(S.page)
     $('scene').hidden = !three
     $('workspace').hidden = three
-    $('workspace').innerHTML = three
-      ? ''
-      : { 1: graph, 3: ladder, 4: variables, 5: variables, 6: configuration, 7: info, 8: taskHTML }[
-          S.page
-        ]()
+    const pageViews: Record<number, () => string> = {
+      1: graph,
+      3: ladder,
+      4: variables,
+      5: variables,
+      6: configuration,
+      7: info,
+      8: taskHTML,
+    }
+    $('workspace').innerHTML = three ? '' : pageViews[S.page]()
     $('workspace').scrollTop = 0
     if ($('filter')) {
       $('filter').oninput = filterRows
@@ -496,7 +556,7 @@ export function start(scope) {
     }
     if (S.page === 8) taskTick(0)
     $('steps').innerHTML = phases
-      .map(([t], i) => button('phase:' + i, pad(i + 1) + '　' + t))
+      .map(([t]: [string], i: number) => button('phase:' + i, pad(i + 1) + '　' + t))
       .join('')
     $('steps').insertAdjacentHTML(
       'beforeend',
@@ -509,7 +569,7 @@ export function start(scope) {
           .join('') +
         '</select>',
     )
-    $('turn').onchange = (e) => seek(6 * Number(e.target.value))
+    $('turn').onchange = (e: Event) => seek(6 * Number((e.target as HTMLSelectElement).value))
     $('cover').hidden = S.page === 2
     $('solo').hidden = S.page === 2
     $('labels').innerHTML = ''
@@ -518,10 +578,10 @@ export function start(scope) {
     refresh()
   }
   function filterRows() {
-    S.filter = $('filter').value
+    S.filter = ($('filter') as HTMLInputElement).value
     let n = 0
-    for (const el of document.querySelectorAll('[data-row]')) {
-      el.hidden = !tags[el.dataset.row]
+    for (const el of document.querySelectorAll<HTMLElement>('[data-row]')) {
+      el.hidden = !tags[Number(el.dataset.row)]
         .slice(0, 2)
         .join('')
         .toLowerCase()
@@ -611,7 +671,7 @@ export function start(scope) {
       $('label').classList.toggle('active', S.labels)
       $('solo').textContent = S.solo ? '整站' : '单机'
       $('panel').classList.toggle('active', S.drawer)
-      $('turn').value = p.i
+      ;($('turn') as HTMLSelectElement).value = String(p.i)
       document
         .querySelectorAll('#steps button')
         .forEach((el, i) => el.classList.toggle('active', i === p.phase))
@@ -620,17 +680,17 @@ export function start(scope) {
     const bits = [...p.code, p.phase, p.i, p.need].join('')
     if (bits !== lastBits) {
       lastBits = bits
-      document.querySelectorAll('[data-bit]').forEach((el) => {
-        let v = p.code[el.dataset.bit]
-        el.textContent = +v
+      document.querySelectorAll<HTMLElement>('[data-bit]').forEach((el) => {
+        const v = p.code[Number(el.dataset.bit)]
+        el.textContent = String(+v)
         el.classList.toggle('lit', v)
       })
       document
-        .querySelectorAll('[data-node]')
-        .forEach((el) => el.classList.toggle('live', p.code[el.dataset.node]))
+        .querySelectorAll<HTMLElement>('[data-node]')
+        .forEach((el) => el.classList.toggle('live', p.code[Number(el.dataset.node)]))
       document
-        .querySelectorAll('[data-path]')
-        .forEach((el) => el.classList.toggle('lit', p.code[el.dataset.path]))
+        .querySelectorAll<Element>('[data-path]')
+        .forEach((el) => el.classList.toggle('lit', p.code[Number((el as HTMLElement).dataset.path)]))
       const predicates = [
         !p.hold || !S.s.lost,
         !p.done,
@@ -647,7 +707,7 @@ export function start(scope) {
         .forEach((el, i) => el.classList.toggle('live', predicates[i]))
     }
     $('clock').textContent = S.s.t.toFixed(2) + ' s'
-    $('seek').value = S.s.t
+    ;($('seek') as HTMLInputElement).value = String(S.s.t)
     $('stateLine').textContent = 'ST–04　/　' + (S.s.manual ? '单步' : '自动') + '　/　' + p.reason
     if ($('events'))
       $('events').innerHTML =
@@ -666,10 +726,10 @@ export function start(scope) {
     S.expand = false
     S.e = 0
   }
-  function seek(t) {
+  function seek(t: number) {
     if (S.s.latch) {
-      $('seek').value = S.s.t
-      $('turn').value = signals(S.s).i
+      ;($('seek') as HTMLInputElement).value = String(S.s.t)
+      ;($('turn') as HTMLSelectElement).value = String(signals(S.s).i)
       notify('演练锁定，解除后复位')
       return
     }
@@ -678,7 +738,7 @@ export function start(scope) {
     setState('seek', t)
     refresh()
   }
-  function labels(p) {
+  function labels(p: any) {
     if (!S.labels) {
       $('labels').replaceChildren()
       return
@@ -709,10 +769,10 @@ export function start(scope) {
       $('labels').dataset.last = markup
     }
     const { clientWidth: w, clientHeight: h } = $('labels')
-    let taken = []
+    const taken: [number, number][] = []
     pins.forEach(([k, j], i) => {
       const [a, b, z] = model.project(k),
-        el = $('labels').children[i]
+        el = $('labels').children[i] as HTMLElement
       const x = Math.min(w - 40, Math.max(40, w * a)),
         y = Math.min(h - 58, Math.max(60, h * b))
       el.hidden =
@@ -730,7 +790,7 @@ export function start(scope) {
       }
     })
   }
-  function frame(now) {
+  function frame(now: number) {
     const dt = Math.max(0, Math.min(0.1, (now - lastFrame) / 1000))
     lastFrame = now
     if (S.s.run && !S.tour) {
@@ -738,7 +798,7 @@ export function start(scope) {
       refresh()
     }
     if (S.page === 8) taskTick(dt)
-    const animate = (u, enabled) =>
+    const animate = (u: number, enabled: boolean) =>
       enabled ? Math.min(1, u + dt * 1.65) : Math.max(0, u - dt * 1.65)
     S.e = animate(S.e, S.expand)
     S.door = animate(S.door, S.opened)
@@ -768,8 +828,8 @@ export function start(scope) {
     }
     frameHandle = requestAnimationFrame(frame)
   }
-  function projects() {
-    let old = []
+  function projects(): any[] {
+    let old: unknown = []
     try {
       old = JSON.parse(localStorage.getItem(savedKey) || '[]')
     } catch {}
@@ -801,7 +861,7 @@ export function start(scope) {
     }
   }
   function archives() {
-    const d = $('archive')
+    const d = $('archive') as HTMLDialogElement
     d.innerHTML =
       '<div class="bar"><h2>我的项目</h2>' +
       button('close', '关闭') +
@@ -823,7 +883,7 @@ export function start(scope) {
       button('save', '保存当前进度')
     if (!d.open) d.showModal()
   }
-  function handle(op, i) {
+  function handle(op: string, i = 0) {
     switch (op) {
       case 'probe':
       case 'goal':
@@ -988,13 +1048,13 @@ export function start(scope) {
         break
       case 'save':
         storeProgress()
-        if ($('archive').open) archives()
+        if (($('archive') as HTMLDialogElement).open) archives()
         break
       case 'archive':
         archives()
         break
       case 'close':
-        $('archive').close()
+        ;($('archive') as HTMLDialogElement).close()
         break
       case 'load': {
         const entry = projects()[i]
@@ -1009,7 +1069,7 @@ export function start(scope) {
           filter: '',
         })
         Object.assign(trial, tr)
-        $('archive').close()
+        ;($('archive') as HTMLDialogElement).close()
         render()
         return
       }
@@ -1021,22 +1081,27 @@ export function start(scope) {
     }
     refresh()
   }
-  scope.listen(document, 'click', (e) => {
-    const b = e.target.closest('[data-a]')
-    if (!b) return
+  scope.listen(document, 'click', (e: Event) => {
+    const b = (e.target as Element | null)?.closest('[data-a]') as HTMLElement | null
+    if (!b || !b.dataset.a) return
     const [op, arg] = b.dataset.a.split(':')
     handle(op, Number(arg))
   })
-  $('seek').oninput = (e) => seek(Number(e.target.value))
-  scope.listen(window, 'keydown', (e) => {
-    if (e.target.matches('input,select,button') || $('archive').open) return
-    if (e.key === ' ') {
-      e.preventDefault()
+  $('seek').oninput = (e: Event) => seek(Number((e.target as HTMLInputElement).value))
+  scope.listen(window, 'keydown', (e: Event) => {
+    const ke = e as KeyboardEvent
+    if (
+      (ke.target as Element | null)?.matches('input,select,button') ||
+      ($('archive') as HTMLDialogElement).open
+    )
+      return
+    if (ke.key === ' ') {
+      ke.preventDefault()
       handle('start')
     }
-    if (e.key === 'Escape' && S.drawer) handle('panel')
+    if (ke.key === 'Escape' && S.drawer) handle('panel')
   })
-  const valid = (name, max) => {
+  const valid = (name: string, max: number) => {
     const k = Number(query.get(name))
     return Number.isInteger(k) && k >= 0 && k < max ? k : 0
   }
@@ -1044,7 +1109,7 @@ export function start(scope) {
   S.page = valid('page', 9)
   S.opened = S.page === 2
   S.drawer = query.has('panel')
-  S.s.t = Math.min(24, Math.max(0, +query.get('t') || 0))
+  S.s.t = Math.min(24, Math.max(0, Number(query.get('t')) || 0))
   if (query.has('lesson')) {
     S.page = 8
     taskStart(valid('lesson', 8))
