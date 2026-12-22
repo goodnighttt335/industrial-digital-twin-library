@@ -4,7 +4,7 @@ import { filterCatalog, stationView, type Route, type Index } from '../src/domai
 import { sectionHash, equipmentLocation as resolveDevice } from '../src/domain/navigation'
 import { createRegistry } from '../src/domain/registry'
 import { Playback } from '../src/engine/playback'
-import { plan } from '../scripts/twin/routes.js'
+import { plan } from '../src/three/twin/routes.js'
 
 import { resolve } from '../src/router'
 

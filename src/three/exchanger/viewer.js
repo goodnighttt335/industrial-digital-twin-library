@@ -2,7 +2,7 @@ import {GLTFExporter} from 'three/addons/exporters/GLTFExporter.js'
 import * as T from 'three'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
 import {HDRLoader} from 'three/addons/loaders/HDRLoader.js'
-import hdr from '../../assets/v09/empty_warehouse_01_1k.hdr'
+import hdr from '../../../assets/env/empty_warehouse_01_1k.hdr'
 import {assembly,info,points} from './model.js'
 export function mount({track}){
  let animationHandle=0

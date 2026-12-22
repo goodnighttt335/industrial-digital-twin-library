@@ -1,7 +1,7 @@
 import * as T from 'three'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
 import {HDRLoader} from 'three/addons/loaders/HDRLoader.js'
-import hdr from '../../assets/v09/empty_warehouse_01_1k.hdr'
+import hdr from '../../../assets/env/empty_warehouse_01_1k.hdr'
 
 const $=k=>document.getElementById(k),host=$('mount')
 const scene=new T.Scene(),cam=new T.PerspectiveCamera(29,1,.025,150),R=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true})
