@@ -13,7 +13,7 @@ const scene=new T.Scene(),cam=new T.PerspectiveCamera(29,1,.025,150),R=new T.Web
 host.replaceChildren(R.domElement);R.setPixelRatio(Math.min(1.75,devicePixelRatio))
 R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.shadowMap.autoUpdate=false
 R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=.84
-const releaseEnv = applySharedEnv(scene,1.02,.65,null,R)
+const releaseEnv = applySharedEnv(scene,1.02,.65,()=>{dirty=true},R)
 const lamp=(c,x,y,z,i)=>{const l=new T.DirectionalLight(c,i);l.position.set(x,y,z);scene.add(l);return l}
 const sun=lamp(0xffe0b9,-4,9,4,2.07)
 sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.normalBias=.003;sun.shadow.bias=-.00008
