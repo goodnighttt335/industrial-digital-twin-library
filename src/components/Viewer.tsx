@@ -1,3 +1,4 @@
+import SceneLoader from './SceneLoader'
 import type { Device, StationView } from '../domain/catalog'
 import RelatedLinks from './RelatedLinks'
 import type { Related } from '../domain/registry'
@@ -203,23 +204,7 @@ export default function Viewer(props: Props) {
                 <div data-ui="legend" />
               </>
             ) : null}
-            <div role="status" aria-label="正在载入三维模型" className="st-loader">
-              <div aria-hidden="true" className="ly-reveal">
-                <svg viewBox="0 0 80 80" fill="none" strokeLinejoin="round" strokeLinecap="round">
-                  <g transform="translate(8 8)" strokeWidth="5">
-                    <path
-                      d="M12 22L28 12L44 22V34L28 44 M52 42L36 52L20 42V30L36 20"
-                      className="ly-guide"
-                    />
-                    <path pathLength="100" d="M12 22L28 12L44 22V34L28 44" className="ly-ink" />
-                    <path pathLength="100" d="M52 42L36 52L20 42V30L36 20" className="ly-brass" />
-                  </g>
-                </svg>
-                <strong>良夜工业</strong>
-                <span>正在载入三维模型</span>
-                <i />
-              </div>
-            </div>
+            <SceneLoader label="正在载入三维模型" />
           </div>
           <div ref={tools} data-speed={speeds[speed]} className="stationTools">
             {'code' in item ? (

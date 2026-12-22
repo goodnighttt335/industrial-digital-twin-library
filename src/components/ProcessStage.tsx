@@ -1,3 +1,4 @@
+import SceneLoader from './SceneLoader'
 import type { Route } from '../domain/catalog'
 type Props = { r: Route }
 export default function ProcessStage(props: Props) {
@@ -7,7 +8,9 @@ export default function ProcessStage(props: Props) {
     <>
       <section id="theater">
         <div className="stage">
-          <div id="world" aria-label="三维设备区，拖动旋转，滚轮缩放" />
+          <div id="world" aria-label="三维设备区，拖动旋转，滚轮缩放" aria-busy="true">
+            <SceneLoader label="正在载入三维产线" />
+          </div>
           <div className="stageTop">
             <div>
               <b>{r.title}</b>

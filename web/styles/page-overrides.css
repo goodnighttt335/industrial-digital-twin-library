@@ -283,10 +283,13 @@ dialog .exit:hover, dialog .close:hover {
   z-index: 2;
 }
 /* Interlocking paths from the Liangye mark. No minimum display duration. */
-.machineStage .st-loader{
+.machineStage .st-loader,#world .st-loader{
  position:absolute;inset:0;z-index:4;display:grid;place-items:center;
  background:var(--t-stage-bg);color:var(--t-ink);pointer-events:none;
 }
+#world .st-loader{z-index:1;background:transparent;inset:58px 0 42px}
+#world .ly-reveal svg{width:clamp(54px,8vh,82px)}
+@media(max-width:768px){#world .st-loader{top:86px}}
 .ly-reveal{
  display:flex;flex-direction:column;align-items:center;opacity:0;
  animation:lyAppear .22s ease-out .14s forwards;
@@ -297,8 +300,8 @@ dialog .exit:hover, dialog .close:hover {
 .ly-brass{stroke:#aa7534;animation-delay:.15s}
 html[data-theme=dark] .ly-ink{stroke:#ebf3ff}
 html[data-theme=dark] .ly-brass{stroke:#dfba80}
-.machineStage .ly-reveal strong{font:700 17px/1.5 "Microsoft YaHei",sans-serif;letter-spacing:.23em;padding-left:.23em;color:var(--t-ink)}
-.machineStage .ly-reveal span{font:12px/1.65 "Microsoft YaHei",sans-serif;letter-spacing:.1em;margin:5px 0 13px;color:var(--t-muted)}
+.st-loader .ly-reveal strong{font:700 17px/1.5 "Microsoft YaHei",sans-serif;letter-spacing:.23em;padding-left:.23em;color:var(--t-ink)}
+.st-loader .ly-reveal span{font:12px/1.65 "Microsoft YaHei",sans-serif;letter-spacing:.1em;margin:5px 0 13px;color:var(--t-muted)}
 .ly-reveal i{width:118px;height:2px;border-radius:4px;background:var(--t-line-strong);overflow:hidden}
 .ly-reveal i:after{content:"";display:block;height:100%;width:55%;background:linear-gradient(90deg,transparent,var(--t-accent),transparent);animation:lySweep 1.6s ease-in-out infinite}
 @keyframes lyAppear{to{opacity:1}}
