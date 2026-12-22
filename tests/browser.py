@@ -98,6 +98,8 @@ with LocalServer(('127.0.0.1',0),partial(Static,directory=str(root/'web'))) as s
         requests.clear()
         p.goto(base+'equipment.html?probe='+key+'#machine/'+key)
         p.wait_for_selector('.machineStage:not([aria-busy]) canvas', timeout=20000)
+        modules = [x for x in requests if x.startswith('twin-') or x == 'line.js']
+        assert len(modules) == len(set(modules)), modules
         topics = {x.split('-')[1] for x in requests if x.startswith('twin-')} - {'chunk'}
         print(key, sorted(topics), flush=True)
         assert topics == expected and 'engine.js' not in requests, requests
