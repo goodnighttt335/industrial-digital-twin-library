@@ -144,6 +144,8 @@ export function start(scope: PageScope) {
         try {
           const TwinEngine = await import('@engine/process/line.js')
           if (ticket !== generation) return
+          await TwinEngine.prepare(r.id)
+          if (ticket !== generation) return
           engine = TwinEngine.line()
           engine.attach($('world'), r.id, n, pick, one)
           engine.setTheme?.(getEngineTheme())

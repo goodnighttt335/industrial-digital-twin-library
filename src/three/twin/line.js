@@ -3,19 +3,37 @@ import {stationParts} from './partInfo.js'
 import {spreadCell} from './spread.js'
 import {applySharedEnv} from '../shared/env.js'
 import {enablePanAndTouch} from '../shared/controls.js'
-export {exportStation} from './export.js'
-import {station as refinery} from '../refinery/plant.js'
 import {studio} from './finish.js'
 import * as T from 'three'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
 
-import {leafBatch,leafCell} from './leaf.js'
-import {car,body} from './auto.js'
 import {sample} from './materials.js'
 import {plan} from './routes.js'
-import {buildMachine} from './machines.js'
-import {paper,paperNotes} from './paper.js'
 import {V,group,b,ink,safety,steel,white,navy,blue,green,clamp,batch} from './kit.js'
+
+// Keep attachment synchronous once the requested route has finished loading.
+// Cache by route so overlapping requests cannot overwrite another route's factories.
+const topics = new Map()
+const loaders = {
+ '14a': () => import('./dairy.js'),
+ '16a': () => import('./leaf.js'),
+ '22a': () => import('./paper.js'),
+ '25a': () => import('../refinery/plant.js'),
+ '36a': () => import('./auto.js'),
+ '38a': async () => {
+   const [machines, motion] = await Promise.all([import('./machines.js'), import('./stackMotion.js')])
+   return {...machines, ...motion}
+ },
+}
+export async function prepare(key) {
+ if (!topics.has(key)) {
+   const load = loaders[key] ?? (() => import('./machines.js'))
+   topics.set(key, await load())
+ }
+}
+export async function exportStation(...args) {
+ return (await import('./export.js')).exportStation(...args)
+}
 
 const pitch=4.6
 function create(){
@@ -145,6 +163,7 @@ function create(){
   frame()
  }
  function load(key){
+  const {station:refinery,leafBatch,leafCell,body,car,paper,paperNotes,dairy,buildMachine,stackMotion}=topics.get(key)
   comparing=false;clearSamples()
   if(vehicle)vehicle.visible=true
   if(id===key)return
@@ -171,7 +190,7 @@ function create(){
     f.add(plant.root)
     for(const {g,travel,title,desc} of plant.parts){g.userData.split=[...travel.toArray(),0];g.userData.guide=[title,desc]}
    }
-   const item=plant?{tick:u=>plant.tick(u,u>0&&u<1),note:plant.info[7]}:key==='22a'?{tick:paper(i,f,m),note:paperNotes[i]}:key==='36a'?car(i,f,m):key==='16a'?leafCell(i,f,m):buildMachine(plan[key][i],f,m)
+   const item=plant?{tick:u=>plant.tick(u,u>0&&u<1),note:plant.info[7]}:key==='22a'?{tick:paper(i,f,m),note:paperNotes[i]}:key==='36a'?car(i,f,m):key==='16a'?leafCell(i,f,m):dairy?dairy(plan[key][i].code,f,m):buildMachine(plan[key][i],f,m,stackMotion)
    const base=group(p)
    b(base,'#424749',0,-.194,0,4.57,.203,3.76,.056)
    b(base,'#959997',0,-.053,0,4.57,.101,3.736,.037)
@@ -260,8 +279,8 @@ export {plan}
 export const line=()=>instance??=create()
 
 
-import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 export const validateGLB=async buf=>{
+ const {GLTFLoader}=await import('three/addons/loaders/GLTFLoader.js')
  const {scene}=await new GLTFLoader().parseAsync(buf,'')
  let count=0
  scene.traverse(o=>{if(o.isMesh)count++})
