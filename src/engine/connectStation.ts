@@ -1,34 +1,17 @@
 import type { StationView } from '../domain/catalog'
 import { Playback } from './playback'
+import { SceneScope } from './scope'
+import { getEngineTheme, subscribeEngineTheme } from './theme'
+import type { StationCell, StationEngine } from './types'
 
-interface Cell {
-  f: { children: { userData: { guide?: unknown } }[] }
-}
-interface Engine {
-  attach(
-    host: HTMLElement,
-    id: string,
-    index: number,
-    select: () => void,
-    isolated: boolean,
-    station: StationView,
-  ): void
-  disconnect(): void
-  draw(): void
-  frame(): void
-  seek(position: number): void
-  separate(value: number): void
-  cells: Cell[]
-  dirty: boolean
-}
 interface Ports {
   station: StationView
-  engine: () => Engine
+  engine: () => StationEngine
   settle: (host: HTMLElement, error?: string) => void
-  exportGLB: (cell: Cell, key: string, title: string) => Promise<void>
+  exportGLB: (cell: StationCell, key: string, title: string) => Promise<void>
   split: (
     root: HTMLElement,
-    apply: Engine['separate'],
+    apply: StationEngine['separate'],
     notify: (open: boolean) => void,
     label: string,
     note: string,
@@ -51,12 +34,10 @@ export function connectStation(
   const time = tools.querySelector<HTMLElement>('.viewTime')!
   const save = tools.querySelector<HTMLButtonElement>('.exportGLB')!
   const controls = tools.querySelectorAll<HTMLInputElement | HTMLButtonElement>('button,input')
-  const events = new AbortController()
-  const options = { signal: events.signal }
+  const scope = new SceneScope()
   const playback = new Playback()
-  let engine: Engine | undefined
+  let engine: StationEngine | undefined
   let closeSplit: (() => void) | undefined
-  let frameId = 0
 
   function transport() {
     play.textContent = playback.running ? '暂停' : '播放'
@@ -64,7 +45,7 @@ export function connectStation(
     play.setAttribute('aria-label', play.textContent)
   }
 
-  function paint(line: Engine) {
+  function paint(line: StationEngine) {
     const value = playback.position
     slider.value = String(value * 1000)
     const percentage = Math.round(value * 100) + '%'
@@ -74,10 +55,15 @@ export function connectStation(
   }
 
   function start() {
-    if (!root.isConnected || events.signal.aborted) return
+    if (!root.isConnected || scope.isClosed) return
     try {
       const line = (engine = ports.engine())
       line.attach(host, id, index, () => {}, true, ports.station)
+      line.setTheme?.(getEngineTheme())
+      subscribeEngineTheme((mode) => {
+        line.setTheme?.(mode)
+        line.draw()
+      }, scope.signal)
       paint(line)
       line.draw()
       const cell = line.cells[index]
@@ -96,44 +82,33 @@ export function connectStation(
         '爆炸拆解',
         grouped ? '部件分组' : '机构部件拆解',
       )
-      tools.querySelector('.resetView')!.addEventListener('click', () => line.frame(), options)
-      play.addEventListener(
-        'click',
-        () => {
-          playback.running = !playback.running
-          transport()
-        },
-        options,
-      )
-      slider.addEventListener(
-        'input',
-        () => {
-          playback.scrub(slider.valueAsNumber / 1000)
-          transport()
-          paint(line)
-        },
-        options,
-      )
-      save.addEventListener(
-        'click',
-        async () => {
-          const label = save.querySelector('span')!
-          save.disabled = true
-          label.textContent = '生成中…'
-          try {
-            await ports.exportGLB(cell, key, title)
-            label.textContent = '导出 GLB'
-            save.title = '再次导出 GLB'
-          } catch (error) {
-            console.error(error)
-            save.title = '导出失败，点此重试'
-            label.textContent = '重试导出'
-          } finally {
-            save.disabled = false
-          }
-        },
-        options,
-      )
+      scope.onDispose(() => closeSplit?.())
+      scope.listen(tools.querySelector('.resetView')!, 'click', () => line.frame())
+      scope.listen(play, 'click', () => {
+        playback.running = !playback.running
+        transport()
+      })
+      scope.listen(slider, 'input', () => {
+        playback.scrub(slider.valueAsNumber / 1000)
+        transport()
+        paint(line)
+      })
+      scope.listen(save, 'click', async () => {
+        const label = save.querySelector('span')!
+        save.disabled = true
+        label.textContent = '生成中…'
+        try {
+          await ports.exportGLB(cell, key, title)
+          label.textContent = '导出 GLB'
+          save.title = '再次导出 GLB'
+        } catch (error) {
+          console.error(error)
+          save.title = '导出失败，点此重试'
+          label.textContent = '重试导出'
+        } finally {
+          save.disabled = false
+        }
+      })
       transport()
       controls.forEach((el) => (el.disabled = false))
       ports.settle(host)
@@ -145,9 +120,9 @@ export function connectStation(
         }
         last = now
         if (playback.running || line.dirty) line.draw()
-        frameId = requestAnimationFrame(frame)
+        scope.raf(frame)
       }
-      frameId = requestAnimationFrame(frame)
+      scope.raf(frame)
     } catch (error) {
       ports.settle(host, '三维工位载入失败，请检查 WebGL 2 支持。')
       console.error(error)
@@ -155,13 +130,9 @@ export function connectStation(
   }
 
   controls.forEach((el) => (el.disabled = true))
-  frameId = requestAnimationFrame(() => {
-    frameId = requestAnimationFrame(start)
+  scope.onDispose(() => engine?.disconnect())
+  scope.raf(() => {
+    scope.raf(start)
   })
-  return () => {
-    events.abort()
-    cancelAnimationFrame(frameId)
-    closeSplit?.()
-    engine?.disconnect()
-  }
+  return () => scope.dispose()
 }

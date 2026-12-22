@@ -1,12 +1,6 @@
 import { createNavigation } from '../router'
+import type { SceneHandle, SceneModule } from './types'
 
-interface SceneHandle {
-  refresh: () => void
-  dispose: () => void
-}
-interface SceneModule {
-  mount: (ports: { track: (hash: string) => void }) => SceneHandle
-}
 export const scenes = {
   Chem: 'chem/show.js',
   Refinery: 'refinery/plant.js',

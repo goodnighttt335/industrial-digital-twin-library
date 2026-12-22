@@ -1,4 +1,6 @@
 import type { Device } from '../domain/catalog'
+import { SceneScope } from './scope'
+import { SwitchGate } from './switchGate'
 
 interface Ports {
   splitShell: (root: HTMLElement, label: string, note: string) => HTMLElement
@@ -27,24 +29,23 @@ export function connectSpecialist(root: HTMLElement, device: Device, ports: Port
   range.dataset.ui = 'range'
   range.max = '1000'
   expand.disabled = range.disabled = true
-  let cancelled = false
-  let dispose: (() => void) | undefined
+  const scope = new SceneScope()
+  const gate = new SwitchGate()
+  const ticket = gate.begin()
+  scope.onDispose(() => gate.cancel())
   const url = new URL(modules[device.renderer], document.baseURI)
   import(/* @vite-ignore */ url.href)
     .then((assembly: AssemblyModule) => {
-      if (cancelled || !host.isConnected) return
-      dispose = assembly.mountUnit(root, assemblyIndex(assembly.codes, device.code))
+      if (!ticket.current() || scope.isClosed || !host.isConnected) return
+      const unmount = assembly.mountUnit(root, assemblyIndex(assembly.codes, device.code))
+      scope.onDispose(unmount)
       expand.disabled = range.disabled = false
       ports.settle(host)
     })
     .catch((error) => {
-      if (cancelled) return
+      if (!ticket.current() || scope.isClosed) return
       ports.settle(host, '载入失败，请检查设备注册、模型文件与 WebGL 2 支持。')
       console.error(error)
     })
-  return () => {
-    if (cancelled) return
-    cancelled = true
-    dispose?.()
-  }
+  return () => scope.dispose()
 }

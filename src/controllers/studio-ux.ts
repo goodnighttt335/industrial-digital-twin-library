@@ -1,4 +1,5 @@
 import type { PageScope } from '../usePage'
+import { notifyEngineTheme } from '../engine/theme'
 export function install(scope: PageScope) {
   /* 良夜工业 · 正式双模昼夜图标切换（T04 日间冷瓷 ↔ T07 夜间黑曜石） */
   ;(() => {
@@ -26,6 +27,7 @@ export function install(scope: PageScope) {
       localStorage.setItem(KEY, isDark ? 'dark' : 'light')
       renderIconState(document.getElementById('stThemeToggle'), isDark)
       renderIconState(document.getElementById('night'), isDark)
+      notifyEngineTheme(isDark ? 'dark' : 'light')
     }
 
     function injectHeaderToggle() {

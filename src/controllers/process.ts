@@ -4,6 +4,7 @@ import { processBook } from '../../web/process/routes'
 import { industries, z } from './data'
 import { registry } from './registry'
 import { installNavigation } from './navigation'
+import { getEngineTheme, subscribeEngineTheme } from '../engine/theme'
 import type { PageScope } from '../usePage'
 export function start(scope: PageScope) {
   let resume: { id: string; time: number; one: boolean; compare: boolean } | null = null
@@ -141,6 +142,7 @@ export function start(scope: PageScope) {
         try {
           engine = TwinEngine.line()
           engine.attach($('world'), r.id, n, pick, one)
+          engine.setTheme?.(getEngineTheme())
           if (compare) engine.compare(true)
           engine.seek(time)
           update()
@@ -208,6 +210,10 @@ export function start(scope: PageScope) {
     scope.listen(document, 'keydown', (e: Event) => {
       if ((e as KeyboardEvent).key === 'Escape' && expanded) action('expand')
     })
+    subscribeEngineTheme((mode) => {
+      engine?.setTheme?.(mode)
+      if (engine?.dirty) engine.draw()
+    }, scope.signal)
     return {
       init,
       remove,
