@@ -9,13 +9,13 @@ function transform({o,i},m){
 function focusPass(r,cam){
  const mask=new T.WebGLRenderTarget(1,1),scene=new T.Scene(),white=new T.MeshBasicMaterial({side:T.DoubleSide})
  const screen=new T.Scene(),ortho=new T.OrthographicCamera(-1,1,1,-1,0,1)
- const mat=new T.ShaderMaterial({transparent:true,depthTest:false,depthWrite:false,uniforms:{tex:{value:mask.texture},stepUV:{value:new T.Vector2()}},
+ const mat=new T.ShaderMaterial({transparent:true,depthTest:false,depthWrite:false,uniforms:{tex:{value:mask.texture},stepUV:{value:new T.Vector2()},uColorA:{value:new T.Color(0.06,0.16,0.31)},uColorB:{value:new T.Color(0.14,0.31,0.56)}},
  vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',
- fragmentShader:`varying vec2 v;uniform sampler2D tex;uniform vec2 stepUV;
+ fragmentShader:`varying vec2 v;uniform sampler2D tex;uniform vec2 stepUV;uniform vec3 uColorA;uniform vec3 uColorB;
  void main(){float m=texture2D(tex,v).a;float rim=0.;float glow=0.;
  for(int i=0;i<12;i++){float a=float(i)*.523599;vec2 d=stepUV*vec2(cos(a),sin(a));
  rim=max(rim,texture2D(tex,v+d*2.).a);glow=max(glow,texture2D(tex,v+d*4.).a);}
- gl_FragColor=vec4(mix(vec3(.62,.28,.02),vec3(1.,.69,.06),max(m,rim)),max(m*.22,(1.-m)*max(rim,.32*glow)));}`})
+ gl_FragColor=vec4(mix(uColorA,uColorB,max(m,rim)),max(m*.18,(1.-m)*max(rim,.32*glow)));}`})
  const quad=new T.Mesh(new T.PlaneGeometry(2,2),mat);screen.add(quad)
  let active
  const sz=new T.Vector2()
@@ -33,6 +33,9 @@ function focusPass(r,cam){
    transform(entry,p.matrix);p.matrixWorldNeedsUpdate=true
   })
   r.getDrawingBufferSize(sz);mask.setSize(sz.x,sz.y)
+  const dark=document.documentElement.getAttribute('data-theme')==='dark'
+  mat.uniforms.uColorA.value.setRGB(dark?0.55:0.06,dark?0.44:0.16,dark?0.25:0.31)
+  mat.uniforms.uColorB.value.setRGB(dark?0.88:0.14,dark?0.77:0.31,dark?0.56:0.56)
   mat.uniforms.stepUV.value.set(1/r.domElement.clientWidth,1/r.domElement.clientHeight)
   const alpha=r.getClearAlpha(),auto=r.autoClear
   try{
