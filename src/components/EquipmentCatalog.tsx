@@ -66,7 +66,7 @@ export default function EquipmentCatalog(props: Props) {
                     className="inspect"
                   >
                     <div className="render">
-                      <img src={e.image} alt="" className={!e.href ? 'art' : undefined} />
+                      <DirectoryCover variant="cards" src={e.image} alt="" className={!e.href ? 'art' : undefined} />
                       <span>3D 设备</span>
                     </div>
                     <div className="meta">

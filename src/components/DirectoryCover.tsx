@@ -9,19 +9,21 @@ function subscribe(notify: () => void) {
   return () => compact?.removeEventListener('change', notify)
 }
 
-export default function DirectoryCover({ src, variant = 'thumbs', alt = '', featured = false }: {
+export default function DirectoryCover({ src, className, variant = 'thumbs', alt = '', featured = false }: {
   src: string
+  className?: string
   variant?: 'thumbs' | 'cards'
   alt?: string
   featured?: boolean
 }) {
   const mobile = useSyncExternalStore(subscribe, () => compact?.matches ?? false, () => false)
-  const thumb = src.replace('process/stations/', 'process/' + variant + '/')
+  const thumb = 'process/' + variant + '/' + src.replace('process/stations/', '')
   const [failed, setFailed] = useState<string[]>([])
   const url = mobile && !failed.includes(thumb) ? thumb : src
   const [loaded, setLoaded] = useState('')
   return (
     <img
+      className={className}
       src={failed.includes(url) ? 'favicon.svg' : url}
       style={loaded === url ? undefined : {
         aspectRatio: '432 / 330',

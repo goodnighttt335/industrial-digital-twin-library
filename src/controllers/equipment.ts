@@ -1,3 +1,4 @@
+import { loadLine, showRetry } from './loadLine'
 import * as TwinUI from '../main'
 import { processBook } from '../../web/process/routes'
 import { industries } from './data'
@@ -576,16 +577,10 @@ export function start(scope: PageScope) {
       if (rect.bottom > bounds.bottom - 30 || rect.top < bounds.top)
         rail.scrollTop += rect.top - bounds.top - bounds.height * 0.45
     }
-    const TwinEngine = await import('@engine/process/line.js')
-      .then(async (module) => {
-        if (!active) return null
-        await module.prepare(id)
-        return module
-      })
-      .catch(() => null)
+    const TwinEngine = await loadLine(id, () => active).catch(() => null)
     if (!active) return
     if (!TwinEngine) {
-      registry.settle(box.querySelector<HTMLElement>('.machineStage')!, '三维资源加载失败，请刷新重试。')
+      showRetry(box.querySelector<HTMLElement>('.machineStage')!, '三维资源加载失败，请检查网络')
       return
     }
     const detach = TwinUI.connectStation(box, id, i, key, d, {

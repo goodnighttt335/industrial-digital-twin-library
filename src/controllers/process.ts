@@ -1,3 +1,4 @@
+import { loadLine, showRetry } from './loadLine'
 import * as TwinUI from '../main'
 import { processBook } from '../../web/process/routes'
 import { industries, z } from './data'
@@ -142,10 +143,15 @@ export function start(scope: PageScope) {
           time = saved.time
         }
         try {
-          const TwinEngine = await import('@engine/process/line.js')
-          if (ticket !== generation) return
-          await TwinEngine.prepare(r.id)
-          if (ticket !== generation) return
+          const host = $('world')
+          const status = document.createElement('span')
+          status.setAttribute('role', 'status')
+          status.style.cssText = 'position:absolute;inset:0;display:grid;place-items:center'
+          status.textContent = '正在加载三维产线…'
+          host.replaceChildren(status)
+          const TwinEngine = await loadLine(r.id, () => ticket === generation)
+          if (ticket !== generation || !TwinEngine) return
+          status.remove()
           engine = TwinEngine.line()
           engine.attach($('world'), r.id, n, pick, one)
           engine.setTheme?.(getEngineTheme())
@@ -156,8 +162,13 @@ export function start(scope: PageScope) {
         } catch (error) {
           if (ticket !== generation) return
           console.error(error)
-          $('world').innerHTML =
-            '<p class="fallback">三维加载失败，请刷新重试并检查网络或硬件加速。仍可切换工序查看物料和台账。</p>'
+          engine?.disconnect()
+          engine = null
+          playing = false
+          update()
+          $('machineNote').textContent = '三维未就绪，仍可查看工序和台账。'
+          showRetry($('world'), '三维加载失败，请检查网络或硬件加速')
+          return
         }
         raf = requestAnimationFrame(loop)
       })
