@@ -1,3 +1,4 @@
+import { preloadLine, singleBundle } from '../engine/preload'
 import { failureMessage, loadLine, showRetry } from './loadLine'
 import * as TwinUI from '../main'
 import { processBook } from '../../web/process/routes'
@@ -156,6 +157,9 @@ export function start(scope: PageScope) {
   function paint() {
     const lab = labState.view === 'lab'
     const station = !lab && currentStation()
+    if (station && !Object.hasOwn(deviceByKey, station) && !singleBundle()) {
+      preloadLine(station.split('-')[0])
+    }
     releaseStation()
     TwinUI.dispose('viewer', 'catalog', 'header', 'industry')
     const row = industries[atlas.selected]

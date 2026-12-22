@@ -1,3 +1,4 @@
+import { preloadLine, singleBundle } from '../engine/preload'
 import { failureMessage, loadLine, showRetry } from './loadLine'
 import * as TwinUI from '../main'
 import { processBook } from '../../web/process/routes'
@@ -17,7 +18,6 @@ export function start(scope: PageScope) {
       one = false,
       prev = 0,
       raf = 0,
-      pending = 0,
       generation = 0,
       expanded = false
     function update() {
@@ -106,7 +106,6 @@ export function start(scope: PageScope) {
     function remove() {
       cancelAnimationFrame(raf)
       generation++
-      cancelAnimationFrame(pending)
       engine?.disconnect()
       engine = null
       compare = expanded = playing = false
@@ -120,8 +119,8 @@ export function start(scope: PageScope) {
       one = window.innerWidth <= 700
       update()
       const ticket = generation
-      pending = requestAnimationFrame(async () => {
-        if (!$('world')) return
+      queueMicrotask(async () => {
+        if (ticket !== generation || !$('world')) return
         const watch = processRouter.resolve(location.hash).params.mode
         if (watch === 'watch') {
           one = true
@@ -467,6 +466,7 @@ export function start(scope: PageScope) {
     box.scrollLeft = el.offsetLeft - (box.clientWidth - el.offsetWidth) / 2
   }
   function display() {
+    if (mode === 'map' && !singleBundle()) preloadLine(r.id)
     TwinUI.processHeader($('processHeader'), {
       route: r,
       industry: 'C' + c + ' · ' + short(c),
