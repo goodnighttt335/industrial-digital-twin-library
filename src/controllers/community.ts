@@ -8,7 +8,7 @@ const deviceByKey = registry.deviceByKey as Record<string, { industry?: number }
 
 export function install(scope: PageScope) {
   const owner = 'goodnighttt335'
-  const repo = '' // Set to the public repository name after publication.
+  const repo = 'industrial-digital-twin-library'
   const github = 'https://github.com/' + owner + (repo ? '/' + repo : '')
   const external = (url: string, text: string) =>
     '<a href="' + url + '" target="_blank" rel="noopener noreferrer">' + text + ' ↗</a>'
@@ -71,7 +71,7 @@ export function install(scope: PageScope) {
   mount()
   scope.observe(document.body, mount, { childList: true, subtree: true })
 
-  if (repo)
+  if (repo && !local)
     fetch('https://api.github.com/repos/' + owner + '/' + repo, { referrerPolicy: 'no-referrer' })
       .then((r) => r.json())
       .then((d: { stargazers_count?: number }) => {
