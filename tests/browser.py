@@ -31,6 +31,19 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(Static,directory=str(root/'web'
         p.wait_for_selector('img')
         p.wait_for_load_state('networkidle')
         assert not any(x in ('line.js', 'engine.js') or x.startswith('twin-') for x in requests), requests
+    # New context for each viewport so cached requests cannot hide double downloads.
+    for width, folder, pixels in [(420, 'thumbs', 160), (1366, 'stations', 432)]:
+        view = browser.new_page(viewport=dict(width=width, height=880), device_scale_factor=3)
+        images = []
+        view.on('request', lambda req: images.append(req.url) if '.webp' in req.url else None)
+        view.goto(base+'library.html')
+        view.wait_for_function('''width => {
+          const covers = [...document.querySelectorAll('.highlights img')]
+          return covers.length === 3 && covers.every(img => img.naturalWidth === width)
+        }''', arg=pixels)
+        assert images and all('/process/'+folder+'/' in url for url in images), images
+        assert len([url for url in images if '22a-04.webp' in url]) == 1
+        view.close()
     cases = {'r-201': set(), '14a-01': {'dairy'}, '16a-01': {'leaf'},
              '22a-01': {'paper'}, '25a-01': {'plant'}, '36a-01': {'auto'},
              '38a-02': {'machines', 'stackMotion'}, '31a-01': {'machines'}}
