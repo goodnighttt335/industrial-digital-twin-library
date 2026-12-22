@@ -19,6 +19,44 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(Static,directory=str(root/'web'
     errors=[]
     p.on('pageerror',lambda error:errors.append(str(error)))
     p.on('response',lambda response:errors.append(response.url) if response.status>=400 else None)
+    # Inspect actual cold-page requests, including scripts served from browser cache.
+    from urllib.parse import urlparse
+    requests = []
+    def record(req):
+        requests.append(urlparse(req.url).path.split('/')[-1])
+    p.on('request', record)
+    for page in ('library.html', 'equipment.html#equipment'):
+        requests.clear()
+        p.goto(base+page)
+        p.wait_for_selector('img')
+        p.wait_for_load_state('networkidle')
+        assert not any(x in ('line.js', 'engine.js') or x.startswith('twin-') for x in requests), requests
+    cases = {'r-201': set(), '14a-01': {'dairy'}, '16a-01': {'leaf'},
+             '22a-01': {'paper'}, '25a-01': {'plant'}, '36a-01': {'auto'},
+             '38a-02': {'machines', 'stackMotion'}, '31a-01': {'machines'}}
+    for key, expected in cases.items():
+        print('Loading', key, flush=True)
+        requests.clear()
+        p.goto(base+'equipment.html?probe='+key+'#machine/'+key)
+        p.wait_for_selector('.machineStage:not([aria-busy]) canvas', timeout=20000)
+        topics = {x.split('-')[1] for x in requests if x.startswith('twin-')} - {'chunk'}
+        print(key, sorted(topics), flush=True)
+        assert topics == expected and 'engine.js' not in requests, requests
+        assert ('line.js' in requests) == bool(expected)
+    p.remove_listener('request', record)
+    # Complete a stale paper import after switching to a different device.
+    held = []
+    pattern = '**/twin-paper-*.js'
+    p.route(pattern, lambda route: held.append(route))
+    with p.expect_request(pattern):
+        p.goto(base+'equipment.html#machine/22a-01', wait_until='domcontentloaded')
+    p.evaluate("location.hash = 'machine/r-201'")
+    p.wait_for_selector('.machineStage:not([aria-busy]) canvas')
+    with p.expect_request_finished(lambda req: 'twin-paper-' in req.url):
+        held[0].continue_()
+    p.unroute(pattern)
+    p.wait_for_function("document.title.includes('反应釜')")
+    assert p.locator('.machineStage canvas').count() == 1
     p.goto(base+'library.html#22a/map/1')
     p.wait_for_selector('#theater canvas')
     for mode in ['table','batch','sources','map']:
