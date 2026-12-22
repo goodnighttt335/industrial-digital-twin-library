@@ -1,3 +1,4 @@
+@layer legacy;
 @import "./styles/tokens.css";
 @import "./styles/foundation.css";
 @import "./styles/header.css";
