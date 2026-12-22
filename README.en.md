@@ -34,9 +34,11 @@ Separate the motor, seal and vessel. Select a label to study the assembly.</td>
 ## Try it
 
 - **Online demo**: [https://goodnighttt335.github.io/industrial-digital-twin-library/](https://goodnighttt335.github.io/industrial-digital-twin-library/) (live after making the repo public and enabling GitHub Pages)
-- **Run locally**: Python 3.10+ and a WebGL 2 browser. The site is prebuilt.
+- **Run locally**: Requires Node.js 24, Python 3.10+ and a WebGL 2 browser.
 
 ```sh
+npm ci
+npm run build:all
 python -m http.server 4727 --bind 127.0.0.1 --directory web
 ```
 

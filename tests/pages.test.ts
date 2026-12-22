@@ -20,7 +20,10 @@ test.each(pages)('%s boots a single React entry and has a typed page', (path) =>
   expect(page).toBeTruthy()
   expect(html.match(/<script\b/g)).toHaveLength(1)
   expect(html).toContain('type="module"')
-  const entry = html.match(/ui\/(app-[\w-]+\.js)/)?.[1]
+  const loader = html.match(/src="((?:\.\/|\.\.\/)?ui\/app\.js)"/)?.[1]
+  expect(loader).toBeTruthy()
+  expect(existsSync('web/ui/app.js')).toBe(true)
+  const entry = readFileSync('web/ui/app.js', 'utf8').match(/import\("\.\/(app-[\w-]+\.js)"\)/)?.[1]
   expect(entry).toBeTruthy()
   expect(existsSync('web/ui/' + entry)).toBe(true)
   expect(readFileSync('src/pages/' + page + '.tsx', 'utf8')).toContain('export default function')

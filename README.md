@@ -34,9 +34,11 @@
 ## 快速体验
 
 - **直接在线打开**：[https://goodnighttt335.github.io/industrial-digital-twin-library/](https://goodnighttt335.github.io/industrial-digital-twin-library/)（仓库公开并启用 GitHub Pages 后即可免安装访问）
-- **本地运行**：只需 Python 3.10+ 和支持 WebGL 2 的浏览器，网页已预构建。
+- **本地运行**：需要 Node.js 24、Python 3.10+ 和支持 WebGL 2 的浏览器。
 
 ```sh
+npm ci
+npm run build:all
 python -m http.server 4727 --bind 127.0.0.1 --directory web
 ```
 

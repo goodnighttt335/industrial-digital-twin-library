@@ -1,20 +1,2 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" href="favicon.svg"><title>良夜 · 工业数字孪生库</title><link rel="stylesheet" href="site.css"><body data-page="Logistics">
-<script type="module" data-entry>import("./ui/app-B10BWI6F.js").then(m => m.ready).then(() => {
-  const url = new URL(location.href)
-  if (url.searchParams.has('_lyRetry')) {
-    url.searchParams.delete('_lyRetry')
-    history.replaceState(history.state, '', url)
-  }
-}, error => {
-  console.error(error)
-  const url = new URL(location.href)
-  const retry = () => {
-    url.searchParams.set('_lyRetry', String(Date.now()))
-    location.replace(url)
-  }
-  if (!url.searchParams.has('_lyRetry') && navigator.onLine) return retry()
-  const button = document.createElement('button')
-  button.textContent = '重新加载'
-  button.onclick = retry
-  document.body.replaceChildren('页面资源加载失败，请检查网络后重试。', button)
-})</script></body></html>
+<script type="module" src="./ui/app.js"></script></body></html>
