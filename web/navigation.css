@@ -1,0 +1,38 @@
+body header.unified{height:68px;padding:0 3%;display:flex;align-items:center;background:white;gap:4.5vw;border-bottom:1px solid #dce6f1;position:relative;color:#172d49}
+header.unified nav{display:flex;align-items:center;gap:2.5vw;height:100%;width:auto;margin:0;order:0}
+header.unified nav a{font:550 15px "Microsoft YaHei";display:flex;align-items:center;height:100%;padding:0;border-bottom:3px solid transparent;white-space:nowrap;color:inherit;text-decoration:none}
+header.unified nav a.current,header.unified nav a:hover{color:#105de3;border-color:#105de3}
+header.unified #bookmarks{display:block;margin-left:auto;padding:7px 14px;border:1px solid #dce6f1;border-radius:9px;background:white;color:#172d49;white-space:nowrap;font:550 13px "Microsoft YaHei";cursor:pointer}
+header.unified .logo,header.unified #brand{display:flex;align-items:center;gap:9px;font-size:21px;color:#172d49;white-space:nowrap;text-decoration:none}
+.library .scope{display:flex;align-items:center;gap:22px;background:white;border:1px solid #dde7f5;border-radius:14px;padding:20px 22px;flex-wrap:wrap}
+.scope h1{font-size:24px;margin:3px 0}.scope small{color:#536d87}.library .scope #lookup{flex:1;min-width:200px;margin:0;background:#f1f6fd;max-width:480px}
+.scope a,.machineBox a,.libraryFoot a{color:var(--t-accent,#183a6e)}.library .sample .render img[loading]{object-fit:contain;width:100%;height:100%}
+dialog.favoritesBox,dialog.machineBox{margin:auto;position:fixed;inset:0;background:white;border:none;border-radius:18px;padding:26px;width:min(92vw,540px);max-height:86dvh;overflow:auto;color:#172d49;font:15px/1.6 "Microsoft YaHei";box-shadow:0 15px 75px #15305a33}
+dialog.machineBox{width:min(94vw,900px)}dialog::backdrop{background:#10294777}
+dialog.favoritesBox h3{font-size:15px;margin:18px 0 4px;color:#506884}
+dialog.favoritesBox a{display:block;padding:9px 0;border-bottom:1px solid #e0e8f1;color:#165dc8}
+dialog .exit{float:right;font-size:22px;cursor:pointer;background:#edf3fa;color:#24547c;padding:1px 10px;border:0;border-radius:9px}
+.machineStage{height:min(48vh,480px);position:relative;overflow:hidden;border-radius:14px;background:#edf4fa}
+.machineStage canvas{width:100%;height:100%;display:block;touch-action:none}
+.machineBox h2,.machineBox p{margin:8px 0;font-size:18px}.machineBox .motion,.machineBox .resetView{padding:8px 12px;border-radius:8px;background:#135ed9;color:white}
+@media(max-width:940px){body header.unified{height:auto;min-height:92px;flex-wrap:wrap;gap:0;padding:6px 4% 0}header.unified nav{width:100%;height:40px;order:3;justify-content:space-between;gap:0}header.unified nav a{font-size:14px}header.unified .logo,header.unified #brand{font-size:17px}.library .scope{gap:12px;padding:14px}.library .scope #lookup{width:100%;flex:auto;order:3}}
+
+.compareTools .brand,.compareTools strong{display:none}header.compareTools{height:auto;padding:8px 3%}header.unified nav{background:transparent;border:0;padding:0}header.unified nav a{box-sizing:border-box}
+.library .crumb{flex-wrap:wrap;height:auto;min-height:62px;padding:8px 0}
+dialog.favoritesBox{background:white;color:#172d49}dialog.favoritesBox small{color:#61728a}
+
+.families,.uses{display:flex;align-items:center;flex-wrap:wrap;gap:10px 18px;padding:14px 0;color:#516478;font:14px/1.6 "Microsoft YaHei"}
+.uses{margin-top:12px;border-top:1px solid #d3deea}.families select,.uses button,.families button{padding:7px 12px;border:1px solid #c8d9e9;border-radius:8px;background:#f4f8ff;color:#154d8f;cursor:pointer;font:inherit}
+.families button{margin-left:auto}.uses a{display:inline-block;color:var(--t-accent,#183a6e);padding:4px 9px}.uses summary{cursor:pointer;color:#144f9b}.uses details[open]{flex-basis:100%}.machineStage{background:radial-gradient(ellipse at 40% 32%,#f4f6f6,#d2dce3 75%,#becbd4)}.machineBox small{color:#506478}
+
+@media(max-width:740px){.families button{margin-left:0}.uses{font-size:13px}}
+
+.machineBox .exportGLB{padding:7px 10px;background:#e4edf6;color:#174579;cursor:pointer;border-radius:8px;font-size:14px}
+
+.hxFeature{background:#202b33;color:white;display:flex;align-items:center;gap:3%;padding-right:3%;border-radius:14px;overflow:hidden}
+.hxFeature img{width:36%;height:162px;object-fit:contain}.hxFeature strong{display:block;font-size:22px;margin:6px 0}.hxFeature small{color:#ebbf80}.hxFeature span{color:#c3d0da;font-size:13px}.hxFeature b{margin-left:auto;font-weight:500}.hxFeature:hover{background:#17232e;color:white}.uses a.hxLink{padding:6px 12px;border-radius:7px}
+.rail button.chosen,#tree .chosen,#tree .chosen:hover{background:#ffe2ee;color:#a30048;box-shadow:inset 4px 0 #eb0069}.rail button.chosen span,.rail .chosen svg{color:#ad0052}
+.stationPin.active,.stationPin.active:hover{background:#da0056;border-color:#fff;color:white;box-shadow:0 0 0 2px #ff328c}
+.film .node.here{background:var(--t-accent-soft,rgba(24,58,110,.09));border-color:var(--t-accent,#183a6e);box-shadow:inset 0 0 0 1px var(--t-accent,#183a6e);color:var(--t-accent,#183a6e)}
+.film .node.here strong,.film .node.here small,.film .node.here span{color:#9c0040}
+@media(max-width:760px){.hxFeature img{width:42%;height:118px}.hxFeature b{display:none}.hxFeature strong{font-size:16px}.hxFeature span{font-size:11px}}

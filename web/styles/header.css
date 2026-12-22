@@ -1,0 +1,106 @@
+/* ---------- 1. 统一顶栏（全站主站 + v03 子站） ---------- */
+body header.unified,
+.fusion header,
+body > header,
+#pairs,
+#tabs {
+  background: var(--t-surface) !important;
+  border-bottom: 1px solid var(--t-line) !important;
+  color: var(--t-ink) !important;
+}
+header.unified #brand,
+header.unified .logo,
+header .brand,
+header.unified #brand svg,
+header.unified .logo svg,
+header .brand svg {
+  color: var(--t-ink) !important;
+}
+header.unified nav a,
+#pairs a,
+#tabs button {
+  color: var(--t-muted) !important;
+  background: transparent !important;
+}
+header.unified nav a.current,
+header.unified nav a:hover,
+#pairs a.on,
+#pairs a:hover,
+#tabs button.on,
+#tabs button:hover {
+  color: var(--t-accent) !important;
+  border-color: var(--t-accent) !important;
+}
+header.unified #bookmarks,
+.st-theme-toggle,
+.st-icon-toggle {
+  border: 1px solid var(--t-line-strong) !important;
+  background: var(--t-surface-2) !important;
+  color: var(--t-ink) !important;
+  border-radius: 9px !important;
+  padding: 7px 13px !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 0.15s, color 0.15s;
+}
+.st-header-actions {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+header.unified #bookmarks {
+  margin-left: 0 !important;
+  height: 34px !important;
+  padding: 0 12px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  line-height: 1 !important;
+}
+.st-icon-toggle,
+#stThemeToggle,
+#night {
+  width: 34px !important;
+  height: 34px !important;
+  padding: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border-radius: 9px !important;
+  line-height: 1 !important;
+}
+.st-icon-toggle svg {
+  width: 16px;
+  height: 16px;
+  display: block;
+}
+header.unified #bookmarks:hover,
+.st-theme-toggle:hover,
+.st-icon-toggle:hover {
+  border-color: var(--t-accent) !important;
+  color: var(--t-accent) !important;
+}
+
+/* 彻底移除 compare.html 冗余丑陋的二级返回条（三视图入口已整合进 #pairs 右侧） */
+header.compareTools {
+  display: none !important;
+}
+#pairs .st-atlas-link {
+  margin-left: auto;
+  padding: 6px 12px !important;
+  border: 1px solid var(--t-line-strong) !important;
+  border-radius: 8px !important;
+  background: var(--t-surface-2) !important;
+  color: var(--t-ink-2) !important;
+  font-size: 12.5px !important;
+  font-weight: 600;
+  text-decoration: none;
+  border-bottom: 1px solid var(--t-line-strong) !important;
+}
+#pairs .st-atlas-link:hover {
+  border-color: var(--t-accent) !important;
+  color: var(--t-accent) !important;
+}

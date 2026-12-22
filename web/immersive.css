@@ -1,0 +1,58 @@
+/* 3D workspaces own the viewport. Keep catalogue chrome on catalogue routes only. */
+body:is(.legacyScene,.stacklab,.refine,.hxScene)>header,
+body #app:has(.stationPage,.lab)>header.unified,
+body #app .shell:has(.stationPage)>:is(aside,.curtain,.rail),
+body .stationPage .stationCrumb>:is(#stRailToggle,.mobile,span,a),
+body.refine #heading>:is(#return,em),
+body.hxScene footer a{display:none!important}
+body:is(.legacyScene,.stacklab,.refine,.hxScene,:has(.stationPage,.lab))::before{display:none!important}
+body.legacyScene:has(>header){padding-top:0!important}
+body #app .shell:has(.stationPage){padding:0!important;display:block!important}
+body #app .shell>main.stationPage{margin:0!important;width:100%!important;padding:0 18px 12px!important}
+body .stationPage #stationRoot .stationCrumb{position:absolute;right:22px;top:10px;padding:0!important;z-index:3}
+body .stationPage #stationRoot .stationHeading{min-height:68px;padding:8px 290px 8px 58px}
+body .stationHeading h1{font-size:21px}
+body .stationPage .stationViewer:not(:fullscreen){height:max(450px,calc(100dvh - 84px))}
+body .stationReadout{max-height:calc(100dvh - 84px);overflow:auto;scrollbar-width:thin;padding-right:10px}
+body.stacklab #bench{padding-top:4px}
+body.stacklab #bench .titlebar{padding-left:52px;min-height:56px}
+body.stacklab #bench .titlebar span{border:none;padding-left:0}
+body.stacklab #bench #grid{height:max(540px,calc(100dvh - 164px))}
+body.refine{--bar:0px;padding-top:0}
+body [data-view-actions] .st-header-actions{margin-left:0}
+body.refine #heading{padding:0 1.5% 0 76px;height:64px}
+body.refine .layout{height:calc(100dvh - 64px)}
+body.legacyScene #tabs{padding-left:72px;min-height:62px}
+body.legacyScene footer{flex-wrap:wrap;height:auto;min-height:54px}
+body.legacyScene footer .right{display:flex;gap:8px}
+body.hxScene main{height:100dvh}
+body.hxScene .head{left:76px}
+.hxActions{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:18px;align-items:center;font-size:12px}
+.hxActions .push{margin:0}
+body #app:has(.lab) .labtitle{padding-left:58px}
+body .sceneBack,body #app .stationPage #stationRoot .stationCrumb button.sceneBack,body #app .labtitle>button:first-child{
+ position:fixed!important;inset:max(12px,env(safe-area-inset-top)) auto auto max(16px,env(safe-area-inset-left))!important;
+ z-index:60;transform:none!important;display:grid!important;place-items:center;width:42px!important;height:42px!important;min-width:42px;
+ padding:0!important;margin:0!important;font-size:0!important;line-height:0;cursor:pointer;border-radius:50%!important;
+ color:var(--t-ink,#fff)!important;background:color-mix(in srgb,var(--t-surface,#20262c) 89%,transparent)!important;
+ border:1px solid var(--t-line,#ffffff38)!important;box-shadow:0 3px 14px #0d20321a!important;backdrop-filter:blur(16px);transition:box-shadow .18s;
+}
+.sceneBack::after,.labtitle>button:first-child::after{content:"";position:absolute;inset:0;margin:auto;width:22px;height:22px;background:currentColor;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='2'%3E%3Cpath d='M20 12H4m7-7-7 7 7 7'/%3E%3C/svg%3E") center/contain no-repeat}
+.sceneBack:hover{border-color:var(--t-accent)!important}
+.sceneBack:focus-visible{outline:2px solid var(--t-accent,#183a6e);outline-offset:2px}
+@media(max-width:940px){
+ body.stacklab #bench #grid,body.refine .layout,body.hxScene main{height:auto}
+ body.stacklab #bench .titlebar{padding-left:54px;gap:5px}
+ body.stacklab #bench .titlebar h1{font-size:15px}
+ body .stationPage #stationRoot .stationHeading{padding-right:0;padding-left:50px}
+ body .stationPage #stationRoot .stationCrumb{position:static;min-height:0}
+ body .stationPage #stationRoot .stationNav{position:absolute;right:12px;top:68px}
+ body .stationPage #stationRoot:has(.stationNav) .stationHeading{margin-bottom:48px}
+ body .stationPage .stationViewer:not(:fullscreen){height:max(390px,58dvh)}
+ body .stationReadout{max-height:none;overflow:visible}
+ body.refine #heading>:is(b,small),body.hxScene .head .kicker{display:none}
+ body.refine #heading{gap:5px}
+ body.refine #heading button{padding:6px;font-size:12px}
+ body.hxScene .head{top:12px;left:72px}
+ body.legacyScene footer .right{margin-left:0}
+}

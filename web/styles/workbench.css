@@ -1,0 +1,45 @@
+/* ---------- 5. 3D 舞台、v03 叠片机工作台与弹窗 ---------- */
+#theater, #scene {
+  background: var(--t-surface) !important;
+  border: 1px solid var(--t-line) !important;
+  border-radius: 14px !important;
+}
+#theater .stage, .machineStage, .view, #scene {
+  background: var(--t-stage-bg) !important;
+}
+.stageTop b, .headrow h2 {
+  color: var(--t-ink) !important;
+}
+.stageTop .tools, #stationName, .phase {
+  background: var(--t-surface) !important;
+  border: 1px solid var(--t-line-strong) !important;
+  color: var(--t-ink) !important;
+}
+.track {
+  background: var(--t-surface) !important;
+  border-top: 1px solid var(--t-line);
+}
+.track button {
+  color: var(--t-ink) !important;
+}
+.track [data-line="speed"] {
+  background: var(--t-surface-2) !important;
+}
+#progress {
+  background: linear-gradient(90deg, var(--t-accent) 0 var(--at), var(--t-line-strong) var(--at) 100%) !important;
+}
+.film .node {
+  background: var(--t-surface-2) !important;
+  border: 1px solid var(--t-line) !important;
+}
+.film .node strong {
+  color: var(--t-ink) !important;
+}
+.film .node.here {
+  background: var(--t-accent-soft) !important;
+  border-color: var(--t-accent) !important;
+  box-shadow: inset 0 0 0 1px var(--t-accent) !important;
+}
+.film .node.here strong, .film .node.here span {
+  color: var(--t-accent) !important;
+}
