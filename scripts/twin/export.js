@@ -1,0 +1,45 @@
+import * as T from 'three'
+import {GLTFExporter} from 'three/addons/exporters/GLTFExporter.js'
+// Bake instance matrices for clients without EXT_mesh_gpu_instancing. Exclude presentation geometry.
+export async function exportStation(cell,key,title){
+ const scene=new T.Scene()
+ scene.name=title;scene.userData={station:key,source:'良夜工业 V20',usage:'Teaching model, illustrative scale, static snapshot'}
+ const materials=new Map(),textures=new Map()
+ cell.p.updateWorldMatrix(true,true)
+ const inv=cell.p.matrixWorld.clone().invert()
+ for(const [source,name] of [[cell.f,'固定结构'],[cell.m,'运动部件与样件']]){
+  const group=new T.Group();group.name=name;scene.add(group)
+  source.traverseVisible(o=>{
+   if(!o.isMesh)return
+   if(!materials.has(o.material)){
+    const m=o.material.clone()
+    m.bumpMap=null;m.roughnessMap=null
+    if(m.map?.isDataTexture){
+     const tex=m.map
+     if(!textures.has(tex)){
+      const canvas=document.createElement('canvas')
+      const {width,height,data}=tex.image
+      canvas.width=width;canvas.height=height
+      canvas.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(data),width,height),0,0)
+      const baked=new T.CanvasTexture(canvas)
+      baked.flipY=false;baked.repeat.copy(tex.repeat);baked.wrapS=tex.wrapS;baked.wrapT=tex.wrapT
+      textures.set(tex,baked)
+     }
+     m.map=textures.get(tex)
+    }
+    materials.set(o.material,m)
+   }
+   const frame=inv.clone().multiply(o.matrixWorld)
+   for(let i=0;i<(o.isInstancedMesh?o.count:1);i++){
+    const mesh=new T.Mesh(o.geometry,materials.get(o.material)),local=new T.Matrix4()
+    if(o.isInstancedMesh)o.getMatrixAt(i,local)
+    mesh.applyMatrix4(frame.clone().multiply(local))
+    group.add(mesh)
+   }
+  })
+ }
+ const raw=await new GLTFExporter().parseAsync(scene,{binary:true,maxTextureSize:512})
+ const link=document.createElement('a')
+ link.href=URL.createObjectURL(new Blob([raw],{type:'model/gltf-binary'}));link.download=key+'-'+title+'.glb';link.click()
+ setTimeout(()=>URL.revokeObjectURL(link.href),30000)
+}
