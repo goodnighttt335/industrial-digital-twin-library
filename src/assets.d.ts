@@ -28,6 +28,10 @@ declare module '@engine/process/line.js' {
   export function exportStation(cell: StationCell, key: string, title: string): Promise<void>
 }
 
+declare module '@engine/process/mobile-line.js' {
+  export * from '@engine/process/line.js'
+}
+
 declare module '@engine/*' {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const mod: any

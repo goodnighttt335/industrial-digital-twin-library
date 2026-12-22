@@ -14,6 +14,14 @@ const result = await build({
   outdir,
   metafile: true,
 })
+// A single request on mobile avoids sequential ESM dependency waterfalls.
+await build({
+  entryPoints: ['twin/line.js'],
+  bundle: true,
+  format: 'esm',
+  minify: true,
+  outfile: outdir + '/mobile-line.js',
+})
 const current = new Set(Object.keys(result.metafile.outputs).map(file => resolve(file)))
 for (const name of await readdir(outdir)) {
   if (!/^twin-[\w-]+-[A-Z0-9]{8}\.js$/.test(name)) continue
