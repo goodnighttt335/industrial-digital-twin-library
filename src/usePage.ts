@@ -2,7 +2,7 @@ import { useLayoutEffect } from 'react'
 import { disposeAll } from './viewSlots'
 type Release = void | (() => void)
 
-class PageScope {
+export class PageScope {
   private lifetime = new AbortController()
   readonly signal = this.lifetime.signal
   listen(

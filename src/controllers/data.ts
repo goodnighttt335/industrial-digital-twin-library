@@ -44,6 +44,6 @@ export const industries = [
   '金属制品机械设备修理|通用设备修理、专用设备修理',
   '生物工程|生物基材料、发酵与食品、酿酒与饮品、生物医药',
 ].map((v, i) => [i === 31 ? 'BIO' : 13 + i, ...v.split('|')])
-export const z = (n) => String(n).padStart(2, '0')
+export const z = (n: number) => String(n).padStart(2, '0')
 export const icon =
   '<svg width="30" height="30" viewBox="0 0 64 64" fill="none"><path d="M12 22L28 12L44 22V34L28 44" stroke="currentColor" stroke-width="5" stroke-linecap="square" stroke-linejoin="miter"/><path d="M52 42L36 52L20 42V30L36 20" stroke="var(--st-gold,#8f6b43)" stroke-width="5" stroke-linecap="square" stroke-linejoin="miter"/></svg>'
