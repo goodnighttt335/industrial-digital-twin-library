@@ -417,7 +417,9 @@ body.rail-collapsed .shell>aside{visibility:hidden}
 .shell aside :is(#tree,#links) :is(.treeSectorBtn,.treeSectorLink) span{font:500 13px/1.5 "Microsoft YaHei",sans-serif;color:inherit!important;text-align:left}
 .shell aside :is(#tree,#links) :is(.treeSectorBtn,.treeSectorLink) i{min-width:19px;font:11px/18px Consolas,monospace;text-align:center;background:var(--t-surface-2);color:var(--t-muted)!important;border-radius:5px}
 .shell aside :is(#tree,#links) :is(.treeSectorBtn,.treeSectorLink).chosen{box-shadow:none!important;background:var(--t-accent-soft)!important;color:var(--t-accent)!important}
-.shell aside :is(#tree,#links) .chosen i{background:var(--t-surface);color:var(--t-accent)!important}
+.shell aside :is(#tree,#links) .chosen i{background:var(--t-surface);color:var(--t-accent)!important;border-radius:6px!important;padding:1px 6px!important;min-width:22px;text-align:center;font-style:normal}
+.shell aside :is(#tree,#links) .everything{display:flex!important;align-items:center!important;gap:8px!important}
+.shell aside :is(#tree,#links) .everything i{margin-left:auto;border-radius:6px!important;padding:1px 6px!important;min-width:24px;text-align:center;font:600 11.5px/18px Consolas,monospace;font-style:normal}
 .shell aside :is(#tree,#links) .chosen span{font-weight:700!important}
 .shell aside #links .lessonSector{margin-left:22px!important;width:calc(100% - 22px)!important}
 .shell aside .treeRoutes{margin:4px 0 9px 33px;border-left:1px solid var(--t-line-strong);padding-left:9px}
@@ -429,7 +431,7 @@ body.rail-collapsed .shell>aside{visibility:hidden}
 @media(max-width:940px){.shell aside #links .lineLabel{min-height:44px}}
 .shell aside #links button.treeSubEquip,.shell aside #tree .treeRoutes a{display:flex!important;align-items:center;gap:10px;min-height:33px;margin:1px 0!important;padding:5px 6px!important;font-size:13px!important;line-height:1.45!important;color:var(--t-ink-2)!important;text-align:left;justify-content:flex-start}
 .shell aside #links button.treeSubEquip span{font-size:13px!important;color:inherit!important;overflow:hidden;text-overflow:ellipsis}
-.shell aside #links button.treeSubEquip small{color:var(--t-muted);font:12px Consolas,monospace}
+.shell aside #links button.treeSubEquip small{color:var(--t-muted);font:12px Consolas,monospace;flex:0 0 auto;min-width:22px;margin-right:4px}
 .shell aside #links button.treeSubEquip:is(:hover,[aria-current]),.shell aside #tree .treeRoutes a:hover{background:var(--t-surface-2)!important;color:var(--t-accent)!important}
 .shell aside #tree .treeRoutes a.chosen{color:var(--t-accent)!important}
 @media(max-width:940px){
