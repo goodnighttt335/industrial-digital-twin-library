@@ -12,5 +12,5 @@ Original source code is MIT. Original 3D designs, including generated geometry, 
 
 - [Three.js](https://threejs.org/) r180 — [MIT notice](../web/THREE-LICENSE.txt). Keep the notice with distributions.
 - [Poly Haven Empty Warehouse 01](https://polyhaven.com/a/empty_warehouse_01) — [CC0](https://polyhaven.com/license), `web/env/empty_warehouse_01_1k.hdr` (downsampled to 256×128 RGBE for fast web delivery; shared across scenes, PSNR > 50 dB on metallic specular renders).
-- Goodnight Twin contributors — [MIT](../web/chem/LICENSE.txt), web/chem/plant.glb and [adapted chemical equipment sources](../src/three/chem/source/LICENSE). Plant SHA-256 2481894295e5fb2c880bdc9ce113c89c9ea510a2c0d77561f8144a31ef3d404d.
+- Goodnight Twin contributors — [MIT](../web/chem/LICENSE.txt), web/chem/plant.glb (Meshopt compressed, SHA-256 `0fc8347324147bf4ac8e9ebac997386181eed8f522435d7de5e12ccabac03c5e`; original SHA-256 `2481894295e5fb2c880bdc9ce113c89c9ea510a2c0d77561f8144a31ef3d404d`) and [adapted chemical equipment sources](../src/three/chem/source/LICENSE).
 - 工艺资料的外链及第三方文献按原来源条款使用。External references retain their own terms. No license to third-party material is implied.
