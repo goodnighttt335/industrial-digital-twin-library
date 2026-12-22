@@ -602,11 +602,19 @@ header.unified #bookmarks:hover,
 body .shell .sample,
 body .shell .scope,
 body .shell .intro,
-.hero, .industry, .sectorHero, .card, .meta, .panel, #deck, #timeline, .routeCard, .highlight, .highlights > a {
+.hero, .industry, .sectorHero, .card, .panel, #deck, #timeline, .routeCard, .highlight, .highlights > a {
   background: var(--t-surface) !important;
   border: 1px solid var(--t-line) !important;
   border-radius: var(--t-radius) !important;
   box-shadow: var(--t-shadow) !important;
+}
+/* 卡片内部 .meta 仅作排版容器，禁止再次嵌套白底、边框和圆角阴影 */
+body .shell .sample .meta,
+.sample .meta {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
 }
 .hero {
   background: var(--t-hero-bg) !important;
@@ -943,32 +951,32 @@ body.hxScene .legend {
   body.hxScene > header {
     border-radius: 0 !important;
   }
-  /* 手机端往下滑时固定工具栏（#menu 行业目录按钮始终可点） */
+  /* 手机端往下滑时固定工具栏（#menu 行业目录按钮始终可点，实底不透出背后内容） */
   .toolbar {
     position: sticky !important;
     top: 0 !important;
     z-index: 18 !important;
-    background: color-mix(in srgb, var(--t-surface) 92%, transparent) !important;
-    backdrop-filter: blur(12px) !important;
-    -webkit-backdrop-filter: blur(12px) !important;
+    background: var(--t-surface) !important;
     border-bottom: 1px solid var(--t-line) !important;
     margin: 0 -12px 10px !important;
-    padding: 8px 12px !important;
+    padding: max(8px, env(safe-area-inset-top)) 12px 8px !important;
     min-height: 52px !important;
   }
 }
 @media (max-width: 970px) {
-  /* 手机端设备页同样吸顶「行业目录」按钮条 */
+  /* 手机端设备页同样吸顶「行业目录」按钮条（实底不透字，兼容 iOS 安全区） */
   body.library .shell .crumb {
     position: sticky !important;
     top: 0 !important;
     z-index: 18 !important;
-    background: color-mix(in srgb, var(--t-surface) 92%, transparent) !important;
-    backdrop-filter: blur(12px) !important;
-    -webkit-backdrop-filter: blur(12px) !important;
+    background: var(--t-surface) !important;
     border-bottom: 1px solid var(--t-line) !important;
     margin: 0 -4vw 10px !important;
-    padding: 8px 4vw !important;
+    padding: max(8px, env(safe-area-inset-top)) 4vw 8px !important;
+  }
+  /* 避免桌面/手机横滑穿帮 */
+  .shell {
+    overflow-x: clip;
   }
   /* 确保手机端左侧抽屉打开时始终盖在吸顶工具栏之上 */
   .open aside,
