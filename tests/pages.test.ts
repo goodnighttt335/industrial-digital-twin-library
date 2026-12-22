@@ -20,7 +20,9 @@ test.each(pages)('%s boots a single React entry and has a typed page', (path) =>
   expect(page).toBeTruthy()
   expect(html.match(/<script\b/g)).toHaveLength(1)
   expect(html).toContain('type="module"')
-  expect(html).toContain('ui/app.js')
+  const entry = html.match(/ui\/(app-[\w-]+\.js)/)?.[1]
+  expect(entry).toBeTruthy()
+  expect(existsSync('web/ui/' + entry)).toBe(true)
   expect(readFileSync('src/pages/' + page + '.tsx', 'utf8')).toContain('export default function')
 })
 test('the registry maps every standalone scene to a shipped renderer', () => {

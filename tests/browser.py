@@ -22,6 +22,26 @@ with LocalServer(('127.0.0.1',0),partial(Static,directory=str(root/'web'))) as s
     errors=[]
     p.on('pageerror',lambda error:errors.append(str(error)))
     p.on('response',lambda response:errors.append(response.url) if response.status>=400 else None)
+    # Cached HTML can reference a removed entry, or a stale entry can miss a page chunk.
+    for pattern in ('**/ui/app-*.js', '**/ui/Process-*.js'):
+        probe = browser.new_page(viewport=dict(width=420, height=880), is_mobile=True)
+        probe.route(pattern, lambda route: route.fulfill(status=404), times=1)
+        target = base + 'library.html?source=share#home'
+        probe.goto(target, wait_until='commit')
+        probe.wait_for_selector('img')
+        assert probe.url == target, probe.url
+        assert probe.evaluate("performance.getEntriesByType('navigation')[0].name.includes('_lyRetry=')")
+        probe.close()
+    probe = browser.new_page()
+    probe.route('**/ui/app-*.js', lambda route: route.abort())
+    probe.goto(base+'library.html', wait_until='commit')
+    retry = probe.get_by_role('button', name='重新加载', exact=True)
+    retry.wait_for()
+    probe.unroute('**/ui/app-*.js')
+    retry.click()
+    probe.wait_for_selector('img')
+    assert probe.url == base+'library.html'
+    probe.close()
     # Inspect actual cold-page requests, including scripts served from browser cache.
     from urllib.parse import urlparse
     requests = []
