@@ -12,11 +12,9 @@
 !/docs/assets.md
 /model_previews/*
 !/model_previews/V08/
-/scripts/*.cmd
-/scripts/**/*.py
-!/scripts/serve.py
-!/scripts/index_v08.py
-/scripts/**/*.mjs
+/src/three/*.cmd
+/src/three/**/*.py
+/src/three/**/*.mjs
 /web/review/
 /web/concepts/
 node_modules/

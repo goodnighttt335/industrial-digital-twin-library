@@ -1,7 +1,7 @@
 import {hardware} from './hardware.js'
 import * as T from 'three'
 import {HDRLoader} from 'three/addons/loaders/HDRLoader.js'
-import hdr from '../../assets/v09/empty_warehouse_01_1k.hdr'
+import hdr from '../../../assets/env/empty_warehouse_01_1k.hdr'
 export function enhance({scene,r,box,cyl,label,pipe,heads,feeds,term,beam,io,base,cpu,body,tableBase,white,grey,blue,ink,al,orange,black}){
  const data=new HDRLoader().parse(hdr.buffer)
  const env=new T.DataTexture(data.data,data.width,data.height,T.RGBAFormat,data.type)

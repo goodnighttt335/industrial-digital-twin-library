@@ -4,7 +4,7 @@
 
 ### 沿着产线看工艺，拆开设备看原理
 
-[![Three.js](https://img.shields.io/badge/Three.js-r180-183954?style=flat-square&logo=threedotjs)](scripts/package.json) [![WebGL 2](https://img.shields.io/badge/Browser-WebGL_2-14776F?style=flat-square)](docs/guide.md) [![Code MIT](https://img.shields.io/badge/Code-MIT-34639B?style=flat-square)](LICENSE) [![Assets CC BY](https://img.shields.io/badge/Models-CC_BY_4.0-996622?style=flat-square)](docs/assets.md)
+[![Three.js](https://img.shields.io/badge/Three.js-r180-183954?style=flat-square&logo=threedotjs)](src/three/package.json) [![WebGL 2](https://img.shields.io/badge/Browser-WebGL_2-14776F?style=flat-square)](docs/guide.md) [![Code MIT](https://img.shields.io/badge/Code-MIT-34639B?style=flat-square)](LICENSE) [![Assets CC BY](https://img.shields.io/badge/Models-CC_BY_4.0-996622?style=flat-square)](docs/assets.md)
 
 <b>简体中文</b> · <a href="README.en.md">English</a> · <a href="docs/guide.md">开发指南</a> · <a href="docs/roadmap.md">路线图</a> · <a href="CONTRIBUTING.md">参与贡献</a>
 
