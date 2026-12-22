@@ -3,7 +3,9 @@ import {stationParts} from './partInfo.js'
 import {spreadCell} from './spread.js'
 import {applySharedEnv} from '../shared/env.js'
 import {enablePanAndTouch} from '../shared/controls.js'
-import {studio} from './finish.js'
+import {studio,finish} from './finish.js'
+// Generate shared surface pixels only. No renderer, WebGL context or model.
+export function prepareSurface(kind){finish(kind)}
 import * as T from 'three'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
 
@@ -45,9 +47,10 @@ function create(){
  const sun=studio(T,scene,R)
  const baseSun=sun.intensity
  // The renderer and its environment live across route changes.
- // Cancel only an unfinished attachment when the viewport is detached.
- let releasePending
+ // Allow rapid reattachment to reuse the pending fallback without a second PMREM pass.
+ let releasePending, detachTimer
  function ensureEnvironment(){
+  clearTimeout(detachTimer)
   if(!scene.environment && !releasePending){
    releasePending=applySharedEnv(scene,.98,.62,()=>{releasePending=null;dirty=true},R)
   }
@@ -281,7 +284,12 @@ function create(){
   scene.environmentIntensity=dark?.78:.98
   dirty=true
  }
- return {cells,separate,setTheme,get specimens(){return samples},attach,show,compare,frame,seek,draw,load,preview,preset,get dirty(){return dirty},get clock(){return clock},get active(){return at},get single(){return single},disconnect(){releasePending?.();releasePending=null;clicked=null;labels?.dispose();labels=null;separate(0);resize.disconnect();host?.removeEventListener("viewportchange",size);host=null}}
+ return {cells,separate,setTheme,get specimens(){return samples},attach,show,compare,frame,seek,draw,load,preview,preset,get dirty(){return dirty},get clock(){return clock},get active(){return at},get single(){return single},disconnect(){
+  clearTimeout(detachTimer)
+  if(releasePending)detachTimer=setTimeout(()=>{
+   if(!host){releasePending?.();releasePending=null}
+  },500)
+  clicked=null;labels?.dispose();labels=null;separate(0);resize.disconnect();host?.removeEventListener("viewportchange",size);host=null}}
 }
 let instance
 export {plan}

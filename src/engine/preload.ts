@@ -52,7 +52,17 @@ export function scheduleLine(signal: AbortSignal) {
   const schedule = () => {
     let idle: number | undefined
     const warm = () => {
-      if (allowed()) preloadLine()
+      if (!allowed()) return
+      preloadLine()
+      void import('@engine/process/line.js').then(module => {
+        const surfaces = ['steel', 'paint', 'floor']
+        const next = () => {
+          if (!allowed() || !surfaces.length) return
+          module.prepareSurface(surfaces.shift()!)
+          if (surfaces.length) idle = window.requestIdleCallback(next)
+        }
+        if (typeof window.requestIdleCallback === 'function') idle = window.requestIdleCallback(next)
+      }).catch(() => { /* A speculative request must not interrupt the directory. */ })
     }
     const delay = window.setTimeout(() => {
       if (!allowed()) return
