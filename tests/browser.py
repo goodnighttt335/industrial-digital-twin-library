@@ -7,10 +7,13 @@ from threading import Thread
 from playwright.sync_api import sync_playwright
 
 root=Path(__file__).resolve().parents[1]
+class LocalServer(ThreadingHTTPServer):
+    request_queue_size = 128
+
 class Static(SimpleHTTPRequestHandler):
     def log_message(self,*args):pass
 
-with ThreadingHTTPServer(('127.0.0.1',0),partial(Static,directory=str(root/'web'))) as server, sync_playwright() as w:
+with LocalServer(('127.0.0.1',0),partial(Static,directory=str(root/'web'))) as server, sync_playwright() as w:
     Thread(target=server.serve_forever,daemon=True).start()
     base=f'http://127.0.0.1:{server.server_port}/'
     browser=w.chromium.launch(channel=None if os.getenv('CI') else 'chrome',args=['--enable-unsafe-swiftshader'])
@@ -43,7 +46,11 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(Static,directory=str(root/'web'
         }''', arg=pixels)
         assert images and all('/process/'+folder+'/' in url for url in images), images
         assert len([url for url in images if '22a-04.webp' in url]) == 1
+        # Isolate late lazy-image requests from the preceding directory.
+        view.close()
+        view = browser.new_page(viewport=dict(width=width, height=880), device_scale_factor=3)
         images.clear()
+        view.on('request', lambda req: images.append(req.url) if '.webp' in req.url else None)
         view.goto(base+'equipment.html#equipment/22')
         variant = 'cards' if width <= 768 else 'stations'
         view.wait_for_function('''([variant, size]) => [...document.images].some(
@@ -69,6 +76,11 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(Static,directory=str(root/'web'
         mobile.goto(base+'library.html#23a/map/1', wait_until='domcontentloaded')
     mobile.wait_for_selector('#world[aria-busy] .ly-reveal svg')
     assert held_line
+    # Release after the previous 15-second cutoff, without clicking refresh.
+    mobile.wait_for_selector('#world .ly-reveal button', timeout=14000)
+    mobile.wait_for_timeout(9000)
+    assert mobile.locator('#world[aria-busy] .ly-reveal button').is_visible()
+    assert mobile.locator('#world [role=alert]').count() == 0
     held_line[0].continue_()
     mobile.wait_for_selector('#world:not([aria-busy]) canvas')
     assert mobile.locator('#world .st-loader').count() == 0
