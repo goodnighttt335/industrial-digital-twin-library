@@ -51,6 +51,19 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(Static,directory=str(root/'web'
         )''', arg=[variant, 288 if width <= 768 else 432])
         assert all('/process/'+variant+'/' in url for url in images if '/process/' in url), images
         view.close()
+    mobile = browser.new_page(viewport=dict(width=420, height=880), is_mobile=True)
+    scripts = []
+    mobile.on('request', lambda req: scripts.append(req.url.split('/')[-1]) if '/process/' in req.url and req.url.endswith('.js') else None)
+    mobile.goto(base+'equipment.html#equipment')
+    mobile.wait_for_function("document.querySelector('.sample img')?.naturalWidth === 480")
+    assert not scripts, scripts
+    for path, selector in [('library.html#23a/map/1', '#world canvas'),
+                           ('equipment.html#machine/23a-01', '.machineStage:not([aria-busy]) canvas')]:
+        scripts.clear()
+        mobile.goto(base+path)
+        mobile.wait_for_selector(selector)
+        assert scripts == ['mobile-line.js'], scripts
+    mobile.close()
     cases = {'r-201': set(), '14a-01': {'dairy'}, '16a-01': {'leaf'},
              '22a-01': {'paper'}, '25a-01': {'plant'}, '36a-01': {'auto'},
              '38a-02': {'machines', 'stackMotion'}, '31a-01': {'machines'}}
