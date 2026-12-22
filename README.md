@@ -48,8 +48,8 @@ python -m http.server 4727 --bind 127.0.0.1 --directory web
 | --- | --- |
 | `src/` | 前端与三维引擎源码：`pages/`、`components/`、`controllers/`（全量 TS）、`domain/`、`engine/`、`stores/`、`three/` |
 | `src/three/` | 原生 Three.js 程序化建模与仿真源码（`twin/`、`chem/`、`exchanger/`、`refinery/`、`stack/`） |
-| `web/` | 零后端预构建静态站点（保留既有 URL 与深链） |
-| `assets/` | 源资产：`env/`（HDR 环境光照贴图）与 `readme/`（展示配图与动图） |
+| `web/` | 零后端预构建静态站点（含共享 `env/` 环境贴图，保留既有 URL 与深链） |
+| `assets/` | 源资产：`readme/`（展示配图与动图） |
 | `tools/` | 开发预览服务器、图鉴索引与提交校验脚本 |
 | `tests/` | Vitest 单元测试与 Playwright 端到端回归 |
 | `docs/` | [开发指南](docs/guide.md)、[前端架构](docs/architecture.md)、[资产署名](docs/assets.md) 与 [路线图](docs/roadmap.md) |
