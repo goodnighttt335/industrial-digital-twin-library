@@ -1,6 +1,45 @@
 import { z, preview, type Article } from '../domain/library'
 import IssueChecks from './IssueChecks'
-import { useState } from 'react'
+import { useState, useSyncExternalStore } from 'react'
+
+const compact = typeof window !== 'undefined' && window.matchMedia
+  ? window.matchMedia('(max-width: 768px)')
+  : null
+
+function subscribe(notify: () => void) {
+  compact?.addEventListener('change', notify)
+  return () => compact?.removeEventListener('change', notify)
+}
+
+function DirectoryCover({ src, alt = '', featured = false }: {
+  src: string
+  alt?: string
+  featured?: boolean
+}) {
+  const mobile = useSyncExternalStore(subscribe, () => compact?.matches ?? false, () => false)
+  const thumb = src.replace('process/stations/', 'process/thumbs/')
+  const [failed, setFailed] = useState<string[]>([])
+  const url = mobile && !failed.includes(thumb) ? thumb : src
+  const [loaded, setLoaded] = useState('')
+  return (
+    <img
+      src={failed.includes(url) ? 'favicon.svg' : url}
+      style={loaded === url ? undefined : {
+        aspectRatio: '432 / 330',
+        objectFit: 'contain',
+        background: 'center / 28% no-repeat url("favicon.svg")',
+        opacity: 0.45,
+      }}
+      onLoad={() => setLoaded(url)}
+      alt={alt}
+      decoding="async"
+      loading={featured ? 'eager' : 'lazy'}
+      fetchPriority={featured ? 'high' : 'auto'}
+      onError={() => setFailed(previous => [...previous, url])}
+    />
+  )
+}
+
 type Props = {
   code: string
   cases: boolean
@@ -139,7 +178,7 @@ export default function IndustryDirectory(props: Props) {
             {list.map((v) => (
               <article key={v.id} className="sectorCard">
                 <a href={'#' + v.id} className="sectorThumb">
-                  <img loading="lazy" src={preview(v)} alt={v.title} />
+                  <DirectoryCover src={preview(v)} alt={v.title} />
                   <em>{continuous.has(v.id) ? '连续三维' : v.steps.length + ' 工位'}</em>
                 </a>
                 <div className="sectorBody">
@@ -180,7 +219,7 @@ export default function IndustryDirectory(props: Props) {
             <div className="highlights">
               {highlights.map(([id, title, tag, i, badge]) => (
                 <a key={id} href={'#' + id + '/watch/1'}>
-                  <img src={'process/stations/' + id + '-' + z(i) + '.webp'} alt="" />
+                  <DirectoryCover featured src={'process/stations/' + id + '-' + z(i) + '.webp'} />
                   <strong>
                     {title}
                     <em>{badge}</em>
@@ -207,7 +246,7 @@ export default function IndustryDirectory(props: Props) {
                   .filter((v) => v.id.startsWith(x))
                   .map((v) => (
                     <a key={v.id} href={'#' + v.id} className="product">
-                      <img loading="lazy" src={preview(v)} alt="" />
+                      <DirectoryCover src={preview(v)} />
                       <b>{v.title} ↗</b>
                       <small>
                         {v.raw}　→　{v.steps.at(-1)?.[2]}
