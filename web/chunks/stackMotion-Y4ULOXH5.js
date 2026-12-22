@@ -1,0 +1,1 @@
+import{a as i}from"./chunk-2DADIVGW.js";import{c as r,e as o,g as n}from"./chunk-PTW4GCCS.js";import"./chunk-2Z6GO2MU.js";import"./chunk-A3PIVOMU.js";import"./chunk-UB3NLUE4.js";import"./chunk-T43YZ25X.js";function c(l){let s=n(null,null,i,null,l),t=r();return t.run=!0,a=>{t.t=a*24,s(o(t))}}export{c as stackMotion};

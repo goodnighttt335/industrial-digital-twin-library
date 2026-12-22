@@ -1,4 +1,4 @@
-import("./app-CUND-VZ5.js").then(m => m.ready).then(() => {
+import("./app-B10BWI6F.js").then(m => m.ready).then(() => {
   const url = new URL(location.href)
   if (url.searchParams.has('_lyRetry')) {
     url.searchParams.delete('_lyRetry')

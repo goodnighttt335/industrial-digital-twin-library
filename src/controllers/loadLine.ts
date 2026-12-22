@@ -1,4 +1,4 @@
-import { preloadLine, singleBundle } from '../engine/preload'
+import { preloadLine } from '../engine/preload'
 type Engine = typeof import('@engine/process/line.js')
 
 export async function loadLine(
@@ -23,11 +23,8 @@ export async function loadLine(
     loader.append(button)
   }, 8000)
   try {
-    const mobile = singleBundle()
-    if (!mobile) preloadLine(id)
-    const module = mobile
-      ? await import('@engine/process/mobile-line.js')
-      : await import('@engine/process/line.js')
+    preloadLine(id)
+    const module = await import('@engine/process/line.js')
     if (!active()) return null
     await module.prepare(id)
     return active() ? module : null

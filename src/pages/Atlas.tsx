@@ -1,7 +1,7 @@
-import LY from '@engine/engine.js'
+import { units as rawUnits } from '../three/units.js'
 export default function Atlas() {
   const units: [string, string, string, string[][]][] = [
-    ...LY.units,
+    ...(rawUnits as unknown as [string, string, string, string[][]][]),
     [
       'B-017',
       '周转箱',

@@ -55,10 +55,9 @@ with LocalServer(('127.0.0.1',0),partial(Static,directory=str(root/'web'))) as s
         p.wait_for_load_state('networkidle')
         p.wait_for_function("performance.getEntriesByType('resource').some(e=>e.name.endsWith('/process/line.js'))")
         assert p.evaluate('''() => performance.getEntriesByType('resource')
-            .filter(e=>e.name.includes('/process/') && e.name.endsWith('.js'))
+            .filter(e=>(e.name.includes('/process/') || e.name.includes('/chunks/')) && e.name.endsWith('.js'))
             .every(e=>e.startTime >= performance.getEntriesByType('navigation')[0].loadEventEnd)''')
-        assert not any(x in ('mobile-line.js', 'engine.js') or
-                       (x.startswith('twin-') and not x.startswith('twin-chunk-')) for x in requests), requests
+        assert not any(x == 'engine.js' or x.startswith(('dairy-','leaf-','paper-','plant-','auto-','machines-','stackMotion-','export-','GLTFLoader-')) for x in requests), requests
     # New context for each viewport so cached requests cannot hide double downloads.
     for width, folder, pixels in [(420, 'thumbs', 160), (1366, 'stations', 432)]:
         view = browser.new_page(viewport=dict(width=width, height=880), device_scale_factor=3)
@@ -85,7 +84,7 @@ with LocalServer(('127.0.0.1',0),partial(Static,directory=str(root/'web'))) as s
         view.close()
     mobile = browser.new_page(viewport=dict(width=420, height=880), is_mobile=True)
     scripts = []
-    mobile.on('request', lambda req: scripts.append(req.url.split('/')[-1]) if '/process/' in req.url and req.url.endswith('.js') else None)
+    mobile.on('request', lambda req: scripts.append(req.url.split('/')[-1]) if ('/process/' in req.url or '/chunks/' in req.url) and req.url.endswith('.js') else None)
     mobile.goto(base+'equipment.html#equipment')
     mobile.wait_for_function("document.querySelector('.sample img')?.naturalWidth === 480")
     assert not scripts, scripts
@@ -94,10 +93,10 @@ with LocalServer(('127.0.0.1',0),partial(Static,directory=str(root/'web'))) as s
         scripts.clear()
         mobile.goto(base+path)
         mobile.wait_for_selector(selector)
-        assert scripts == ['mobile-line.js'], scripts
+        assert 'line.js' in scripts and any(s.startswith('chunk-') for s in scripts), scripts
     held_line = []
-    mobile.route('**/mobile-line.js', lambda route: held_line.append(route))
-    with mobile.expect_request('**/mobile-line.js'):
+    mobile.route('**/process/line.js', lambda route: held_line.append(route))
+    with mobile.expect_request('**/process/line.js'):
         mobile.goto(base+'library.html#23a/map/1', wait_until='domcontentloaded')
     mobile.wait_for_selector('#world[aria-busy] .ly-reveal svg')
     assert held_line
@@ -118,22 +117,23 @@ with LocalServer(('127.0.0.1',0),partial(Static,directory=str(root/'web'))) as s
         requests.clear()
         p.goto(base+'equipment.html?probe='+key+'#machine/'+key)
         p.wait_for_selector('.machineStage:not([aria-busy]) canvas', timeout=20000)
-        modules = [x for x in requests if x.startswith('twin-') or x == 'line.js']
+        topic_prefixes = {'dairy','leaf','paper','plant','auto','machines','stackMotion'}
+        modules = [x for x in requests if x == 'line.js' or x.split('-')[0] in topic_prefixes]
         assert len(modules) == len(set(modules)), modules
-        topics = {x.split('-')[1] for x in requests if x.startswith('twin-')} - {'chunk'}
+        topics = {x.split('-')[0] for x in requests if x.split('-')[0] in topic_prefixes}
         print(key, sorted(topics), flush=True)
         assert topics == expected and 'engine.js' not in requests, requests
         assert ('line.js' in requests) == bool(expected)
     p.remove_listener('request', record)
     # Complete a stale paper import after switching to a different device.
     held = []
-    pattern = '**/twin-paper-*.js'
+    pattern = '**/chunks/paper-*.js'
     p.route(pattern, lambda route: held.append(route))
     with p.expect_request(pattern):
         p.goto(base+'equipment.html#machine/22a-01', wait_until='domcontentloaded')
     p.evaluate("location.hash = 'machine/r-201'")
     p.wait_for_selector('.machineStage:not([aria-busy]) canvas')
-    with p.expect_request_finished(lambda req: 'twin-paper-' in req.url):
+    with p.expect_request_finished(lambda req: 'paper-' in req.url):
         held[0].continue_()
     p.unroute(pattern)
     p.wait_for_function("document.title.includes('反应釜')")
