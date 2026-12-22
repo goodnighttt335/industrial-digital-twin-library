@@ -2,6 +2,7 @@ import {riverSurface} from './river.js'
 import * as T from 'three'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
+import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js'
 import {applySharedEnv} from '../shared/env.js'
 import {enablePanAndTouch} from '../shared/controls.js'
 import {assembly,names,codes} from './source/assembly'
@@ -162,7 +163,7 @@ async function open(i){
  $('mount').dataset.ready='';scene.environmentIntensity=i===5?.35:.93;r.toneMappingExposure=i===5?.71:1.05;light.intensity=i===5?2.65:2.25;rim.intensity=i===5?.24:2.6
  if(i===5&&!cache[i]){
   try{
-   const g=await new GLTFLoader().loadAsync('plant.glb')
+   const g=await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync('plant.glb')
    g.scene.traverse(m=>{
     if(!m.isMesh)return
     // Exclude the nine exported zone overlays and grid plane without glTF materials.
