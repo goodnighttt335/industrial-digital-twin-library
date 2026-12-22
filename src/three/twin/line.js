@@ -24,7 +24,7 @@ function create(){
  ctrl.minZoom=.58;ctrl.maxZoom=5;ctrl.maxPolarAngle=1.54;ctrl.enablePan=false
  const sun=studio(T,scene,R)
  const baseSun=sun.intensity
- applySharedEnv(scene,.98,.62,()=>{dirty=true})
+ applySharedEnv(scene,.98,.62,()=>{dirty=true},R)
  R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap
  sun.castShadow=true;sun.shadow.bias=-.00035;sun.shadow.normalBias=.019
  sun.shadow.mapSize.set(2048,1024)

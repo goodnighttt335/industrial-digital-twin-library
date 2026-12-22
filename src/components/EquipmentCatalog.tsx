@@ -32,7 +32,7 @@ export default function EquipmentCatalog(props: Props) {
     <>
       <div className="families">
         <label>
-          按机构查找　
+          <span>按机构查找</span>
           <select id="mechanism" defaultValue={query.family}>
             <option value="">全部 {counts.size} 类</option>
             {Array.from(counts).map(([type, count]) => (

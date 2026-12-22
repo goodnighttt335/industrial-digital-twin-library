@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { HDRLoader } from 'three/addons/loaders/HDRLoader.js'
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 
 let cachedData = null
 let pending = null
@@ -24,14 +25,31 @@ function loadEnvData() {
   return pending
 }
 
+function createImmediateFallback(renderer) {
+  if (!renderer) return null
+  const room = new RoomEnvironment()
+  const pmrem = new T.PMREMGenerator(renderer)
+  const target = pmrem.fromScene(room, 0.03)
+  room.dispose()
+  pmrem.dispose()
+  return target
+}
+
 /**
  * 为多个独立的 Three.js 场景共享同一份外部 HDR 环境光照贴图。
- * HTTP 下载与 HDR 解析全站只执行一次（走浏览器缓存，零 Base64 膨胀）；
- * 每个独立 WebGLRenderer 获配独立 DataTexture 实例，避免跨上下文释放问题。
+ * - 第 0 帧若传入 renderer，则同步生成轻量 RoomEnvironment 兜底，消除金属模型“从黑闪亮”；
+ * - HDR 全站只下载并解析一次（走浏览器缓存，零 Base64 膨胀）；
+ * - 就绪后无缝替换为高精 HDR DataTexture 并释放临时兜底纹理。
  */
-export function applySharedEnv(scene, intensity, rotationY, onReady) {
+export function applySharedEnv(scene, intensity, rotationY, onReady, renderer) {
   scene.environmentIntensity = intensity
   scene.environmentRotation.y = rotationY
+
+  const fallback = !cachedData ? createImmediateFallback(renderer) : null
+  if (fallback) {
+    scene.environment = fallback.texture
+  }
+
   return loadEnvData()
     .then((data) => {
       const env = new T.DataTexture(data.data, data.width, data.height, T.RGBAFormat, data.type)
@@ -40,6 +58,7 @@ export function applySharedEnv(scene, intensity, rotationY, onReady) {
       env.colorSpace = T.LinearSRGBColorSpace
       env.needsUpdate = true
       scene.environment = env
+      fallback?.dispose()
       onReady?.(env)
       return env
     })

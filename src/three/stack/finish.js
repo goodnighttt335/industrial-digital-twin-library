@@ -2,7 +2,7 @@ import {hardware} from './hardware.js'
 import * as T from 'three'
 import {applySharedEnv} from '../shared/env.js'
 export function enhance({scene,r,box,cyl,label,pipe,heads,feeds,term,beam,io,base,cpu,body,tableBase,white,grey,blue,ink,al,orange,black}){
- applySharedEnv(scene,1.03,.65)
+ applySharedEnv(scene,1.03,.65,null,r)
  r.toneMappingExposure=.9
  const key=scene.children.filter(c=>c.isDirectionalLight).at(-1)
  r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap

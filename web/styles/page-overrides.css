@@ -454,7 +454,7 @@ body.rail-collapsed .shell>aside{visibility:hidden}
 }
 .shell aside .treeSector>summary:hover>.treeCaret{color:var(--t-accent)}
 
-/* 移动端目录关闭按钮绝对居中 + 禁止遗留悬停位移污染 */
+/* 移动端目录关闭按钮：桌面端隐藏，仅抽屉模式显示且绝对居中 */
 #close {
   width: 30px !important;
   min-width: 30px !important;
@@ -462,11 +462,16 @@ body.rail-collapsed .shell>aside{visibility:hidden}
   min-height: 30px !important;
   padding: 0 !important;
   line-height: 1 !important;
-  display: inline-flex !important;
+  display: none !important;
   align-items: center !important;
   justify-content: center !important;
   border-radius: 50% !important;
   transform: none !important;
+}
+@media (max-width: 940px) {
+  .open #close {
+    display: inline-flex !important;
+  }
 }
 #close:hover {
   background: var(--t-accent-soft) !important;
@@ -632,15 +637,109 @@ button.primary:hover, button.solid:hover, .primary:hover, .cta:hover, #lookup bu
   background: var(--t-accent-hover) !important;
   border-color: var(--t-accent-hover) !important;
 }
-input[type="search"], input[type="text"], #filter, #lookup input {
+input[type="search"], input[type="text"], #filter {
   background-color: var(--t-surface-2) !important;
   border: 1px solid var(--t-line) !important;
   border-radius: 12px !important;
   color: var(--t-ink) !important;
 }
-input[type="search"]:focus, input[type="text"]:focus, #filter:focus, #lookup input:focus {
+input[type="search"]:focus, input[type="text"]:focus, #filter:focus {
   border-color: var(--t-accent) !important;
   outline: none !important;
+}
+/* 一体化单层边框搜索框（消除外框套内框与放大镜挤压） */
+#lookup {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  padding: 4px 5px 4px 14px !important;
+  border-radius: 999px !important;
+  background: var(--t-surface-2) !important;
+  border: 1px solid var(--t-line-strong) !important;
+  box-shadow: none !important;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+#lookup:focus-within {
+  border-color: var(--t-accent) !important;
+  box-shadow: 0 0 0 3px var(--t-accent-soft) !important;
+}
+#lookup svg {
+  flex: 0 0 auto;
+  color: var(--t-muted);
+}
+#lookup input,
+#lookup input[type="search"],
+#lookup input[type="search"]:focus {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  border: 0 !important;
+  outline: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  padding: 7px 4px !important;
+  height: auto !important;
+  color: var(--t-ink) !important;
+}
+#lookup button,
+#lookup button.primary {
+  flex: 0 0 auto !important;
+  border-radius: 999px !important;
+  padding: 8px 18px !important;
+  margin: 0 !important;
+  white-space: nowrap !important;
+  line-height: 1.2 !important;
+}
+/* 按机构查找标签与下拉框舒适间距 */
+.families {
+  display: flex !important;
+  align-items: center !important;
+  flex-wrap: wrap !important;
+  gap: 10px 18px !important;
+  margin: 14px 0 !important;
+}
+.families label {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  color: var(--t-ink-2) !important;
+  font-size: 13px !important;
+}
+.families select {
+  padding: 7px 32px 7px 12px !important;
+  border-radius: 10px !important;
+  border: 1px solid var(--t-line-strong) !important;
+  background-color: var(--t-surface) !important;
+  color: var(--t-ink) !important;
+  font-size: 13px !important;
+  line-height: 1.3 !important;
+  min-height: 34px !important;
+}
+/* 首页全库导出按钮与「按现场问题找工序」清晰分离不重叠 */
+.introActions {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 12px 20px !important;
+  margin-top: 16px !important;
+}
+.introActions .download {
+  flex: 0 0 auto !important;
+  width: auto !important;
+  margin: 0 !important;
+  padding: 10px 18px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  white-space: nowrap !important;
+  transform: none !important;
+}
+.introActions .link {
+  margin: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  white-space: nowrap !important;
 }
 input[type="range"] {
   accent-color: var(--t-accent) !important;
