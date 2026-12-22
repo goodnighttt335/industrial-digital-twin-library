@@ -1,8 +1,7 @@
 import {callouts} from './callouts.js'
 import {stationParts} from './partInfo.js'
 import {spreadCell} from './spread.js'
-import {HDRLoader} from 'three/addons/loaders/HDRLoader.js'
-import hdr from '../../../assets/env/empty_warehouse_01_1k.hdr'
+import {applySharedEnv} from '../shared/env.js'
 export {exportStation} from './export.js'
 import {station as refinery} from '../refinery/plant.js'
 import {studio} from './finish.js'
@@ -25,10 +24,7 @@ function create(){
  ctrl.minZoom=.58;ctrl.maxZoom=5;ctrl.maxPolarAngle=1.54;ctrl.enablePan=false
  const sun=studio(T,scene,R)
  const baseSun=sun.intensity
- const data=new HDRLoader().parse(hdr.buffer)
- const env=new T.DataTexture(data.data,data.width,data.height,T.RGBAFormat,data.type)
- env.mapping=T.EquirectangularReflectionMapping;env.flipY=true;env.colorSpace=T.LinearSRGBColorSpace;env.needsUpdate=true
- scene.environment=env;scene.environmentIntensity=.98;scene.environmentRotation.y=.62
+ applySharedEnv(scene,.98,.62,()=>{dirty=true})
  R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap
  sun.castShadow=true;sun.shadow.bias=-.00035;sun.shadow.normalBias=.019
  sun.shadow.mapSize.set(2048,1024)

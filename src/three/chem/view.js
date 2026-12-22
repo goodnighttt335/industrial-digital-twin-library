@@ -2,8 +2,7 @@ import {riverSurface} from './river.js'
 import * as T from 'three'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
-import {HDRLoader} from 'three/addons/loaders/HDRLoader.js'
-import hdr from '../../../assets/env/empty_warehouse_01_1k.hdr'
+import {applySharedEnv} from '../shared/env.js'
 import {assembly,names,codes} from './source/assembly'
 import {overview,guides} from './source/partsGuide'
 import {operation} from './source/operation'
@@ -25,9 +24,7 @@ r.setPixelRatio(Math.min(1.6,devicePixelRatio));r.toneMapping=T.ACESFilmicToneMa
 $('mount').append(r.domElement)
 const controls=new OrbitControls(cam,r.domElement)
 controls.enableDamping=true;controls.dampingFactor=.13;controls.autoRotateSpeed=1.2
-const data=new HDRLoader().parse(hdr.buffer),env=new T.DataTexture(data.data,data.width,data.height,T.RGBAFormat,data.type)
-env.mapping=T.EquirectangularReflectionMapping;env.flipY=true;env.colorSpace=T.LinearSRGBColorSpace;env.needsUpdate=true
-scene.environment=env;scene.environmentIntensity=.93;scene.environmentRotation.y=.64
+applySharedEnv(scene,.93,.64)
 const light=new T.DirectionalLight(0xffeed8,2.25),rim=new T.DirectionalLight(0x9ccfff,2.6)
 light.position.set(6,9,7);rim.position.set(-5,4,-6)
 scene.add(light,rim,new T.HemisphereLight(0xe8f4ff,0xaabcd3,1.05))

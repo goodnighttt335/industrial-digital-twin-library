@@ -1,12 +1,8 @@
 import {hardware} from './hardware.js'
 import * as T from 'three'
-import {HDRLoader} from 'three/addons/loaders/HDRLoader.js'
-import hdr from '../../../assets/env/empty_warehouse_01_1k.hdr'
+import {applySharedEnv} from '../shared/env.js'
 export function enhance({scene,r,box,cyl,label,pipe,heads,feeds,term,beam,io,base,cpu,body,tableBase,white,grey,blue,ink,al,orange,black}){
- const data=new HDRLoader().parse(hdr.buffer)
- const env=new T.DataTexture(data.data,data.width,data.height,T.RGBAFormat,data.type)
- env.mapping=T.EquirectangularReflectionMapping;env.flipY=true;env.colorSpace=T.LinearSRGBColorSpace;env.needsUpdate=true
- scene.environment=env;scene.environmentIntensity=1.03;scene.environmentRotation.y=.65
+ applySharedEnv(scene,1.03,.65)
  r.toneMappingExposure=.9
  const key=scene.children.filter(c=>c.isDirectionalLight).at(-1)
  r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap
