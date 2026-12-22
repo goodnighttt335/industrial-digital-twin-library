@@ -1,8 +1,7 @@
 import {GLTFExporter} from 'three/addons/exporters/GLTFExporter.js'
 import * as T from 'three'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
-import {HDRLoader} from 'three/addons/loaders/HDRLoader.js'
-import hdr from '../../../assets/env/empty_warehouse_01_1k.hdr'
+import {applySharedEnv} from '../shared/env.js'
 import {assembly,info,points} from './model.js'
 export function mount({track}){
  let animationHandle=0
@@ -13,10 +12,7 @@ const scene=new T.Scene(),cam=new T.PerspectiveCamera(29,1,.025,150),R=new T.Web
 host.replaceChildren(R.domElement);R.setPixelRatio(Math.min(1.75,devicePixelRatio))
 R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.shadowMap.autoUpdate=false
 R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=.84
-const data=new HDRLoader().parse(hdr.buffer)
-const env=new T.DataTexture(data.data,data.width,data.height,T.RGBAFormat,data.type)
-env.mapping=T.EquirectangularReflectionMapping;env.flipY=true;env.colorSpace=T.LinearSRGBColorSpace;env.needsUpdate=true
-scene.environment=env;scene.environmentIntensity=1.02;scene.environmentRotation.y=.65
+applySharedEnv(scene,1.02,.65)
 const lamp=(c,x,y,z,i)=>{const l=new T.DirectionalLight(c,i);l.position.set(x,y,z);scene.add(l);return l}
 const sun=lamp(0xffe0b9,-4,9,4,2.07)
 sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.normalBias=.003;sun.shadow.bias=-.00008

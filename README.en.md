@@ -48,8 +48,8 @@ After starting the server, choose a starting point
 | --- | --- |
 | `src/` | App and 3D source: `pages/`, `components/`, `controllers/` (100% TypeScript), `domain/`, `engine/`, `stores/`, `three/` |
 | `src/three/` | Native Three.js procedural modeling and simulation (`twin/`, `chem/`, `exchanger/`, `refinery/`, `stack/`) |
-| `web/` | Prebuilt static site root (preserves all historical deep links) |
-| `assets/` | Source assets: `env/` (HDR environment map) and `readme/` (showcase media) |
+| `web/` | Prebuilt static site root (includes shared `env/` HDR map, preserves deep links) |
+| `assets/` | Source assets: `readme/` (showcase media) |
 | `tools/` | Dev server, preview atlas indexer, and commit-message validator |
 | `tests/` | Vitest unit tests and Playwright end-to-end checks |
 | `docs/` | [Development guide](docs/guide.md), [architecture](docs/architecture.md), [asset terms](docs/assets.md), and [roadmap](docs/roadmap.md) |

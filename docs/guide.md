@@ -32,7 +32,7 @@ python tools/index_v08.py
 | src/pages、src/entry.ts | 按页面加载的 React 入口 / typed page roots |
 | src/controllers | 页面交互、历史与数据适配 / interaction modules |
 | src/controllers/registry.ts | 数据与三维计划的接入点 / assembly adapter |
-| assets/env | 环境反射 / environment map |
+| web/env | 共享环境反射 HDR / shared environment map |
 | tools | 开发服务器与图鉴索引脚本 / dev server and atlas tools |
 | model_previews/V08 | 三视图及索引 / offline atlas |
 
