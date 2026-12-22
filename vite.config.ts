@@ -1,4 +1,3 @@
-import { globSync, readFileSync, writeFileSync } from 'node:fs'
 import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 export default defineConfig({
@@ -21,27 +20,16 @@ export default defineConfig({
   },
 })
 
-// Keep the hand-authored static pages and their relative URLs. The entry itself
-// must have a unique filename too: shared React chunks import it back by name.
+// Keep hand-authored static HTML untouched in Git while emitting a stable app.js loader
+// that imports the hashed React entry and recovers from stale cached chunks.
 function pageEntries(): Plugin {
   return {
     name: 'page-entries',
     apply: 'build',
     generateBundle(_, bundle) {
-      const entry = Object.values(bundle).find(file => file.type === 'chunk' && file.isEntry)
+      const entry = Object.values(bundle).find((file) => file.type === 'chunk' && file.isEntry)
       if (!entry) this.error('Missing React entry')
-      // Compatibility for HTML cached before entry filenames were versioned.
       this.emitFile({ type: 'asset', fileName: 'app.js', source: bootstrap('./' + entry.fileName) })
-      for (const path of globSync(['web/*.html', 'web/*/index.html', 'web/v03/*.html'])) {
-        const html = readFileSync(path, 'utf8')
-        if (!html.includes('data-page=')) continue
-        const prefix = path.replaceAll('\\', '/').split('/').length === 2 ? './' : '../'
-        const script = bootstrap(prefix + 'ui/' + entry.fileName)
-        const next = html.replace(/<script type="module" (?:src="(?:\.\.\/)?ui\/app\.js"|data-entry)>[\s\S]*?<\/script>/,
-          () => '<script type="module" data-entry>' + script + '</script>')
-        if (!next.includes(script)) this.error('Missing entry placeholder in ' + path)
-        if (next !== html) writeFileSync(path, next)
-      }
     },
   }
 }

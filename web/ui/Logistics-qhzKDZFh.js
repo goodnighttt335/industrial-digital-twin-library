@@ -1,1 +1,0 @@
-import{j as r}from"./jsx-runtime-u17CrQMm.js";import{u as s}from"./usePage-Fat7OzyO.js";import{s as e}from"./logistics-CZnT4_gX.js";import"./app-B10BWI6F.js";import"./units-CK8vpmrF.js";import"./data-B7PAxjuQ.js";function c(){return s(async t=>e(t)),r.jsx(r.Fragment,{children:r.jsx("div",{id:"app"})})}export{c as default};

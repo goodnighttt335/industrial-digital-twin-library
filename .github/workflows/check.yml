@@ -22,7 +22,7 @@ jobs:
       - run: npm test
       - run: node src/three/stack/test.js
       - run: python tools/index_v08.py
-      - run: git diff --exit-code --stat -- web model_previews/V08
+      - run: git diff --exit-code --stat -- model_previews/V08
       - run: python -m pip install playwright==1.66.0
       - run: python -m playwright install --with-deps chromium
       - run: npm run test:browser
