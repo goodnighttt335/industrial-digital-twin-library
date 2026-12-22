@@ -42,6 +42,18 @@ python -m http.server 4727 --bind 127.0.0.1 --directory web
 
 > 工位数量按工艺节点统计，部分工位共用机构模型。动画用于教学，不连接现场设备，不能作为工程设计或操作依据。
 
+## 目录结构
+
+| 目录 | 说明 |
+| --- | --- |
+| `src/` | 前端与三维引擎源码：`pages/`、`components/`、`controllers/`（全量 TS）、`domain/`、`engine/`、`stores/`、`three/` |
+| `src/three/` | 原生 Three.js 程序化建模与仿真源码（`twin/`、`chem/`、`exchanger/`、`refinery/`、`stack/`） |
+| `web/` | 零后端预构建静态站点（保留既有 URL 与深链） |
+| `assets/` | 源资产：`env/`（HDR 环境光照贴图）与 `readme/`（展示配图与动图） |
+| `tools/` | 开发预览服务器、图鉴索引与提交校验脚本 |
+| `tests/` | Vitest 单元测试与 Playwright 端到端回归 |
+| `docs/` | [开发指南](docs/guide.md)、[前端架构](docs/architecture.md)、[资产署名](docs/assets.md) 与 [路线图](docs/roadmap.md) |
+
 ## 一起完善这座设备库
 
 熟悉某道工序？欢迎带上工位编号、结构说明和可公开的参考资料，按[贡献指南](CONTRIBUTING.md)提交。
