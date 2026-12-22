@@ -1,34 +1,16 @@
+import { Moon, Sun } from 'lucide-react'
 import { openScene } from '../engine/scenes'
 import { usePage } from '../usePage'
 import { install as immersive } from '../controllers/immersive'
+import { applyDomTheme, useTheme } from '../stores/theme'
 export default function Exchanger() {
+  const mode = useTheme((s) => s.mode)
+  const toggleTheme = useTheme((s) => s.toggle)
+  const isDark = mode === 'dark'
   usePage(async (scope) => {
+    applyDomTheme(useTheme.getState().mode)
     const release = await openScene('Exchanger')
     immersive(scope)
-    ;(() => {
-      const KEY = 'ly27.studio.theme'
-      const SUN =
-        '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>'
-      const MOON =
-        '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>'
-      const btn = document.getElementById('hxTheme')
-      function apply(mode: string) {
-        const dark = mode === 'dark'
-        document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light')
-        document.body.classList.toggle('night', dark)
-        localStorage.setItem(KEY, dark ? 'dark' : 'light')
-        if (btn) {
-          btn.innerHTML = dark ? SUN : MOON
-          btn.title = dark ? '切换为日间模式' : '切换为夜间模式'
-          btn.setAttribute('aria-label', btn.title)
-        }
-      }
-      apply(localStorage.getItem(KEY) || 'light')
-      btn?.addEventListener('click', () =>
-        apply(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'),
-      )
-    })()
-
     return release
   })
   return (
@@ -48,10 +30,17 @@ export default function Exchanger() {
         <button
           id="hxTheme"
           type="button"
-          aria-label="切换为夜间模式"
-          title="切换为夜间模式"
+          onClick={toggleTheme}
+          aria-label={isDark ? '切换为日间模式' : '切换为夜间模式'}
+          title={isDark ? '切换为日间模式' : '切换为夜间模式'}
           className="st-icon-toggle"
-        />
+        >
+          {isDark ? (
+            <Sun size={16} strokeWidth={1.9} aria-hidden="true" />
+          ) : (
+            <Moon size={16} strokeWidth={1.9} aria-hidden="true" />
+          )}
+        </button>
         <button id="full">全屏</button>
       </header>
       <main>
