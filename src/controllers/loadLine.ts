@@ -1,29 +1,45 @@
 type Engine = typeof import('@engine/process/line.js')
 
-export async function loadLine(id: string, active: () => boolean): Promise<Engine | null> {
-  let expired = false
-  let timer: number | undefined
-  const load = async () => {
+export async function loadLine(
+  id: string,
+  active: () => boolean,
+  host: HTMLElement,
+): Promise<Engine | null> {
+  // A slow dynamic import can still resolve. Never discard it on a timer.
+  const timer = window.setTimeout(() => {
+    if (!active() || !host.isConnected) return
+    const loader = host.querySelector<HTMLElement>('.ly-reveal')
+    if (!loader) return
+    const status = loader.querySelector('span')
+    if (status) status.textContent = '加载较慢，正在继续等待…'
+    loader.parentElement?.setAttribute('aria-label', '三维资源仍在加载')
+    const button = document.createElement('button')
+    button.textContent = '刷新重试'
+    button.style.cssText = 'pointer-events:auto;margin-top:10px;padding:6px 14px;border-radius:18px;font-size:13px'
+    button.onclick = () => location.reload()
+    loader.parentElement?.removeAttribute('aria-hidden')
+    loader.removeAttribute('aria-hidden')
+    loader.append(button)
+  }, 8000)
+  try {
     const module = window.matchMedia('(max-width: 768px), (pointer: coarse)').matches
       ? await import('@engine/process/mobile-line.js')
       : await import('@engine/process/line.js')
-    if (expired || !active()) return null
+    if (!active()) return null
     await module.prepare(id)
-    return module
-  }
-  try {
-    return await Promise.race([
-      load(),
-      new Promise<never>((_, reject) => {
-        timer = window.setTimeout(() => {
-          expired = true
-          reject(new Error('三维资源请求超时'))
-        }, 15000)
-      }),
-    ])
+    return active() ? module : null
   } finally {
     window.clearTimeout(timer)
   }
+}
+
+export function failureMessage(error: unknown, rendering: boolean) {
+  if (!rendering) return navigator.onLine
+    ? '三维模块载入失败，请刷新重试'
+    : '当前已离线，请联网后重试'
+  return error instanceof Error && /WebGL|graphics context/i.test(error.message)
+    ? '浏览器未能启动 WebGL，请关闭其他三维页面后重试'
+    : '三维场景初始化失败，请重试'
 }
 
 export function showRetry(host: HTMLElement, message: string) {
