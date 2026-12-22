@@ -42,6 +42,18 @@ After starting the server, choose a starting point
 
 > Station counts refer to process steps. Some share mechanisms. Educational animations are disconnected from plant equipment and must not guide design or operation.
 
+## Repository layout
+
+| Path | Purpose |
+| --- | --- |
+| `src/` | App and 3D source: `pages/`, `components/`, `controllers/` (100% TypeScript), `domain/`, `engine/`, `stores/`, `three/` |
+| `src/three/` | Native Three.js procedural modeling and simulation (`twin/`, `chem/`, `exchanger/`, `refinery/`, `stack/`) |
+| `web/` | Prebuilt static site root (preserves all historical deep links) |
+| `assets/` | Source assets: `env/` (HDR environment map) and `readme/` (showcase media) |
+| `tools/` | Dev server, preview atlas indexer, and commit-message validator |
+| `tests/` | Vitest unit tests and Playwright end-to-end checks |
+| `docs/` | [Development guide](docs/guide.md), [architecture](docs/architecture.md), [asset terms](docs/assets.md), and [roadmap](docs/roadmap.md) |
+
 ## Contribute
 
 Know a process well? Include the station ID, a description and public references in your [contribution](CONTRIBUTING.md).
