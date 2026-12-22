@@ -63,6 +63,15 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(Static,directory=str(root/'web'
         mobile.goto(base+path)
         mobile.wait_for_selector(selector)
         assert scripts == ['mobile-line.js'], scripts
+    held_line = []
+    mobile.route('**/mobile-line.js', lambda route: held_line.append(route))
+    with mobile.expect_request('**/mobile-line.js'):
+        mobile.goto(base+'library.html#23a/map/1', wait_until='domcontentloaded')
+    mobile.wait_for_selector('#world[aria-busy] .ly-reveal svg')
+    assert held_line
+    held_line[0].continue_()
+    mobile.wait_for_selector('#world:not([aria-busy]) canvas')
+    assert mobile.locator('#world .st-loader').count() == 0
     mobile.close()
     cases = {'r-201': set(), '14a-01': {'dairy'}, '16a-01': {'leaf'},
              '22a-01': {'paper'}, '25a-01': {'plant'}, '36a-01': {'auto'},

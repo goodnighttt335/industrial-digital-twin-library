@@ -144,14 +144,8 @@ export function start(scope: PageScope) {
         }
         try {
           const host = $('world')
-          const status = document.createElement('span')
-          status.setAttribute('role', 'status')
-          status.style.cssText = 'position:absolute;inset:0;display:grid;place-items:center'
-          status.textContent = '正在加载三维产线…'
-          host.replaceChildren(status)
           const TwinEngine = await loadLine(r.id, () => ticket === generation)
           if (ticket !== generation || !TwinEngine) return
-          status.remove()
           engine = TwinEngine.line()
           engine.attach($('world'), r.id, n, pick, one)
           engine.setTheme?.(getEngineTheme())
@@ -159,6 +153,8 @@ export function start(scope: PageScope) {
           engine.seek(time)
           update()
           engine.draw()
+          host.removeAttribute('aria-busy')
+          host.querySelector('.st-loader')?.remove()
         } catch (error) {
           if (ticket !== generation) return
           console.error(error)
