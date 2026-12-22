@@ -5,6 +5,7 @@ import Bookmark from './Bookmark'
 import ViewIcon from './ViewIcon'
 import CameraMenu from './CameraMenu'
 import type { CameraHandle } from './CameraMenu'
+import { useTheme } from '../stores/theme'
 import { useMemo, useLayoutEffect, useState, useRef } from 'react'
 type Props = {
   item: Device | StationView
@@ -46,7 +47,7 @@ export default function Viewer(props: Props) {
     if (visible) toggle.current?.focus({ preventScroll: true })
   }
   function changeTheme() {
-    document.getElementById('stThemeToggle')?.click()
+    useTheme.getState().toggle()
   }
   function expand() {
     if (document.fullscreenElement) document.exitFullscreen()
