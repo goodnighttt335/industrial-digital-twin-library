@@ -1,6 +1,6 @@
 // Schematic symbols denote equipment families, not dimensional drawings.
-export function glyph(str) {
-  const shapes = [
+export function glyph(str: string) {
+  const shapes: [RegExp, string][] = [
     [
       /打叶|风分|筛|分选|清理|分级|碾米|砻谷|脱标/,
       'M8 12H48L58 20 48 31H8ZM14 12V5H37V12M14 19H50M14 25H45M12 31V42H6M44 31V42H51M47 32L58 39M18 15H24M28 15H35M33 35V40',
@@ -58,6 +58,6 @@ export function glyph(str) {
       'M8 9H55V40H8ZM14 15H35V31H14ZM40 15H49V21H40ZM42 28H43M48 28H49M14 36H34M14 40V44M49 40V44',
     ],
   ]
-  const d = shapes.find(([re]) => re.test(str))[1]
+  const d = (shapes.find(([re]) => re.test(str)) || shapes[shapes.length - 1])[1]
   return `<svg viewBox="0 0 64 48" role="presentation" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`
 }
