@@ -45,24 +45,40 @@ export function applySharedEnv(scene, intensity, rotationY, onReady, renderer) {
   scene.environmentIntensity = intensity
   scene.environmentRotation.y = rotationY
 
-  const fallback = !cachedData ? createImmediateFallback(renderer) : null
+  let disposed = false
+  let texture = null
+  let fallback = !cachedData ? createImmediateFallback(renderer) : null
   if (fallback) {
     scene.environment = fallback.texture
   }
 
-  return loadEnvData()
+  loadEnvData()
     .then((data) => {
+      if (disposed) return
       const env = new T.DataTexture(data.data, data.width, data.height, T.RGBAFormat, data.type)
       env.mapping = T.EquirectangularReflectionMapping
       env.flipY = true
       env.colorSpace = T.LinearSRGBColorSpace
       env.needsUpdate = true
+      texture = env
       scene.environment = env
       fallback?.dispose()
+      fallback = null
       onReady?.(env)
       return env
     })
     .catch((err) => {
-      console.warn('HDR environment load skipped:', err)
+      if (!disposed) console.warn('HDR environment load skipped:', err)
     })
+
+  // Only this scene owns these GPU resources. The decoded HDR stays shared.
+  return () => {
+    if (disposed) return
+    disposed = true
+    if (scene.environment === texture || scene.environment === fallback?.texture) {
+      scene.environment = null
+    }
+    fallback?.dispose()
+    texture?.dispose()
+  }
 }
