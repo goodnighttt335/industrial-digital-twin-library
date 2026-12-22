@@ -66,9 +66,9 @@ body.watching{overflow:hidden}
  #page:has(#theater) .mast{position:relative;padding-right:123px}
 }
 @media(max-width:760px){
- .stage{display:flex;flex-direction:column;height:clamp(360px,50dvh,520px)}
+ .stage{display:flex;flex-direction:column;height:clamp(370px,51dvh,530px)}
  #world{position:relative;inset:auto;flex:1;min-height:0;width:100%}
- .stageTop{position:relative;inset:auto;flex:none;padding:8px 10px 4px;align-items:flex-start;gap:5px;z-index:2}
+ .stageTop{order:-1;position:relative;inset:auto;flex:none;padding:9px 10px 6px;align-items:flex-start;gap:6px;z-index:2;border-bottom:1px solid #d7e4ee66}
  .stageTop>div:first-child{display:grid;gap:1px}
  .stageTop b{font-size:14px;line-height:1.35}
  .stageTop small{font-size:10px}
