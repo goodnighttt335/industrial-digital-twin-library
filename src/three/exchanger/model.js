@@ -23,13 +23,14 @@ function texture(kind){
  let seed=8490
  const noise=()=>((seed=Math.imul(seed,1664525)+1013904223|0)>>>0)/4294967296
  const n=1024,c=document.createElement('canvas');c.width=c.height=n
- const ctx=c.getContext('2d'),img=ctx.createImageData(n,n)
+ const ctx=c.getContext('2d'),img=ctx.createImageData(n,n),px=img.data
  for(let y=0;y<n;y++){
-  let st=(noise()-.5)*(kind===0?40:11),grain=0
+  let st=(noise()-.5)*(kind===0?40:11),grain=0,sy=Math.sin(y*.1)*3,row=y*n*4
   for(let x=0;x<n;x++){
    grain=grain*.96+(noise()-.5)*6
-   let v=202+st+grain+(noise()-.5)*(kind?60:19)+Math.sin(y*.1)*3
-   img.data.set([v,v,v,255],(y*n+x)*4)
+   let v=202+st+grain+(noise()-.5)*(kind?60:19)+sy
+   let p=row+x*4
+   px[p]=v;px[p+1]=v;px[p+2]=v;px[p+3]=255
   }
  }
  ctx.putImageData(img,0,0)
