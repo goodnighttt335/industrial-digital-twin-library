@@ -43,6 +43,13 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(Static,directory=str(root/'web'
         }''', arg=pixels)
         assert images and all('/process/'+folder+'/' in url for url in images), images
         assert len([url for url in images if '22a-04.webp' in url]) == 1
+        images.clear()
+        view.goto(base+'equipment.html#equipment/22')
+        variant = 'cards' if width <= 768 else 'stations'
+        view.wait_for_function('''([variant, size]) => [...document.images].some(
+            img => img.src.includes('/process/'+variant+'/') && img.naturalWidth === size
+        )''', arg=[variant, 288 if width <= 768 else 432])
+        assert all('/process/'+variant+'/' in url for url in images if '/process/' in url), images
         view.close()
     cases = {'r-201': set(), '14a-01': {'dairy'}, '16a-01': {'leaf'},
              '22a-01': {'paper'}, '25a-01': {'plant'}, '36a-01': {'auto'},

@@ -1,4 +1,5 @@
 """Refresh committed directory thumbnails with FFmpeg after changing station covers."""
+from concurrent.futures import ThreadPoolExecutor
 import json
 import subprocess
 from pathlib import Path
@@ -9,13 +10,24 @@ routes = json.loads((process / 'routes.js').read_text('utf8').split('processBook
 keys = {'22a-04', '36a-06', '16a-04'}
 for code, route in routes.items():
     keys.add(f"{code}-{(len(route['steps']) + 1) // 2:02}")
-folder = process / 'thumbs'
-folder.mkdir(exist_ok=True)
-for key in sorted(keys):
+stations = {f"{code}-{i:02}" for code, route in routes.items()
+            for i in range(1, len(route['steps']) + 1)}
+
+def render(job):
+    key, directory, width = job
     name = key + '.webp'
     data = subprocess.check_output([
-        'ffmpeg', '-loglevel', 'error', '-i', str(process / 'stations' / name),
-        '-vf', 'scale=160:-2:flags=lanczos', '-c:v', 'libwebp', '-quality', '75',
+        'ffmpeg', '-loglevel', 'error', '-threads', '1', '-i', str(process / 'stations' / name),
+        '-vf', f'scale={width}:-2:flags=lanczos', '-c:v', 'libwebp', '-quality', '75',
         '-frames:v', '1', '-f', 'webp', 'pipe:1',
     ])
-    (folder / name).write_bytes(data)
+    target = process / directory / name
+    if not target.exists() or target.read_bytes() != data:
+        target.write_bytes(data)
+
+jobs = []
+for directory, width, codes in [('thumbs', 160, keys), ('cards', 288, stations)]:
+    (process / directory).mkdir(exist_ok=True)
+    jobs.extend((key, directory, width) for key in sorted(codes))
+with ThreadPoolExecutor(max_workers=4) as pool:
+    list(pool.map(render, jobs))

@@ -1,3 +1,4 @@
+import DirectoryCover from './DirectoryCover'
 import type { Index, Query } from '../domain/catalog'
 import { filterCatalog } from '../domain/catalog'
 import Bookmark from './Bookmark'
@@ -150,7 +151,7 @@ export default function EquipmentCatalog(props: Props) {
               <article key={s.key} className="sample">
                 <button data-machine={s.key} className="inspect">
                   <div className="render">
-                    <img loading="lazy" src={'process/stations/' + s.key + '.webp'} alt="" />
+                    <DirectoryCover variant="cards" src={'process/stations/' + s.key + '.webp'} />
                     <span>
                       {s.family} · {s.id === '25a' ? '专题精模' : '工位演示'}
                     </span>
