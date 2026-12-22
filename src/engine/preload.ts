@@ -27,7 +27,7 @@ export function preloadLine(id?: string) {
     if (requested.has(file)) continue
     const link = document.createElement('link')
     link.rel = 'modulepreload'
-    link.href = 'process/' + file
+    link.href = file
     link.crossOrigin = 'anonymous'
     link.onerror = () => {
       requested.delete(file)

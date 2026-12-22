@@ -5,9 +5,9 @@ import { filesFor, mayWarm } from '../src/engine/preload'
 
 test('idle preparation excludes model factories and export utilities', () => {
   expect([...filesFor()]).toEqual(graph.line)
-  expect([...filesFor()].every(f => f === 'line.js' || f.startsWith('twin-chunk-'))).toBe(true)
+  expect([...filesFor()].every((f) => f === 'process/line.js' || f.startsWith('chunks/chunk-'))).toBe(true)
   for (const files of Object.values(graph)) {
-    for (const file of files) expect(existsSync('web/process/' + file)).toBe(true)
+    for (const file of files) expect(existsSync('web/' + file)).toBe(true)
   }
 })
 
