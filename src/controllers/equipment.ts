@@ -8,12 +8,30 @@ import { installNavigation } from './navigation'
 import { createLab } from './logistics'
 
 import { splitControl, splitShell } from '../engine/split'
-export function start(scope) {
-  const $ = (id) => document.getElementById(id)
+import type { PageScope } from '../usePage'
+import type { Route } from '../domain/catalog'
+
+const routes = processBook.routes as unknown as Record<string, Route>
+const deviceByKey = registry.deviceByKey as Record<string, { title: string; code: string; [k: string]: unknown }>
+
+interface AtlasState {
+  selected: number
+  section: string
+  word: string
+  treeWord: string
+  top: number
+  offset: number
+  fav: number[]
+  family: string
+  fromQuick?: boolean
+}
+
+export function start(scope: PageScope) {
+  const $ = (id: string) => document.getElementById(id)!
   const labState = createLab(scope, paint)
   const { action, work, show, enter, btn, mini, label, pic, stations, units, steps } = labState
 
-  const atlas = {
+  const atlas: AtlasState = {
     selected: -1,
     section: 'all',
     word: '',
@@ -21,6 +39,7 @@ export function start(scope) {
     top: 0,
     offset: 0,
     fav: [],
+    family: '',
   }
   const terms = ['AGV', '输送机', '料箱交接', '占用']
   const samples = [
@@ -36,7 +55,7 @@ export function start(scope) {
   ]
   const special = [23, 13, 12, 31]
   const shortNames = ['汽车制造', '化工', '炼油', '生物工程']
-  const prompts = {
+  const prompts: Record<number, string[]> = {
     23: [
       '线边配送',
       '箱子跨过接缝时，哪两段滚筒一起托着它？',
@@ -71,11 +90,11 @@ export function start(scope) {
     ],
   }
   const saveKey = 'ly27.atlas.pins'
-  const clean = (s) =>
+  const clean = (s: unknown) =>
     String(s)
       .replace(/[\s\-–—]/g, '')
       .toLowerCase()
-  const lineIcons = {
+  const lineIcons: Record<string, string> = {
     folder: 'M3 6h7l2 2h9v12H3z M3 11h18',
     search: 'M17 17l5 5 M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0',
     cards: 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
@@ -85,11 +104,11 @@ export function start(scope) {
     menu: 'M3 5h18M3 12h18M3 19h18',
     cross: 'M5 5l14 14M19 5 5 19',
   }
-  const svg = (k) =>
+  const svg = (k: string) =>
     `<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${lineIcons[k]}"/></svg>`
-  const cmd = (op, t, c = '', alt = '') =>
+  const cmd = (op: string, t: string, c = '', alt = '') =>
     `<button type="button" class="${c}" data-atlas="${op}" ${alt ? 'aria-label="' + alt + '"' : ''}>${t}</button>`
-  function matchesIndustry(i, q) {
+  function matchesIndustry(i: number, q: string) {
     return clean(industries[i].join(' ') + (shortNames[special.indexOf(i)] || '')).includes(q)
   }
   const routeFolds = new Map()
@@ -106,11 +125,11 @@ export function start(scope) {
       total: Object.keys(processBook.routes).length,
     })
   }
-  function matchPart(i, q) {
+  function matchPart(i: number, q: string) {
     if (i > 1 || !q) return -1
-    return units[i][3].findIndex(([name]) => clean(name).includes(q))
+    return units[i][3].findIndex(([name]: string[]) => clean(name).includes(q))
   }
-  function logisticsSample(i, q) {
+  function logisticsSample(i: number, q: string) {
     const [code, title, key, , op] = samples[i],
       p = matchPart(i, q)
     const saved = atlas.fav.includes(i)
@@ -151,9 +170,10 @@ export function start(scope) {
     })
     if (lab) return
     mountRail()
-    $('tree').value = atlas.treeWord
-    $('tree').oninput = (e) => {
-      atlas.treeWord = e.target.value
+    const treeInput = $('tree') as HTMLInputElement
+    treeInput.value = atlas.treeWord
+    treeInput.oninput = (e) => {
+      atlas.treeWord = (e.target as HTMLInputElement).value
       mountRail()
       $('links').scrollTop = 0
     }
@@ -169,9 +189,10 @@ export function start(scope) {
       openMachine(station)
       return
     }
-    $('q').value = atlas.word
-    $('q').oninput = (e) => {
-      atlas.word = e.target.value
+    const qInput = $('q') as HTMLInputElement
+    qInput.value = atlas.word
+    qInput.oninput = (e) => {
+      atlas.word = (e.target as HTMLInputElement).value
       updateList()
     }
     $('lookup').onsubmit = (e) => {
@@ -191,7 +212,7 @@ export function start(scope) {
     atlas.top = $('links').scrollTop
   }
   scope.listen(document, 'click', (e) => {
-    const target = e.target.closest('button')
+    const target = (e.target as Element | null)?.closest<HTMLButtonElement>('button')
     if (!target) return
     if (labState.view !== 'lab') remember()
     const op = target.dataset.atlas
@@ -206,7 +227,7 @@ export function start(scope) {
     const [a, v, p] = op.split(':'),
       k = Number(v)
     if (a === 'menu' || a === 'close') {
-      document.querySelector('.shell').classList.toggle('open', a === 'menu')
+      document.querySelector('.shell')?.classList.toggle('open', a === 'menu')
       if (a === 'menu') $('tree').focus({ preventScroll: true })
       return
     }
@@ -225,7 +246,7 @@ export function start(scope) {
     if (a === 'hint' || a === 'clear') {
       if (a === 'clear') atlas.family = ''
       atlas.word = a === 'hint' ? terms[k] : ''
-      $('q').value = atlas.word
+      ;($('q') as HTMLInputElement).value = atlas.word
       updateList()
       if (a === 'hint') $('list').scrollIntoView({ behavior: 'smooth', block: 'nearest' })
       return
@@ -241,17 +262,17 @@ export function start(scope) {
     show('home')
   })
   scope.listen(document, 'keydown', (e) => {
-    if (e.key === 'Escape') document.querySelector('.shell')?.classList.remove('open')
+    if ((e as KeyboardEvent).key === 'Escape') document.querySelector('.shell')?.classList.remove('open')
   })
 
   special.unshift(25, 21)
   shortNames.unshift('电池制造', '机床与机器人')
   terms.splice(0, 4, '叠片机', '机器人', '数控', 'AGV', '电柜')
   try {
-    const stored = JSON.parse(localStorage.getItem(saveKey) || '[]')
+    const stored: number[] = JSON.parse(localStorage.getItem(saveKey) || '[]')
     atlas.fav = order.filter((i) => stored.includes(i))
   } catch {}
-  function stackPart(i, q) {
+  function stackPart(i: number, q: string) {
     return q && [3, 7].includes(i)
       ? [
           '机架与防护',
@@ -270,7 +291,7 @@ export function start(scope) {
         ].findIndex((v, k) => (i === 3 ? k < 8 : k >= 8) && v.includes(q))
       : -1
   }
-  function sample(i, q) {
+  function sample(i: number, q: string) {
     if (i < 3) return logisticsSample(i, q)
     const [code, title, key, desc, link] = more[i - 3],
       fav = atlas.fav.includes(i),
@@ -330,7 +351,7 @@ export function start(scope) {
         out +
         `<div class="nothing">${sec === 'pinned' && !atlas.fav.length ? '点击设备或流程右上方的书签即可收藏。' : '本页没有匹配项。'}${cmd('reset', '浏览全部 →')}</div>`
       )
-    const cards = (arr) => {
+    const cards = (arr: number[]) => {
       let extra = ''
       if (sec === 'all' && !q && arr.length === 11)
         extra =
@@ -346,7 +367,7 @@ export function start(scope) {
     if (ids.includes(2) && sec === 'flow')
       out +=
         '<div class="journey"><h3>线边料箱交接</h3>' +
-        stations('jump') +
+        stations('jump', undefined) +
         btn('模拟占用　↗', 'blocked', 'primary') +
         '</div>'
     return (
@@ -367,7 +388,7 @@ export function start(scope) {
     if (!currentStation() && labState.view !== 'lab' && !document.querySelector('dialog[open]'))
       history.replaceState(catalogueState(), '')
   }
-  function readSection(state) {
+  function readSection(state: unknown) {
     const route = TwinUI.equipmentLocation(deviceRouter.resolve(location.hash).params, registry)
     atlas.family = ''
     atlas.section = route.page
@@ -375,18 +396,18 @@ export function start(scope) {
     Object.assign(
       atlas,
       { word: '', treeWord: '', top: Math.max(0, (atlas.selected - 2) * 40), offset: 0 },
-      state || {},
+      (state as Partial<AtlasState>) || {},
     )
     document.title = (atlas.section === 'training' ? 'PLC 实训' : '三维设备') + ' · 良夜工业'
   }
   const deviceRouter = TwinUI.createNavigation(() => {
-    document.querySelectorAll('dialog[open]').forEach((d) => d.close())
+    document.querySelectorAll<HTMLDialogElement>('dialog[open]').forEach((d) => d.close())
     readSection(history.state)
     show('home')
   })
   history.scrollRestoration = 'manual'
   readSection(history.state)
-  function changeSection(sec, k) {
+  function changeSection(sec: string, k: number) {
     rememberPage()
     const hash = TwinUI.sectionHash(sec, k)
     deviceRouter.go(hash)
@@ -394,8 +415,10 @@ export function start(scope) {
   scope.listen(
     document,
     'click',
-    (e) => {
-      const btnEl = e.target.closest('[data-atlas]'),
+    (ev) => {
+      const e = ev as MouseEvent
+      const tgt = e.target as Element | null
+      const btnEl = tgt?.closest<HTMLElement>('[data-atlas]'),
         op = btnEl?.dataset.atlas
       if (op?.startsWith('sector:') || op === 'reset') {
         e.stopImmediatePropagation()
@@ -407,8 +430,8 @@ export function start(scope) {
         )
         changeSection(atlas.section, op === 'reset' ? -1 : Number(op.split(':')[1]))
       }
-      const a = e.target.closest('nav a')
-      if (e.target.closest('a[href="#flow"]')) {
+      const a = tgt?.closest<HTMLAnchorElement>('nav a')
+      if (tgt?.closest('a[href="#flow"]')) {
         e.preventDefault()
         changeSection('flow', atlas.selected)
         return
@@ -422,11 +445,11 @@ export function start(scope) {
         e.preventDefault()
         return
       }
-      if (a && a.getAttribute('href').startsWith('#') && !e.ctrlKey && !e.metaKey) {
+      if (a && a.getAttribute('href')?.startsWith('#') && !e.ctrlKey && !e.metaKey) {
         e.preventDefault()
         changeSection(a.hash.slice(1), atlas.selected)
       }
-      const id = e.target.closest('[data-machine]')?.dataset.machine
+      const id = tgt?.closest<HTMLElement>('[data-machine]')?.dataset.machine
       if (id) {
         e.preventDefault()
         openDevice(id)
@@ -434,14 +457,14 @@ export function start(scope) {
     },
     true,
   )
-  function openDevice(id) {
+  function openDevice(id: string) {
     const replace = !!currentStation()
     if (!replace) rememberPage()
     deviceRouter.go('#machine/' + id, replace, {
       fromCatalogue: !replace || !!history.state?.fromCatalogue,
     })
   }
-  function equipmentList(q) {
+  function equipmentList(q: string) {
     const k = atlas.selected
     const detailed = atlas.family
       ? []
@@ -492,7 +515,7 @@ export function start(scope) {
     const via = new URLSearchParams(location.search).get('via')
     if (via && !history.state?.fromStation && !history.state?.fromCatalogue) {
       try {
-        const r = JSON.parse(sessionStorage.getItem('ly27.back.' + via))
+        const r = JSON.parse(sessionStorage.getItem('ly27.back.' + via) || 'null')
         if (r?.path === 'library.html') {
           location.replace('library.html?resume=' + encodeURIComponent(via) + r.hash)
           return
@@ -508,35 +531,39 @@ export function start(scope) {
   scope.listen(
     document,
     'keydown',
-    (e) => {
+    (ev) => {
+      const e = ev as KeyboardEvent
+      const tgt = e.target as Element | null
       if (
         e.key === 'Escape' &&
         currentStation() &&
         !document.querySelector('dialog[open],.shell.open,:fullscreen') &&
-        !e.target.matches('input,textarea,select')
+        !tgt?.matches('input,textarea,select')
       )
         returnToList()
     },
     true,
   )
-  function openMachine(key) {
-    if (Object.hasOwn(registry.deviceByKey, key))
-      return showProcessDevice(registry.deviceByKey[key])
+  function openMachine(key: string) {
+    if (Object.hasOwn(deviceByKey, key))
+      return showProcessDevice(deviceByKey[key])
     const [id, j] = key.split('-'),
       i = Number(j) - 1,
-      r = processBook.routes[id],
+      r = routes[id],
       [, d] = r.steps[i]
     const box = $('stationRoot'),
       processURL = 'library.html#' + id + '/map/' + (i + 1)
     document.title = d + ' · ' + r.title + ' · 良夜工业'
-    document.querySelector('header.unified nav a').href = processURL
+    const firstNav = document.querySelector<HTMLAnchorElement>('header.unified nav a')
+    if (firstNav) firstNav.href = processURL
     const station = TwinUI.stationView(r, i)
     TwinUI.viewer(box, {
       item: station,
       related: registry.panel(key),
-      preset: (v) => TwinEngine.line().preset(v),
+      preset: (v: unknown) => TwinEngine.line().preset(v),
     })
-    box.querySelector('.backList').onclick = returnToList
+    const backBtn = box.querySelector<HTMLElement>('.backList')
+    if (backBtn) backBtn.onclick = returnToList
 
     const selectedButton = document.querySelector('#links [data-machine="' + key + '"]')
     if (selectedButton) {
@@ -561,18 +588,20 @@ export function start(scope) {
   }
 
   scope.listen(document, 'change', (e) => {
-    if (e.target.id === 'mechanism') {
-      atlas.family = e.target.value
+    const tgt = e.target as HTMLSelectElement | null
+    if (tgt?.id === 'mechanism') {
+      atlas.family = tgt.value
       updateList()
       $('mechanism')?.focus({ preventScroll: true })
     }
   })
-  function showProcessDevice(item) {
+  function showProcessDevice(item: { title: string; code: string; [k: string]: unknown }) {
     const box = $('stationRoot')
     document.title = item.title + ' · 三维设备 · 良夜工业'
     TwinUI.viewer(box, { item })
-    box.querySelector('.backList').onclick = returnToList
-    releaseStation = TwinUI.connectSpecialist(box, item, { splitShell, settle: registry.settle })
+    const backBtn = box.querySelector<HTMLElement>('.backList')
+    if (backBtn) backBtn.onclick = returnToList
+    releaseStation = TwinUI.connectSpecialist(box, item as never, { splitShell, settle: registry.settle })
   }
 
   installNavigation(scope, {

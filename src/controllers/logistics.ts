@@ -1,12 +1,20 @@
 import LY from '@engine/engine.js'
 import { sites, industries, z, icon } from './data'
-export function createLab(scope, renderPage) {
+import type { PageScope } from '../usePage'
+
+interface LabModel {
+  draw(state: { focus: number; part: number; m: number; e: number; t: number; block: boolean }): void
+  home(yaw?: number, pitch?: number): void
+  dispose(): void
+}
+
+export function createLab(scope: PageScope, renderPage: (() => void) | null) {
   const query = new URLSearchParams(location.search),
     n = sites[Number(query.get('s')) - 1] ? Number(query.get('s')) : 1,
     site = sites[n - 1],
     { units, steps, sim, markers } = LY
-  let ui = +query.get('u') || 0,
-    M = +query.get('m') || site[3],
+  let ui = +(query.get('u') || 0) || 0,
+    M = +(query.get('m') || 0) || Number(site[3]),
     view = 'home',
     device = 0,
     stage = 1,
@@ -18,28 +26,28 @@ export function createLab(scope, renderPage) {
     score = 0,
     criterion = 0,
     spatial = 0
-  const $ = (id) => document.getElementById(id),
-    btn = (t, a, c = '') => `<button class="${c}" data-do="${a}">${t}</button>`
-  const pic = (key) => `<img class="art" alt="原创设备示意" src="art/${key}.webp">`
-  const mini = (s) => `<span class="mono">${s}</span>`,
-    label = (s) => `<span class="eyebrow">${s}</span>`
-  const primary = (t, a = 'flow') => btn(t + '　↗', a, 'primary')
-  const parts = (d, active = -1) =>
+  const $ = (id: string) => document.getElementById(id)!,
+    btn = (t: string, a: string, c = '') => `<button class="${c}" data-do="${a}">${t}</button>`
+  const pic = (key: string) => `<img class="art" alt="原创设备示意" src="art/${key}.webp">`
+  const mini = (s: unknown) => `<span class="mono">${s}</span>`,
+    label = (s: string) => `<span class="eyebrow">${s}</span>`
+  const primary = (t: string, a = 'flow') => btn(t + '　↗', a, 'primary')
+  const parts = (d: number, active = -1) =>
     units[d][3]
       .map(([k], j) =>
         btn(mini(z(j + 1)) + k + '<i>↗</i>', 'part:' + j, j === active ? 'active' : ''),
       )
       .join('')
-  const chips = (arr, k, a) =>
+  const chips = (arr: string[], k: number, a: string) =>
     '<div class="chips">' +
     arr.map((s, i) => btn(s, a + ':' + i, i === k ? 'active' : '')).join('') +
     '</div>'
   function header() {
     return `<header>${btn(icon + '<b>良夜工业</b>' + mini(site[2]), 'home', 'logo')}<nav>${btn(['', '发现', '展台', '旅程', '图纸', '课程', '行业', '实验室', '读本', '对照', '车间'][n], 'home', view === 'home' ? 'here' : '')}${btn('设备库', 'devices', view === 'devices' ? 'here' : '')}${btn('工艺流程', 'flows', view === 'flows' ? 'here' : '')}${btn('行业分类', 'sectors', view === 'sectors' ? 'here' : '')}</nav><div class="end">${self === top ? '<a href="index.html">行业工艺 ↗</a>' : ''}<span class="live">教学样例</span></div></header>`
   }
-  const tile = (img, id, t, a) =>
+  const tile = (img: string, id: string, t: string, a: string) =>
     btn(pic(img) + '<div>' + mini(id) + '<h3>' + t + '</h3></div><i>↗</i>', a, 'tile')
-  const row = (d) => tile(d + 'angle', ...units[d].slice(0, 2), 'dev:' + d)
+  const row = (d: number) => tile(d + 'angle', units[d][0], units[d][1], 'dev:' + d)
   const process = () => tile('line', 'FLOW–01', '线边料箱交接', 'flow')
   const tags = () =>
     [23, 13, 12, 31]
@@ -57,7 +65,7 @@ export function createLab(scope, renderPage) {
     return `<div class="catalog"><div class="intro">${label('01　 /　 EQUIPMENT LIBRARY')}<h1>工业设备图鉴</h1><p>从一台机器，读懂一条生产线。</p><form id="find"><span>⌕</span><input id="search" placeholder="搜索设备、部件、流程或行业" autocomplete="off"><button>搜索 ↗</button></form><div class="chips">${['AGV', '滚筒', '交接', '汽车'].map((s) => btn(s, 'term:' + s)).join('')}</div></div><div class="object">${pic('0angle')}${btn('＋　AGV–01', 'dev:0', 'flag')}</div></div><div id="results">${featured()}</div>`
   }
   function results() {
-    let q = $('search').value.trim().toLowerCase()
+    let q = ($('search') as HTMLInputElement).value.trim().toLowerCase()
     if (!q) {
       $('results').innerHTML = featured()
       return
@@ -67,7 +75,9 @@ export function createLab(scope, renderPage) {
       ('线边交接物流流程料箱工艺agv滚筒输送'.includes(q) ? process() : '') +
       industries
         .map(([c, t, f], i) =>
-          (c + t + f).includes(q) ? btn(t + ' · 规划 ↗', 'industry:' + i, 'tile') : '',
+          (String(c) + String(t) + String(f)).includes(q)
+            ? btn(t + ' · 规划 ↗', 'industry:' + i, 'tile')
+            : '',
         )
         .join('')
     $('results').innerHTML =
@@ -78,7 +88,7 @@ export function createLab(scope, renderPage) {
   function showroom() {
     return `<div class="show"><div>${label('EQUIPMENT　 /　 0' + (device + 1) + ' — 02')}<h1>${device ? 'CV' : 'AGV'}<em>.</em></h1><h2>${units[device][1]}</h2><p>${units[device][2]}</p>${primary('进入三维展台', 'dev:' + device)}</div><div class="turn">${pic(device + 'back')}<span>＋</span></div><div class="sideidx">${[0, 1].map((i) => btn(z(i + 1), 'choose:' + i, i === device ? 'active' : '')).join('')}</div></div><div class="showbar">${btn('←', 'choose:' + (1 - device))}${btn('→', 'choose:' + (1 - device))}　${mini('SERIES　 /　 MOBILE LOGISTICS')}<div></div>${btn('看两台设备如何协作　↗', 'flow')}</div>`
   }
-  function stations(a, k) {
+  function stations(a: string, k?: number) {
     return (
       '<div class="stages">' +
       steps
@@ -95,7 +105,7 @@ export function createLab(scope, renderPage) {
   function drawing() {
     return `<div class="blue"><div class="sheet">${label('FIG 0' + (device + 1) + '　 /　 EXPLODED VIEW')}${pic(device + 'exp')}<div class="stamp">LY – 27　 /　 ${units[device][0]}　·　示意图　 NTS</div></div><div class="bom">${label('ASSEMBLY　 /　 装配索引')}<h1>${units[device][1]}</h1>${chips(['AGV–01', 'CV–02'], device, 'choose')}<div class="parts">${parts(device)}</div>${primary('打开三维拆解', 'explode:' + device)}</div></div>`
   }
-  const questions = [
+  const questions: [string, string[], number, string][] = [
     [
       '接收区被占用，料箱会怎样？',
       ['留在车上', '立即进入辊道'],
@@ -207,12 +217,12 @@ export function createLab(scope, renderPage) {
       $('search').oninput = results
     }
     if (document.querySelector('.scroll')) {
-      const a = document.querySelector('.scroll .active')
-      a.parentElement.scrollTop = a.offsetTop - a.parentElement.offsetTop - 70
+      const a = document.querySelector<HTMLElement>('.scroll .active')
+      if (a?.parentElement) a.parentElement.scrollTop = a.offsetTop - a.parentElement.offsetTop - 70
     }
   }
 
-  let model = null,
+  let model: LabModel | null = null,
     animation = 0,
     time = 0,
     running = false,
@@ -255,7 +265,7 @@ export function createLab(scope, renderPage) {
  <div class="labgrid"><div class="viewport"><div id="mount"></div><div class="tools">${btn('复位视角', 'homecam')}${btn('正视', 'front')}${btn('侧视', 'side')}</div><div class="notice" id="notice"></div><span class="hint">拖动环绕 · 滚轮缩放 · 点选部件</span></div><aside><div id="panel"></div>${extra()}</aside>
  <div class="timeline"><div class="controls">${btn('播放', 'start', 'primary')}${btn('重置', 'reset')}${btn('拆解', 'exp')}${btn('1×', 'rate')}<input id="time" aria-label="教学时间" type="range" min="0" max="12" step=".01"><b id="clock"></b>${btn('模拟占用', 'block')}</div>${stations('seek')}</div></div>`
   }
-  const by = (a) => document.querySelector('[data-do="' + a + '"]')
+  const by = (a: string) => document.querySelector<HTMLButtonElement>('[data-do="' + a + '"]')!
   function panel() {
     $('device').textContent = focus === 2 ? '线边料箱交接' : units[focus][1]
     for (let i = 0; i < 3; i++) by('unit:' + i).classList.toggle('active', i === focus)
@@ -300,7 +310,7 @@ export function createLab(scope, renderPage) {
         '　末端到位 ' +
         Number(u.arrived)
     $('clock').textContent = time.toFixed(2) + ' s'
-    $('time').value = time
+    ;($('time') as HTMLInputElement).value = String(time)
     by('start').textContent = u.wait
       ? '等待接收'
       : running
@@ -318,7 +328,7 @@ export function createLab(scope, renderPage) {
         ? '拆解示意 · 已暂停'
         : feedback || 'B-017　/　' + u.host
   }
-  function frame(now) {
+  function frame(now: number) {
     const delta = (now - before) / 1000,
       dt = Math.max(0, Math.min(0.1, delta))
     before = now
@@ -332,7 +342,7 @@ export function createLab(scope, renderPage) {
     model?.draw({ focus, part, m: M - 1, e: explode, t: time, block })
     animation = requestAnimationFrame(frame)
   }
-  function selectPart(k) {
+  function selectPart(k: number) {
     part = k
     device = Math.floor(k / 5)
     if (focus !== 2 && focus !== device) focus = device
@@ -342,10 +352,10 @@ export function createLab(scope, renderPage) {
     paintState()
   }
   function hide() {
-    let closed = document.querySelector('.labgrid').classList.toggle('closed')
+    let closed = document.querySelector('.labgrid')!.classList.toggle('closed')
     by('hide').textContent = closed ? '展开说明' : '收起说明'
   }
-  function enter(d, t = 3.5, auto = false, b = false, ex = 0, p = -1) {
+  function enter(d: number, t = 3.5, auto = false, b = false, ex = 0, p = -1) {
     origin = view
     view = 'lab'
     device = d === 2 ? +(t >= 6.3) : d
@@ -371,7 +381,7 @@ export function createLab(scope, renderPage) {
       console.error(e)
     }
   }
-  function show(v) {
+  function show(v: string) {
     cancelAnimationFrame(animation)
     model?.dispose()
     model = null
@@ -379,13 +389,13 @@ export function createLab(scope, renderPage) {
     paint()
     window.scrollTo(0, 0)
   }
-  function action(x) {
+  function action(x: string) {
     const [a, val] = x.split(':'),
       k = +val
     if (['home', 'devices', 'flows', 'sectors', 'back'].includes(a))
       return show(a === 'back' ? origin : a)
     if (a === 'term') {
-      $('search').value = val
+      ;($('search') as HTMLInputElement).value = val
       results()
       return
     }
@@ -538,8 +548,9 @@ export function createLab(scope, renderPage) {
     paintState()
   }
   scope.listen(document, 'input', (e) => {
-    if (e.target.id === 'time') {
-      time = sim(+e.target.value, block).t
+    const tgt = e.target as HTMLInputElement | null
+    if (tgt?.id === 'time') {
+      time = sim(+tgt.value, block).t
       running = false
       goal = 0
       focus = 2
@@ -550,20 +561,23 @@ export function createLab(scope, renderPage) {
     }
   })
   scope.listen(document, 'click', (e) => {
-    let b = e.target.closest('[data-do]')
-    if (b) action(b.dataset.do)
+    const b = (e.target as Element | null)?.closest<HTMLElement>('[data-do]')
+    if (b?.dataset.do) action(b.dataset.do)
   })
-  scope.listen(window, 'message', (e) => {
+  scope.listen(window, 'message', (ev) => {
+    const e = ev as MessageEvent
     if (e.source !== parent || !e.data || e.data.type !== 'style') return
     ui = e.data.u
-    M = e.data.m || site[3]
+    M = e.data.m || Number(site[3])
     document.body.className = 's' + n + ' u' + ui
   })
-  scope.listen(window, 'keydown', (e) => {
+  scope.listen(window, 'keydown', (ev) => {
+    const e = ev as KeyboardEvent
+    const tgt = e.target as Element | null
     if (
       self !== top &&
       ['ArrowLeft', 'ArrowRight', 'Escape'].includes(e.key) &&
-      !e.target.matches('input,select,textarea')
+      !tgt?.matches('input,select,textarea')
     ) {
       e.preventDefault()
       parent.postMessage({ key: e.key }, '*')
@@ -592,7 +606,7 @@ export function createLab(scope, renderPage) {
     },
   }
 }
-export function start(scope) {
+export function start(scope: PageScope) {
   const lab = createLab(scope, null)
   lab.paint()
   return lab.dispose
