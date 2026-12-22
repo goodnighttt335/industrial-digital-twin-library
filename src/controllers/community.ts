@@ -6,6 +6,38 @@ import type { PageScope } from '../usePage'
 const routes = processBook.routes as Record<string, { steps: string[][] }>
 const deviceByKey = registry.deviceByKey as Record<string, { industry?: number }>
 
+export const STAR_CACHE_KEY = 'ly27.github.stars.v1'
+export const STAR_TTL_MS = 6 * 60 * 60 * 1000
+export const STAR_BACKOFF_MS = 30 * 60 * 1000
+
+type StarCache = { stars?: number; expires: number }
+
+export function readStarCache(storage: Pick<Storage, 'getItem'>, now = Date.now()): StarCache | null {
+  try {
+    const raw = storage.getItem(STAR_CACHE_KEY)
+    if (!raw) return null
+    const parsed = JSON.parse(raw) as Partial<StarCache>
+    if (typeof parsed.expires !== 'number' || parsed.expires <= now) return null
+    if (parsed.stars !== undefined && !Number.isInteger(parsed.stars)) return null
+    return { stars: parsed.stars, expires: parsed.expires }
+  } catch {
+    return null
+  }
+}
+
+export function writeStarCache(
+  storage: Pick<Storage, 'setItem'>,
+  stars: number | undefined,
+  ttlMs: number,
+  now = Date.now(),
+) {
+  try {
+    storage.setItem(STAR_CACHE_KEY, JSON.stringify({ stars, expires: now + ttlMs }))
+  } catch {
+    // 隐私模式或存储空间不足时静默忽略
+  }
+}
+
 export function install(scope: PageScope) {
   const owner = 'goodnighttt335'
   const repo = 'industrial-digital-twin-library'
@@ -71,16 +103,35 @@ export function install(scope: PageScope) {
   mount()
   scope.observe(document.body, mount, { childList: true, subtree: true })
 
-  if (repo && !local)
-    fetch('https://api.github.com/repos/' + owner + '/' + repo, { referrerPolicy: 'no-referrer' })
-      .then((r) => r.json())
-      .then((d: { stargazers_count?: number }) => {
-        if (!Number.isInteger(d.stargazers_count)) return
-        stars = ' ☆ ' + d.stargazers_count
+  if (repo && !local) {
+    const cached = readStarCache(localStorage)
+    if (cached) {
+      if (Number.isInteger(cached.stars)) {
+        stars = ' ☆ ' + cached.stars
         const el = document.querySelector('.lyGit span')
         if (el) el.textContent = 'GitHub' + stars
-      })
-      .catch(() => {})
+      }
+    } else {
+      fetch('https://api.github.com/repos/' + owner + '/' + repo, { referrerPolicy: 'no-referrer' })
+        .then((r) => {
+          if (!r.ok) {
+            writeStarCache(localStorage, undefined, STAR_BACKOFF_MS)
+            return null
+          }
+          return r.json() as Promise<{ stargazers_count?: number }>
+        })
+        .then((d) => {
+          if (!d || !Number.isInteger(d.stargazers_count)) return
+          writeStarCache(localStorage, d.stargazers_count, STAR_TTL_MS)
+          stars = ' ☆ ' + d.stargazers_count
+          const el = document.querySelector('.lyGit span')
+          if (el) el.textContent = 'GitHub' + stars
+        })
+        .catch(() => {
+          writeStarCache(localStorage, undefined, STAR_BACKOFF_MS)
+        })
+    }
+  }
 
   function show(title: string, html: string) {
     dialog.innerHTML =
