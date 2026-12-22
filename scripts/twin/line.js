@@ -24,6 +24,7 @@ function create(){
  const ctrl=new OrbitControls(camera,canvas)
  ctrl.minZoom=.58;ctrl.maxZoom=5;ctrl.maxPolarAngle=1.54;ctrl.enablePan=false
  const sun=studio(T,scene,R)
+ const baseSun=sun.intensity
  const data=new HDRLoader().parse(hdr.buffer)
  const env=new T.DataTexture(data.data,data.width,data.height,T.RGBAFormat,data.type)
  env.mapping=T.EquirectangularReflectionMapping;env.flipY=true;env.colorSpace=T.LinearSRGBColorSpace;env.needsUpdate=true
@@ -33,7 +34,8 @@ function create(){
  sun.shadow.mapSize.set(2048,1024)
  const sh=sun.shadow.camera
  sh.near=.1;sh.far=85;sun.position.multiplyScalar(3.2)
- const floor=new T.Mesh(new T.PlaneGeometry(120,120),new T.ShadowMaterial({color:0x334864,opacity:.28}))
+ const floorMat=new T.ShadowMaterial({color:0x334864,opacity:.28})
+ const floor=new T.Mesh(new T.PlaneGeometry(120,120),floorMat)
  floor.rotation.x=-Math.PI/2;floor.position.y=-.31;floor.receiveShadow=true;scene.add(floor)
  const shadowCanvas=document.createElement('canvas');shadowCanvas.width=shadowCanvas.height=128
  const g=shadowCanvas.getContext('2d'),fade=g.createRadialGradient(64,64,4,64,64,64)
@@ -245,7 +247,15 @@ function create(){
   R.render(scene,camera)
   return canvas
  }
- return {cells,separate,get specimens(){return samples},attach,show,compare,frame,seek,draw,load,preview,preset,get dirty(){return dirty},get clock(){return clock},get active(){return at},get single(){return single},disconnect(){labels?.dispose();labels=null;separate(0);resize.disconnect();host?.removeEventListener("viewportchange",size);host=null}}
+ function setTheme(mode){
+  const dark=mode==='dark'
+  floorMat.color.setHex(dark?0x05070a:0x334864)
+  floorMat.opacity=dark?.46:.28
+  sun.intensity=baseSun*(dark?.86:1)
+  scene.environmentIntensity=dark?.78:.98
+  dirty=true
+ }
+ return {cells,separate,setTheme,get specimens(){return samples},attach,show,compare,frame,seek,draw,load,preview,preset,get dirty(){return dirty},get clock(){return clock},get active(){return at},get single(){return single},disconnect(){labels?.dispose();labels=null;separate(0);resize.disconnect();host?.removeEventListener("viewportchange",size);host=null}}
 }
 let instance
 export {plan}

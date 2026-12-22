@@ -20,12 +20,11 @@ declare module '@engine/v03/station.js' {
 }
 
 declare module '@engine/process/line.js' {
+  import type { StationCell, StationEngine } from './engine/types'
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   export const plan: Record<string, any>
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  export function line(): any
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  export function exportStation(...args: any[]): Promise<void>
+  export function line(): StationEngine
+  export function exportStation(cell: StationCell, key: string, title: string): Promise<void>
 }
 
 declare module '@engine/*' {
