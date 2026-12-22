@@ -189,11 +189,10 @@ export default function IndustryDirectory(props: Props) {
                 </a>
               ))}
             </div>
-            <div style={{ marginTop: '14px' }}>
+            <div className="introActions">
               <button data-all="" className="download">
-                ↓　全库工序表　·　{total} 行 CSV
+                ↓ 全库工序表 · {total} 行 CSV
               </button>
-              　
               <a href="#cases" className="link">
                 按现场问题找工序 ↗
               </a>
