@@ -22,6 +22,8 @@ flowchart LR
 - **三维**　src/engine 下的 connectStation、connectSpecialist 连接工位与单机。模型与相机留在 Three.js 内部。工位标签信息来自传入的 StationView。Viewer 和 CameraMenu 管理面板、视角、全屏和倍速。布局变化触发 viewportchange。
 - **注册**　化工单机在 src/domain/specialists.ts 登记，按稳定编码查找总成，模块导出 codes 和 mountUnit。独立专题在 src/engine/scenes.ts 登记，模块导出 mount，接收 track，返回 refresh 与 dispose。四个专题分别为化工、炼油、换热器与叠片机。
 - **样式**　web/studio-theme.css 按顺序合并 web/styles 的变量、基础、导航、目录树、目录列表、工作台和修正规则。公共颜色与间距优先复用 tokens。专题专属样式随页面加载。
+- **按需加载**　目录只读工位清单和物流数据。工艺播放和普通工位动态导入 process/line.js，先等待 prepare(路线编码)，再挂载场景。切页后忽略旧请求。独立化工设备和物流演示走各自入口。
+- **专题分包**　新增独立模型时在 src/three/twin/line.js 的 loaders 注册动态导入，并补充 tests/browser.py 的请求断言。通用工位共用 machines，叠片运动只随 38a 加载。构建时保留 line.js 与 twin-*.js 的相对位置，部署整个 web 目录。
 - **构建**　Vite 生成 web/ui 下的入口、带内容哈希的模块与许可清单。src/three/package.json 的八个 esbuild 目标生成三维 ES 模块。不要编辑生成文件。工艺数据 web/process/routes.js 保持可导入，内容改变后必须重建。
 
 ## 增加工位
