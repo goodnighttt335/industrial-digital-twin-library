@@ -1,6 +1,6 @@
 import { build } from 'esbuild'
-import { readdir, unlink } from 'node:fs/promises'
-import { resolve } from 'node:path'
+import { readdir, unlink, writeFile } from 'node:fs/promises'
+import { resolve, basename } from 'node:path'
 
 const outdir = '../../web/process'
 // Keep chunks beside line.js so existing import.meta.url asset URLs stay valid.
@@ -28,3 +28,22 @@ for (const name of await readdir(outdir)) {
   const file = resolve(outdir, name)
   if (!current.has(file)) await unlink(file)
 }
+
+// Include only static edges. Dynamic edges are requested by the selected route.
+const outputs = result.metafile.outputs
+function dependencies(file, seen = new Set()) {
+  if (seen.has(file)) return seen
+  seen.add(file)
+  for (const edge of outputs[file].imports) {
+    if (!edge.external && edge.kind === 'import-statement') dependencies(edge.path, seen)
+  }
+  return seen
+}
+const entries = {}
+for (const [file, meta] of Object.entries(outputs)) {
+  if (!meta.entryPoint) continue
+  const key = basename(meta.entryPoint, '.js')
+  if (entries[key]) throw new Error('Duplicate scene entry: ' + key)
+  entries[key] = Array.from(dependencies(file), path => basename(path))
+}
+await writeFile(outdir + '/dependencies.json', JSON.stringify(entries, null, 2) + '\n')
