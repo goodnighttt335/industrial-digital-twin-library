@@ -10,7 +10,7 @@
 - **短分支开发**：禁止直接在 `main` 上堆积大团提交。从 `main` 创建短分支，命名格式：
   - `feat/<topic>` · `fix/<topic>` · `refactor/<topic>` · `docs/<topic>` · `test/<topic>` · `ci/<topic>` · `chore/<topic>`
 - **小步原子提交 + Conventional Commits**：每次提交只包含一个独立、可理解、可回滚的改动，提交信息统一为：
-  - `<type>(<scope>): <简明描述>`（`feat` / `fix` / `refactor` / `perf` / `style` / `docs` / `test` / `build` / `ci` / `chore`）
+  - `<type>(<scope>): <简明中文描述>`（**描述使用简体中文**，`feat` / `fix` / `refactor` / `perf` / `style` / `docs` / `test` / `build` / `ci` / `chore`）
 - **合并前检查**：通过验证后再以 `--no-ff` 合并回 `main` 或提交 Pull Request。
 
 ## 重建与验证 / Rebuild & verify
