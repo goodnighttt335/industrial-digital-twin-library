@@ -1,6 +1,15 @@
+import { Moon, Sun } from 'lucide-react'
+import { useTheme } from '../stores/theme'
+
 type Props = { section: string; processLink: string }
+
 export default function HeaderBar(props: Props) {
   const { section, processLink } = props
+  const mode = useTheme((s) => s.mode)
+  const toggle = useTheme((s) => s.toggle)
+  const isDark = mode === 'dark'
+  const label = isDark ? '切换为日间模式' : '切换为夜间模式'
+
   return (
     <>
       <a
@@ -38,7 +47,20 @@ export default function HeaderBar(props: Props) {
           PLC 实训
         </a>
       </nav>
-      <button id="bookmarks">☆　收藏夹</button>
+      <div className="st-header-actions">
+        <button
+          id="stThemeToggle"
+          type="button"
+          className="st-theme-toggle st-icon-toggle"
+          aria-label={label}
+          title={label}
+          aria-pressed={isDark}
+          onClick={toggle}
+        >
+          {isDark ? <Sun size={16} strokeWidth={1.9} aria-hidden="true" /> : <Moon size={16} strokeWidth={1.9} aria-hidden="true" />}
+        </button>
+        <button id="bookmarks">☆　收藏夹</button>
+      </div>
     </>
   )
 }
