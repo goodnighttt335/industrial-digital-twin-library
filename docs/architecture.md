@@ -22,8 +22,8 @@ flowchart LR
 - **三维**　src/engine 下的 connectStation、connectSpecialist 连接工位与单机。模型与相机留在 Three.js 内部。工位标签信息来自传入的 StationView。Viewer 和 CameraMenu 管理面板、视角、全屏和倍速。布局变化触发 viewportchange。
 - **注册**　化工单机在 src/domain/specialists.ts 登记，按稳定编码查找总成，模块导出 codes 和 mountUnit。独立专题在 src/engine/scenes.ts 登记，模块导出 mount，接收 track，返回 refresh 与 dispose。四个专题分别为化工、炼油、换热器与叠片机。
 - **样式**　web/studio-theme.css 按顺序合并 web/styles 的变量、基础、导航、目录树、目录列表、工作台和修正规则。公共颜色与间距优先复用 tokens。专题专属样式随页面加载。
-- **按需加载**　目录只读工位清单和物流数据。工艺播放和普通工位动态导入 process/line.js，先等待 prepare(路线编码)，再挂载场景。切页后忽略旧请求。独立化工设备和物流演示走各自入口。
-- **专题分包**　新增独立模型时在 src/three/twin/line.js 的 loaders 注册动态导入，并补充 tests/browser.py 的请求断言。通用工位共用 machines，叠片运动只随 38a 加载。构建时保留 line.js 与 twin-*.js 的相对位置，部署整个 web 目录。
+- **按需加载**　桌面目录在 load 后空闲时准备公共模块和三种表面纹理，不创建 WebGL 场景。省流量、慢网、隐藏页面和移动端跳过预热。进入工艺或普通工位时，桌面根据 process/dependencies.json 并行预加载专题依赖，触屏或窄屏沿用 mobile-line.js。先等待 prepare(路线编码)，再挂载场景。切页后忽略旧请求。独立化工设备和物流演示走各自入口。
+- **专题分包**　新增独立模型时在 src/three/twin/line.js 的 loaders 注册动态导入，更新 src/engine/preload.ts 中的路线映射，并补充 tests/browser.py 的请求断言。通用工位共用 machines，叠片运动只随 38a 加载。构建时保留 line.js 与 twin-*.js 的相对位置，部署整个 web 目录。
 - **构建**　Vite 生成 web/ui 下的入口、带内容哈希的模块与许可清单。src/three/package.json 的八个 esbuild 目标生成三维 ES 模块。不要编辑生成文件。工艺数据 web/process/routes.js 保持可导入，内容改变后必须重建。
 
 ## 增加工位
@@ -36,3 +36,11 @@ flowchart LR
 ## Integration contract
 
 Each content page loads one typed React root through a shared Vite entry. Keep Three.js objects outside reactive state. Use stable equipment codes, explicit module imports and scoped listeners. A standalone scene exports mount and returns refresh and dispose. Preserve existing bookmarks and test both the catalogue and the process journey. See the [development guide](guide.md) for rebuild and verification commands.
+
+## 加载回归
+
+先执行 npm run build:all。只运行 Vite 不会更新三维分包或清单。构建工具从 esbuild 的静态依赖边生成清单，Vite 将清单打进界面模块。部署时同时更新 web/ui 和 web/process。
+
+- 运行 python tests/performance.py web 比较 5 组首次进入、重复访问、直达与首页时间。可追加其他版本的 web 路径。默认脚本请求增加 120 ms 延迟，目录停留 1200 ms。用 --dwell 0 测试立即点击。输出为本机模拟结果，P95 在 5 组样本中是最大值。
+- 运行 python tests/resource_cycles.py 检查连续切换 30 次后存活的 WebGL 对象计数。计数不代表显存字节数。
+- 桌面预热不下载专题模型、HDR 和导出器。切换页面由 PageScope 取消待执行的空闲任务。销毁专属场景时调用 applySharedEnv 返回的清理函数，避免迟到的贴图绑定已销毁的场景。共用产线渲染器短暂离开时允许 500 ms 内复用待加载的环境光。
