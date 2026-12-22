@@ -2,6 +2,7 @@ import {callouts} from './callouts.js'
 import {stationParts} from './partInfo.js'
 import {spreadCell} from './spread.js'
 import {applySharedEnv} from '../shared/env.js'
+import {enablePanAndTouch} from '../shared/controls.js'
 export {exportStation} from './export.js'
 import {station as refinery} from '../refinery/plant.js'
 import {studio} from './finish.js'
@@ -21,7 +22,8 @@ function create(){
  const R=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true})
  const canvas=R.domElement,scene=new T.Scene(),camera=new T.OrthographicCamera(-10,10,5,-5,.05,150)
  const ctrl=new OrbitControls(camera,canvas)
- ctrl.minZoom=.58;ctrl.maxZoom=5;ctrl.maxPolarAngle=1.54;ctrl.enablePan=false
+ ctrl.minZoom=.58;ctrl.maxZoom=5;ctrl.maxPolarAngle=1.54
+ enablePanAndTouch(T,ctrl)
  const sun=studio(T,scene,R)
  const baseSun=sun.intensity
  applySharedEnv(scene,.98,.62,()=>{dirty=true},R)

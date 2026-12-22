@@ -2,13 +2,15 @@ import {studio,finish} from './twin/finish.js'
 import * as T from 'three'
 import {cellModel} from './cell-models.js'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
+import {enablePanAndTouch} from './shared/controls.js'
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js'
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
 import {evaluate,problem,course} from './course-sim.js'
 export function training(host,id,select){
  const r=new T.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:true}),scene=new T.Scene(),cam=new T.PerspectiveCamera(28,1,.03,80)
  host.append(r.domElement);r.setPixelRatio(Math.min(devicePixelRatio,1.7))
- const orbit=new OrbitControls(cam,r.domElement);orbit.enablePan=false;orbit.minDistance=1.3;orbit.maxDistance=19;orbit.maxPolarAngle=1.58
+ const orbit=new OrbitControls(cam,r.domElement);orbit.minDistance=1.3;orbit.maxDistance=19;orbit.maxPolarAngle=1.58
+ enablePanAndTouch(T,orbit,{maxPanRadius:8})
  studio(T,scene,r,RoomEnvironment)
  function put(parent,a,x=0,y=0,z=0){parent.add(a);a.position.set(x,y,z);return a}
  const group=(p,...pos)=>put(p,new T.Group(),...pos)

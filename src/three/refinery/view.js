@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
 import {applySharedEnv} from '../shared/env.js'
+import {enablePanAndTouch} from '../shared/controls.js'
 
 const $=k=>document.getElementById(k),host=$('mount')
 const scene=new T.Scene(),cam=new T.PerspectiveCamera(29,1,.025,150),R=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true})
@@ -42,6 +43,7 @@ export function mount({track}){
 const rigs=records.map((_,i)=>station(i)),bases=[],pads=[]
 const root=group(scene),ctrl=new OrbitControls(cam,R.domElement)
 ctrl.minDistance=.5;ctrl.maxDistance=145;ctrl.maxPolarAngle=1.567;ctrl.addEventListener('change',()=>dirty=true)
+enablePanAndTouch(T,ctrl)
 const tracker=new T.Group()
 const beacon=new T.MeshBasicMaterial({color:'#ffad17',toneMapped:false})
 const halo=new T.Mesh(new T.TorusGeometry(.166,.036,8,28),beacon)

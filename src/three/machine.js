@@ -3,6 +3,7 @@ import * as T from 'three'
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
+import {enablePanAndTouch} from './shared/controls.js'
 import {sim} from './sim.js'
 export const units=[
  ['AGV–01','滚筒式 AGV','沿指定路径载箱，到站后用车顶滚筒交接。',[
@@ -27,7 +28,8 @@ export function create(host,pick){
  host.append(renderer.domElement)
  const canvas=renderer.domElement,scene=new T.Scene(),camera=new T.PerspectiveCamera(30,1,.03,80)
  const orbit=new OrbitControls(camera,canvas)
- orbit.enablePan=false;orbit.minDistance=1.65;orbit.maxDistance=14;orbit.maxPolarAngle=pi*.525
+ orbit.minDistance=1.65;orbit.maxDistance=14;orbit.maxPolarAngle=pi*.525
+ enablePanAndTouch(T,orbit,{maxPanRadius:8})
  studio(T,scene,renderer,RoomEnvironment)
  const materials={},geo={},rollers=[],wheels=[],led=[],groups=[]
  function mat(c,m=.18,r=.43){

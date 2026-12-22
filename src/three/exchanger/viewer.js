@@ -2,6 +2,7 @@ import {GLTFExporter} from 'three/addons/exporters/GLTFExporter.js'
 import * as T from 'three'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
 import {applySharedEnv} from '../shared/env.js'
+import {enablePanAndTouch} from '../shared/controls.js'
 import {assembly,info,points} from './model.js'
 export function mount({track}){
  let animationHandle=0
@@ -34,6 +35,7 @@ const model=assembly(),{parts,root}=model;scene.add(root)
 let natural=false,selected=-1,solo=false,cut=true,spread=0,anim=null,dirty=true,hidden=new Set()
 const ctrl=new OrbitControls(cam,R.domElement)
 ctrl.maxDistance=45;ctrl.minDistance=.4;ctrl.maxPolarAngle=Math.PI*.97
+enablePanAndTouch(T,ctrl,{maxPanRadius:14})
 ctrl.addEventListener('change',()=>dirty=true)
 const mask=new T.WebGLRenderTarget(1,1),on=new T.MeshBasicMaterial({color:0xffffff,side:T.DoubleSide}),off=new T.MeshBasicMaterial({color:0,side:T.DoubleSide})
 const overlay=new T.Scene(),ortho=new T.OrthographicCamera(-1,1,1,-1,0,1)

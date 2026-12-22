@@ -2,6 +2,7 @@ import * as T from 'three'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
 import {GLTFExporter} from 'three/addons/exporters/GLTFExporter.js'
 import {applySharedEnv} from '../shared/env.js'
+import {enablePanAndTouch} from '../shared/controls.js'
 import {assembly,codes} from './source/assembly'
 import {overview,guides} from './source/partsGuide'
 import {operation} from './source/operation'
@@ -17,6 +18,7 @@ r.setPixelRatio(Math.min(1.6,devicePixelRatio));r.toneMapping=T.ACESFilmicToneMa
 host.append(r.domElement)
 const controls=new OrbitControls(cam,r.domElement)
 controls.enableDamping=true;controls.dampingFactor=.13;controls.autoRotateSpeed=1.2
+enablePanAndTouch(T,controls)
 applySharedEnv(scene,.93,.64,null,r)
 const light=new T.DirectionalLight(0xffeed8,2.25),rim=new T.DirectionalLight(0x9ccfff,2.6)
 light.position.set(6,9,7);rim.position.set(-5,4,-6)
