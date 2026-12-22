@@ -37,3 +37,34 @@ export function preloadLine(id?: string) {
     document.head.append(link)
   }
 }
+
+type Connection = { saveData?: boolean; effectiveType?: string }
+export function mayWarm(hash: string, connection?: Connection) {
+  return /^(#(all|sector\/[^/]+|equipment(\/[^/]+)?)?)?$/.test(hash) &&
+    !connection?.saveData && !['slow-2g', '2g', '3g'].includes(connection?.effectiveType ?? '')
+}
+
+// Only prepare shared code on visible desktop directories after the initial load.
+export function scheduleLine(signal: AbortSignal) {
+  const allowed = () => !signal.aborted && !document.hidden && !singleBundle() &&
+    mayWarm(location.hash, (navigator as Navigator & { connection?: Connection }).connection)
+  if (!allowed()) return
+  const schedule = () => {
+    let idle: number | undefined
+    const warm = () => {
+      if (allowed()) preloadLine()
+    }
+    const delay = window.setTimeout(() => {
+      if (!allowed()) return
+      if (typeof window.requestIdleCallback === 'function') {
+        idle = window.requestIdleCallback(warm)
+      } else warm()
+    }, 180)
+    signal.addEventListener('abort', () => {
+      clearTimeout(delay)
+      if (idle !== undefined) window.cancelIdleCallback(idle)
+    }, { once: true })
+  }
+  if (document.readyState === 'complete') schedule()
+  else window.addEventListener('load', schedule, { once: true, signal })
+}

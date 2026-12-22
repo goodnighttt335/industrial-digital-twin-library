@@ -33,7 +33,12 @@ with LocalServer(('127.0.0.1',0),partial(Static,directory=str(root/'web'))) as s
         p.goto(base+page)
         p.wait_for_selector('img')
         p.wait_for_load_state('networkidle')
-        assert not any(x in ('line.js', 'engine.js') or x.startswith('twin-') for x in requests), requests
+        p.wait_for_function("performance.getEntriesByType('resource').some(e=>e.name.endsWith('/process/line.js'))")
+        assert p.evaluate('''() => performance.getEntriesByType('resource')
+            .filter(e=>e.name.includes('/process/') && e.name.endsWith('.js'))
+            .every(e=>e.startTime >= performance.getEntriesByType('navigation')[0].loadEventEnd)''')
+        assert not any(x in ('mobile-line.js', 'engine.js') or
+                       (x.startswith('twin-') and not x.startswith('twin-chunk-')) for x in requests), requests
     # New context for each viewport so cached requests cannot hide double downloads.
     for width, folder, pixels in [(420, 'thumbs', 160), (1366, 'stations', 432)]:
         view = browser.new_page(viewport=dict(width=width, height=880), device_scale_factor=3)

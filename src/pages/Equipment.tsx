@@ -1,3 +1,4 @@
+import { scheduleLine } from '../engine/preload'
 import { usePage } from '../usePage'
 import { start } from '../controllers/equipment'
 import { install as theme } from '../controllers/studio-ux'
@@ -7,6 +8,7 @@ export default function Equipment() {
     const release = start(scope)
     theme(scope)
     community(scope)
+    scheduleLine(scope.signal)
     return release
   })
   return (
