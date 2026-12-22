@@ -1,3 +1,4 @@
+import { scheduleLine } from '../engine/preload'
 import { usePage } from '../usePage'
 import { start } from '../controllers/process'
 import { install as theme } from '../controllers/studio-ux'
@@ -7,6 +8,7 @@ export default function Process() {
     const release = start(scope)
     theme(scope)
     community(scope)
+    scheduleLine(scope.signal)
     return release
   })
   return (
