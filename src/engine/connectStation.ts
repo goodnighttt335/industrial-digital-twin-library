@@ -94,7 +94,7 @@ export function connectStation(
           for (const control of [play, slider, speed]) control.disabled = open
         },
         '爆炸拆解',
-        grouped ? '部件分组' : '空间分区示意',
+        grouped ? '部件分组' : '机构部件拆解',
       )
       tools.querySelector('.resetView')!.addEventListener('click', () => line.frame(), options)
       play.addEventListener(
