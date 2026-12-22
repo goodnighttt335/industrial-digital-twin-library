@@ -1,0 +1,15 @@
+import * as TwinUI from '../main'
+import * as TwinEngine from '@engine/process/line.js'
+import { processBook } from '../../web/process/routes'
+// Shared process bindings. A family is a teaching mechanism, not a vendor model.
+export const registry = (() => {
+  // The stage stays opaque until its own first draw, never over the rendered device.
+  function settle(host, error) {
+    if (!host.hasAttribute('aria-busy')) return
+    host.removeAttribute('aria-busy')
+    if (error) host.textContent = error
+    else host.querySelector('.st-loader')?.remove()
+  }
+  const index = TwinUI.createRegistry(processBook.routes, TwinEngine.plan)
+  return { ...index, settle, panel: (key) => TwinUI.linksFor(index, key) }
+})()
