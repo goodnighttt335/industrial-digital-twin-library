@@ -1,6 +1,7 @@
 import {studio,finish} from './twin/finish.js'
 import * as T from 'three'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
+import {enablePanAndTouch} from './shared/controls.js'
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js'
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
 import {parts} from './station-sim.js'
@@ -13,7 +14,8 @@ export function stacker(host,onSelect,enhance,inspect,embedded=null){
   cam=new T.PerspectiveCamera(31,1,.04,80);canvas=r.domElement
   r.setPixelRatio(Math.min(1.6,window.devicePixelRatio));host.append(canvas)
   controls=new OrbitControls(cam,canvas)
-  controls.enablePan=!!enhance;controls.minDistance=.8;controls.maxDistance=18;controls.maxPolarAngle=1.59
+  controls.minDistance=.8;controls.maxDistance=18;controls.maxPolarAngle=1.59
+  enablePanAndTouch(T,controls,{maxPanRadius:8})
   studio(T,scene,r,RoomEnvironment)
  }
  const mats={},shapes={},selectables=[],parts3=[],targets=[],geoms=[]
