@@ -1,0 +1,36 @@
+# 前端架构 / Frontend architecture
+
+站点保留原有静态地址。11 个内容页都由 React 19 与 TypeScript 启动。index.html 和 fusion.html 仅转发到工艺库与设备库。浏览器通过 HTTP 加载 web/ 即可运行，无需服务端路由回退。
+
+```mermaid
+flowchart LR
+  Entry[src/entry.ts] --> Pages[React page roots]
+  Pages --> Scope[Page lifecycle]
+  Pages --> Controllers[Interaction modules]
+  Controllers --> Views[React views and Zustand]
+  Controllers --> Domain[Routes and catalogue]
+  Controllers --> Engine[Renderer adapters]
+  Engine --> Three[Three.js modules]
+```
+
+## 分层和约束
+
+- **页面**　HTML 只选择 data-page 与样式。src/entry.ts 按需加载对应 src/pages/*.tsx。页面使用 React 根节点。src/viewSlots.ts 为控制器管理的命名区域创建独立根节点，通过 flushSync 同步挂载。收藏通过 Zustand 共享。先停止播放、释放场景，再回收子区域和父区域。
+- **路由**　src/router.ts 用 React Router 的 matchPath 匹配路径，用 History API 管理既有哈希、前进后退与播放进度。go 切换内容，track 替换步骤而不重建场景。跨页用相对链接，src/controllers/navigation.js 保存 via 和 resume 对应的返回位置。专题使用相同历史适配器。
+- **交互**　src/controllers 中的 JavaScript 模块通过显式导入和参数共享能力。src/usePage.ts 在卸载时解绑监听、断开观察器并释放页面资源。部分物流、实训与资料视图仍使用局部 DOM 更新。严格类型检查覆盖 TypeScript 和 React 脚本，JavaScript 模块由构建与浏览器用例验证。
+- **数据**　src/domain 管理工艺交接、设备检索、批次图、专题单机和路由参数。IndustryTree 共享目录与搜索，Ledger、BatchTrace 和 MassBalance 分别承载台账、追溯与对账。追溯分开计算祖先和后代，不能经共同原料横向扩散。
+- **三维**　src/engine 下的 connectStation、connectSpecialist 连接工位与单机。模型与相机留在 Three.js 内部。工位标签信息来自传入的 StationView。Viewer 和 CameraMenu 管理面板、视角、全屏和倍速。布局变化触发 viewportchange。
+- **注册**　化工单机在 src/domain/specialists.ts 登记，按稳定编码查找总成，模块导出 codes 和 mountUnit。独立专题在 src/engine/scenes.ts 登记，模块导出 mount，接收 track，返回 refresh 与 dispose。四个专题分别为化工、炼油、换热器与叠片机。
+- **样式**　web/studio-theme.css 按顺序合并 web/styles 的变量、基础、导航、目录树、目录列表、工作台和修正规则。公共颜色与间距优先复用 tokens。专题专属样式随页面加载。
+- **构建**　Vite 生成 web/ui 下的入口、带内容哈希的模块与许可清单。scripts/package.json 的八个 esbuild 目标生成三维 ES 模块。不要编辑生成文件。工艺数据 web/process/routes.js 保持可导入，内容改变后必须重建。
+
+## 增加工位
+
+1. 在 web/process/routes.js 增加工序和公开参考，在 scripts/twin/routes.js 为对应序号指定机构和物料状态。在 src/domain/registry.ts 检查机构中文名、复用关系及相邻工位。
+2. 新机构在 scripts/twin 下实现几何与运动，补充部件语义、拆解方向和复装测试。保留工位主键。调整顺序时同时检查已有深链。
+3. 提供 web/process/stations 中的工位图与 model_previews/V08 中的图鉴，记录来源与许可。运行开发指南中的重建与回归命令。
+4. 在行业工艺中进入该工位，确认回到原路线后工序正确。在设备目录按行业和机构检索同一工位，测试切站、暂停、复装与返回。
+
+## Integration contract
+
+Each content page loads one typed React root through a shared Vite entry. Keep Three.js objects outside reactive state. Use stable equipment codes, explicit module imports and scoped listeners. A standalone scene exports mount and returns refresh and dispose. Preserve existing bookmarks and test both the catalogue and the process journey. See the [development guide](guide.md) for rebuild and verification commands.
