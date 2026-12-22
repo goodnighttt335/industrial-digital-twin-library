@@ -1,5 +1,4 @@
 import * as TwinUI from '../main'
-import * as TwinEngine from '@engine/process/line.js'
 import { processBook } from '../../web/process/routes'
 import { industries, z } from './data'
 import { registry } from './registry'
@@ -18,6 +17,7 @@ export function start(scope: PageScope) {
       prev = 0,
       raf = 0,
       pending = 0,
+      generation = 0,
       expanded = false
     function update() {
       if (!$('theater')) return
@@ -104,6 +104,7 @@ export function start(scope: PageScope) {
     }
     function remove() {
       cancelAnimationFrame(raf)
+      generation++
       cancelAnimationFrame(pending)
       engine?.disconnect()
       engine = null
@@ -117,7 +118,8 @@ export function start(scope: PageScope) {
       rate = 1
       one = window.innerWidth <= 700
       update()
-      pending = requestAnimationFrame(() => {
+      const ticket = generation
+      pending = requestAnimationFrame(async () => {
         if (!$('world')) return
         const watch = processRouter.resolve(location.hash).params.mode
         if (watch === 'watch') {
@@ -140,6 +142,8 @@ export function start(scope: PageScope) {
           time = saved.time
         }
         try {
+          const TwinEngine = await import('@engine/process/line.js')
+          if (ticket !== generation) return
           engine = TwinEngine.line()
           engine.attach($('world'), r.id, n, pick, one)
           engine.setTheme?.(getEngineTheme())
@@ -148,9 +152,10 @@ export function start(scope: PageScope) {
           update()
           engine.draw()
         } catch (error) {
+          if (ticket !== generation) return
           console.error(error)
           $('world').innerHTML =
-            '<p class="fallback">无法启动 WebGL 2，请检查浏览器硬件加速。仍可切换工序查看物料和台账。</p>'
+            '<p class="fallback">三维加载失败，请刷新重试并检查网络或硬件加速。仍可切换工序查看物料和台账。</p>'
         }
         raf = requestAnimationFrame(loop)
       })

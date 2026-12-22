@@ -1,4 +1,5 @@
-import LY from '@engine/engine.js'
+import { units as rawUnits } from '../three/units.js'
+import { steps, sim, markers } from '../three/sim.js'
 import { sites, industries, z, icon } from './data'
 import type { PageScope } from '../usePage'
 
@@ -12,7 +13,7 @@ export function createLab(scope: PageScope, renderPage: (() => void) | null) {
   const query = new URLSearchParams(location.search),
     n = sites[Number(query.get('s')) - 1] ? Number(query.get('s')) : 1,
     site = sites[n - 1],
-    { units, steps, sim, markers } = LY
+    units = rawUnits as typeof import('@engine/engine.js').default.units
   let ui = +(query.get('u') || 0) || 0,
     M = +(query.get('m') || 0) || Number(site[3]),
     view = 'home',
@@ -355,7 +356,7 @@ export function createLab(scope: PageScope, renderPage: (() => void) | null) {
     let closed = document.querySelector('.labgrid')!.classList.toggle('closed')
     by('hide').textContent = closed ? '展开说明' : '收起说明'
   }
-  function enter(d: number, t = 3.5, auto = false, b = false, ex = 0, p = -1) {
+  async function enter(d: number, t = 3.5, auto = false, b = false, ex = 0, p = -1) {
     origin = view
     view = 'lab'
     device = d === 2 ? +(t >= 6.3) : d
@@ -372,12 +373,16 @@ export function createLab(scope: PageScope, renderPage: (() => void) | null) {
     panel()
     paintState()
     window.scrollTo(0, 0)
+    const host = $('mount')
     try {
-      model = LY.create($('mount'), selectPart)
+      const { default: LY } = await import('@engine/engine.js')
+      if (!host.isConnected || view !== 'lab') return
+      model = LY.create(host, selectPart)
       before = performance.now()
       frame(before)
     } catch (e) {
-      $('mount').textContent = '三维视图未能启动。请用支持 WebGL 2 的浏览器并启用图形加速。'
+      if (!host.isConnected) return
+      host.textContent = '三维视图未能启动，请检查网络。请用支持 WebGL 2 的浏览器并启用图形加速。'
       console.error(e)
     }
   }
