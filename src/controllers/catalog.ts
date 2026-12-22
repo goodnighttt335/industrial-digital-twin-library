@@ -112,7 +112,7 @@ for (const [j, [code, title, desc, words, path]] of extraCells.entries()) {
     words + ' ' + title,
   ])
 }
-export const actions = [
+export const actions: [string, string, string, string][] = [
   ['随动验算', '编辑观察灯规则，逐步核对 20 个阶段。', 'pair', workbench + 'probe&t=2.75'],
   ['缺片排查', '等第二轮暂停，找出阻塞条件。', 'assembly', workbench + 'challenge'],
   ['追踪持片信号', '沿条件找到影响结果的输入。', 'hero', workbench + 'page=1&t=2.7&tag=13'],

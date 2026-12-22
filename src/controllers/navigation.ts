@@ -12,12 +12,12 @@ const routes = processBook.routes as Record<
 interface NavOptions {
   atlas?: { section?: string }
   router?: {
-    resolve(hash: string): { name: string; params: { key: string } }
+    resolve(hash: string): { name: string; params: Record<string, string | undefined> }
     afterNavigation(fn: () => void): void
   }
   action?: (name: string) => void
   openDevice?: (id: string) => void
-  currentStation?: () => boolean
+  currentStation?: () => string | null | boolean
   catalogueState?: () => unknown
   rememberPage?: () => void
   readSection?: (state: unknown) => void
@@ -104,7 +104,7 @@ export function installNavigation(
       params: { key: id },
     } = router.resolve(location.hash)
     if (kind === 'pinned') openSaved()
-    if (kind === 'item' && ['0', '1', '2'].includes(id)) action?.(['dev:0', 'dev:1', 'flow'][+id])
+    if (kind === 'item' && id && ['0', '1', '2'].includes(id)) action?.(['dev:0', 'dev:1', 'flow'][+id])
   }
 
   router?.afterNavigation(fromHash)

@@ -9,10 +9,10 @@ import { createLab } from './logistics'
 
 import { splitControl, splitShell } from '../engine/split'
 import type { PageScope } from '../usePage'
-import type { Route } from '../domain/catalog'
+import type { Device, Route } from '../domain/catalog'
 
 const routes = processBook.routes as unknown as Record<string, Route>
-const deviceByKey = registry.deviceByKey as Record<string, { title: string; code: string; [k: string]: unknown }>
+const deviceByKey = registry.deviceByKey as Record<string, Device>
 
 interface AtlasState {
   selected: number
@@ -116,7 +116,7 @@ export function start(scope: PageScope) {
     TwinUI.industryTree($('links'), {
       mode: atlas.section,
       rows: registry,
-      words: industries,
+      words: industries as (string | number)[][] as string[][],
       active: atlas.selected,
       target: currentStation() || '',
       folds: routeFolds,
@@ -161,8 +161,8 @@ export function start(scope: PageScope) {
     const row = industries[atlas.selected]
     TwinUI.layout($('app'), {
       section: atlas.section,
-      title: row?.[1],
-      code: atlas.selected === 31 ? '跨行业' : row?.[0],
+      title: row?.[1] ? String(row[1]) : undefined,
+      code: atlas.selected === 31 ? '跨行业' : row?.[0] != null ? String(row[0]) : undefined,
       terms,
       station: station || undefined,
       lab: lab ? work() : undefined,
@@ -502,7 +502,7 @@ export function start(scope: PageScope) {
     TwinUI.catalog($('list'), {
       index: registry,
       clean,
-      names: industries.map((i) => i[1]),
+      names: industries.map((i) => String(i[1])),
       examples,
       query: { industry: k < 0 ? null : k === 31 ? 'bio' : k + 13, family: atlas.family, word: q },
     })
@@ -595,13 +595,13 @@ export function start(scope: PageScope) {
       $('mechanism')?.focus({ preventScroll: true })
     }
   })
-  function showProcessDevice(item: { title: string; code: string; [k: string]: unknown }) {
+  function showProcessDevice(item: Device) {
     const box = $('stationRoot')
     document.title = item.title + ' · 三维设备 · 良夜工业'
     TwinUI.viewer(box, { item })
     const backBtn = box.querySelector<HTMLElement>('.backList')
     if (backBtn) backBtn.onclick = returnToList
-    releaseStation = TwinUI.connectSpecialist(box, item as never, { splitShell, settle: registry.settle })
+    releaseStation = TwinUI.connectSpecialist(box, item, { splitShell, settle: registry.settle })
   }
 
   installNavigation(scope, {
