@@ -1,0 +1,149 @@
+"""Run against an isolated loopback server. Requires Playwright and Chrome."""
+import os
+from pathlib import Path
+from functools import partial
+from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
+from threading import Thread
+from playwright.sync_api import sync_playwright
+
+root=Path(__file__).resolve().parents[1]
+class Static(SimpleHTTPRequestHandler):
+    def log_message(self,*args):pass
+
+with ThreadingHTTPServer(('127.0.0.1',0),partial(Static,directory=str(root/'web'))) as server, sync_playwright() as w:
+    Thread(target=server.serve_forever,daemon=True).start()
+    base=f'http://127.0.0.1:{server.server_port}/'
+    browser=w.chromium.launch(channel=None if os.getenv('CI') else 'chrome',args=['--enable-unsafe-swiftshader'])
+    p=browser.new_page(viewport=dict(width=1366,height=768))
+    p.set_default_timeout(20000 if os.getenv('CI') else 7500)
+    errors=[]
+    p.on('pageerror',lambda error:errors.append(str(error)))
+    p.on('response',lambda response:errors.append(response.url) if response.status>=400 else None)
+    p.goto(base+'library.html#22a/map/1')
+    p.wait_for_selector('#theater canvas')
+    for mode in ['table','batch','sources','map']:
+        p.click('[data-mode="'+mode+'"]')
+        p.wait_for_selector('[data-mode="'+mode+'"].here')
+    p.click('[data-fav]')
+    p.click('.unified nav a:nth-child(2)')
+    p.wait_for_url('**/equipment.html#equipment/22')
+    p.fill('#q','碎浆')
+    p.click('[data-pin="22a-01"]')
+    p.wait_for_selector('[data-pin="22a-01"].saved')
+    p.click('#list [data-machine="22a-01"]')
+    p.wait_for_selector('.machineStage:not([aria-busy]) canvas')
+    nav=p.locator('.stationNav').bounding_box()
+    dock=p.locator('.viewActions').bounding_box()
+    assert nav['x']+nav['width']+8 <= dock['x']
+    p.click('.cameraKey')
+    p.wait_for_selector('.cameraMenu:visible')
+    p.keyboard.press('ArrowDown')
+    p.keyboard.press('Enter')
+    assert p.locator('[data-angle="front"]').get_attribute('aria-checked')=='true'
+    p.click('.panelToggle')
+    p.wait_for_selector('#workDetails',state='hidden')
+    p.click('.panelToggle')
+    p.wait_for_selector('#workDetails')
+    p.click('.lyFeedback')
+    p.wait_for_selector('dialog[open] #lyContext')
+    assert '水力碎浆机' in p.inner_text('#lyContext')
+    p.keyboard.press('Escape')
+    p.click('.stationTools .motion')
+    p.click('.splitDock button')
+    p.wait_for_function("parseInt(document.querySelector('.splitDock output').textContent)>=99")
+    p.click('.splitDock button')
+    p.wait_for_function("document.querySelector('.motion').disabled===false")
+    assert p.get_attribute('.motion','data-running')=='false'
+    p.click('.stationNav button:last-child')
+    p.wait_for_url('**/equipment.html#machine/22a-02')
+    p.wait_for_selector('.machineStage:not([aria-busy]) canvas')
+    p.click('.backList')
+    p.wait_for_selector('#q')
+    assert p.input_value('#q')=='碎浆'
+    p.click('#bookmarks')
+    assert p.locator('dialog[open] a[href*="22a-01"]').count()==1
+    p.keyboard.press('Escape')
+    p.fill('#q','')
+    p.select_option('#mechanism','pulper')
+    assert p.locator('#list [data-machine="22a-01"]').count()==1
+    p.click('.unified nav a:nth-child(3)')
+    p.wait_for_url('**/equipment.html#training/22')
+    p.click('#list [data-pin="task7"]')
+    p.wait_for_selector('[data-pin="task7"].saved')
+    p.goto(base+'equipment.html#equipment')
+    p.wait_for_selector('.samples [data-atlas="pin:3"]')
+    p.click('.samples [data-atlas="pin:3"]')
+    p.wait_for_selector('[data-atlas="pin:3"].saved')
+    p.fill('#q','机械密封')
+    p.click('#list [data-machine="r-201"]')
+    p.wait_for_url('**/equipment.html#machine/r-201')
+    p.wait_for_selector('.machineStage:not([aria-busy]) canvas')
+    p.click('.splitDock button')
+    p.wait_for_selector('.partTag:visible')
+    p.click('[data-ui=parts] button:first-child')
+    p.wait_for_selector('.partNote:visible')
+    p.set_viewport_size(dict(width=390,height=844))
+    p.wait_for_timeout(400)
+    assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
+    p.goto(base+'library.html#25a/map/4')
+    p.wait_for_selector('#inspect a[href="exchanger/index.html"]',state='attached')
+    p.set_viewport_size(dict(width=1366,height=768))
+    p.goto(base+'library.html#16a/batch/1')
+    p.click('[data-lot="X01"]')
+    p.wait_for_selector('[data-follow="P01"]')
+    assert not p.locator('[data-follow="X02"]').count()
+    p.click('[data-follow="L01"]')
+    p.wait_for_selector('[data-follow="X02"]')
+    p.wait_for_selector('#wires path',state='attached')
+    assert not p.locator('#wires path[d*="NaN"]').count()
+    p.fill('#filter','造纸')
+    p.click('#tree a[href="#22a"]')
+    p.wait_for_selector('#theater canvas')
+    p.go_back()
+    p.wait_for_selector('#lots')
+    p.goto(base+'fusion.html#equipment/25')
+    p.wait_for_url('**/equipment.html#equipment/25')
+    p.fill('#tree','焦炉')
+    p.click('#links .treeSubEquip:has-text("焦炉")')
+    p.wait_for_url('**/equipment.html#machine/25*')
+    p.wait_for_selector('.machineStage:not([aria-busy]) canvas')
+    p.go_back()
+    p.wait_for_url('**/equipment.html#equipment/25')
+    p.wait_for_function("document.querySelector('#tree')?.value === '焦炉'")
+    p.goto(base+'library.html#16a/batch/1')
+    p.wait_for_selector('#delta')
+    before=p.inner_text('#delta')
+    p.locator('.weights input').first.fill('0')
+    assert p.inner_text('#delta')!=before
+    p.click('#defaultMass')
+    assert p.inner_text('#delta')==before
+    for path,selector in [
+        ('library.html#all','.catalog .product'),
+        ('library.html#sector/22','.sectorCard'),
+        ('library.html#cases','.issue'),
+        ('equipment.html#flow','.samples'),
+        ('equipment.html#machine/t-301','.machineStage:not([aria-busy]) canvas'),
+        ('equipment.html#machine/e-301','.machineStage:not([aria-busy]) canvas'),
+        ('equipment.html#machine/d-300','.machineStage:not([aria-busy]) canvas'),
+        ('equipment.html#machine/ww-01','.machineStage:not([aria-busy]) canvas'),
+        ('stack/index.html#run','canvas'),
+        ('chem/index.html','canvas'),
+        ('refinery/index.html#line/2','canvas'),
+        ('exchanger/index.html#split','canvas'),
+        ('v03/index.html','canvas'),
+        ('v03/course.html?id=1','canvas'),
+        ('v03/atlas.html','article img'),
+        ('atlas.html','article img'),
+        ('site.html','#app header')
+    ]:
+        print('Checking',path,flush=True)
+        p.goto(base+path)
+        p.wait_for_selector(selector)
+        if 'canvas' in selector:
+            p.wait_for_function("document.querySelector('canvas').width>0")
+        assert p.evaluate("['TwinEngine','TwinUI','workshop','LY','processBook','restorePlayer'].every(key=>!(key in window))")
+        assert not errors,errors
+    assert not errors,errors
+    print('PASS process tabs, navigation, favorites, playback, teardown, filters, training and unit viewer')
+    browser.close()
+    server.shutdown()
