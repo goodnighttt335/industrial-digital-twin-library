@@ -169,8 +169,12 @@ export default function IndustryDirectory(props: Props) {
           <section className="intro">
             <small>制造业　 /　C13 — C43</small>
             <h1>从产品找到生产线</h1>
-            <p>
-              {codes.length} 个大类　·　{all.length} 条代表路线　·　{total} 个工序节点
+            <p className="introStats">
+              <span className="introStat">{codes.length} 个大类</span>
+              <span aria-hidden="true">·</span>
+              <span className="introStat">{all.length} 条代表路线</span>
+              <span aria-hidden="true">·</span>
+              <span className="introStat">{total} 个工序节点</span>
             </p>
             <div className="hotHead">
               <b>热门推荐 · 精选连续三维演示</b>

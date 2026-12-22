@@ -55,8 +55,11 @@ export default function ProcessHeader(props: Props) {
             {text}
           </button>
         ))}
-        <button data-export="" className="export">
-          ↓ 导出表格
+        <button data-export="" className="export" aria-label="导出表格">
+          <span className="exportFull">↓ 导出表格</span>
+          <span className="exportShort" aria-hidden="true">
+            导出
+          </span>
         </button>
       </div>
     </>
