@@ -44,7 +44,15 @@ function create(){
  enablePanAndTouch(T,ctrl)
  const sun=studio(T,scene,R)
  const baseSun=sun.intensity
- applySharedEnv(scene,.98,.62,()=>{dirty=true},R)
+ // The renderer and its environment live across route changes.
+ // Cancel only an unfinished attachment when the viewport is detached.
+ let releasePending
+ function ensureEnvironment(){
+  if(!scene.environment && !releasePending){
+   releasePending=applySharedEnv(scene,.98,.62,()=>{releasePending=null;dirty=true},R)
+  }
+ }
+ ensureEnvironment()
  R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap
  sun.castShadow=true;sun.shadow.bias=-.00035;sun.shadow.normalBias=.019
  sun.shadow.mapSize.set(2048,1024)
@@ -239,6 +247,7 @@ function create(){
   dirty=true
  }
  function attach(el,key,i,cb,one,station){
+  ensureEnvironment()
   separate(0)
   resize.disconnect();host?.removeEventListener("viewportchange",size);host=el;host.addEventListener("viewportchange",size);clicked=cb
   load(key)
@@ -272,7 +281,7 @@ function create(){
   scene.environmentIntensity=dark?.78:.98
   dirty=true
  }
- return {cells,separate,setTheme,get specimens(){return samples},attach,show,compare,frame,seek,draw,load,preview,preset,get dirty(){return dirty},get clock(){return clock},get active(){return at},get single(){return single},disconnect(){labels?.dispose();labels=null;separate(0);resize.disconnect();host?.removeEventListener("viewportchange",size);host=null}}
+ return {cells,separate,setTheme,get specimens(){return samples},attach,show,compare,frame,seek,draw,load,preview,preset,get dirty(){return dirty},get clock(){return clock},get active(){return at},get single(){return single},disconnect(){releasePending?.();releasePending=null;clicked=null;labels?.dispose();labels=null;separate(0);resize.disconnect();host?.removeEventListener("viewportchange",size);host=null}}
 }
 let instance
 export {plan}

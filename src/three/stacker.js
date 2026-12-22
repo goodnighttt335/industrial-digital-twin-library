@@ -16,7 +16,7 @@ export function stacker(host,onSelect,enhance,inspect,embedded=null){
   controls=new OrbitControls(cam,canvas)
   controls.minDistance=.8;controls.maxDistance=18;controls.maxPolarAngle=1.59
   enablePanAndTouch(T,controls,{maxPanRadius:8})
-  studio(T,scene,r,RoomEnvironment)
+  studio(T,scene,r,enhance ? undefined : RoomEnvironment)
  }
  const mats={},shapes={},selectables=[],parts3=[],targets=[],geoms=[]
  function material(color,m=.23,h=.38){return color.isMaterial?color:mats[color]??=new T.MeshStandardMaterial({color,metalness:m,roughness:h+.055,map:finish(m>.6?"steel":"paint"),roughnessMap:finish(m>.6?"steel":"paint")})}
@@ -346,7 +346,7 @@ export function stacker(host,onSelect,enhance,inspect,embedded=null){
  resize()
  function dispose(){
   observer.disconnect()
-  if(!embedded){controls.dispose();r.dispose();canvas.remove()}
+  if(!embedded){accent?.dispose?.();controls.dispose();r.dispose();canvas.remove()}
  }
  return {draw,project,home,canvas,cam,controls,r,parts3,dispose}
 }

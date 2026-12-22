@@ -19,7 +19,7 @@ host.append(r.domElement)
 const controls=new OrbitControls(cam,r.domElement)
 controls.enableDamping=true;controls.dampingFactor=.13;controls.autoRotateSpeed=1.2
 enablePanAndTouch(T,controls)
-applySharedEnv(scene,.93,.64,null,r)
+const releaseEnv = applySharedEnv(scene,.93,.64,null,r)
 const light=new T.DirectionalLight(0xffeed8,2.25),rim=new T.DirectionalLight(0x9ccfff,2.6)
 light.position.set(6,9,7);rim.position.set(-5,4,-6)
 scene.add(light,rim,new T.HemisphereLight(0xe8f4ff,0xaabcd3,1.05))
@@ -168,6 +168,6 @@ return ()=>{
  host.removeEventListener('viewportchange',shift)
  cancelAnimationFrame(raf);observer.disconnect();controls.dispose();demo?.dispose()
  a.root.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.material.dispose()}})
- labels?.dispose();scene.environment?.dispose();scene.environment=null;r.dispose();r.forceContextLoss()
+ labels?.dispose();releaseEnv();r.dispose();r.forceContextLoss()
 }
 }
