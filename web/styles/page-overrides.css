@@ -943,4 +943,40 @@ body.hxScene .legend {
   body.hxScene > header {
     border-radius: 0 !important;
   }
+  /* 手机端往下滑时固定工具栏（#menu 行业目录按钮始终可点） */
+  .toolbar {
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 18 !important;
+    background: color-mix(in srgb, var(--t-surface) 92%, transparent) !important;
+    backdrop-filter: blur(12px) !important;
+    -webkit-backdrop-filter: blur(12px) !important;
+    border-bottom: 1px solid var(--t-line) !important;
+    margin: 0 -12px 10px !important;
+    padding: 8px 12px !important;
+    min-height: 52px !important;
+  }
+}
+@media (max-width: 970px) {
+  /* 手机端设备页同样吸顶「行业目录」按钮条 */
+  body.library .shell .crumb {
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 18 !important;
+    background: color-mix(in srgb, var(--t-surface) 92%, transparent) !important;
+    backdrop-filter: blur(12px) !important;
+    -webkit-backdrop-filter: blur(12px) !important;
+    border-bottom: 1px solid var(--t-line) !important;
+    margin: 0 -4vw 10px !important;
+    padding: 8px 4vw !important;
+  }
+  /* 确保手机端左侧抽屉打开时始终盖在吸顶工具栏之上 */
+  .open aside,
+  .shell.open .rail {
+    z-index: 30 !important;
+  }
+  .open .shade,
+  .shell.open .curtain {
+    z-index: 25 !important;
+  }
 }

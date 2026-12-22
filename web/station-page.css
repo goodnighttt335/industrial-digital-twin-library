@@ -84,7 +84,4 @@
 .shell aside #links .equipmentRoute[data-route^="native-"] button.treeSubEquip small{min-width:49px!important;width:49px!important;flex:0 0 49px!important;white-space:nowrap;text-align:left!important}
 .shell aside #links .equipmentRoute[data-route^="native-"] button.treeSubEquip{gap:6px!important;padding-left:12px!important}
 body #app .stationPage #stationRoot:has(.unitDesk) .stationHeading{padding-right:0}
-@media(min-width:801px){.unitCards:has(>article:only-child){grid-template-columns:minmax(0,1fr)!important}
-.unitCards:has(>article:only-child) .sample .inspect{display:flex;align-items:center;text-align:left;width:100%}
-.unitCards:has(>article:only-child) .sample .render{flex:0 0 26%;height:128px}
-.unitCards:has(>article:only-child) .sample .meta{flex:1;min-width:0}}
+/* 单台专题设备也保持统一竖版三列卡片比例，避免拉成长条 */
