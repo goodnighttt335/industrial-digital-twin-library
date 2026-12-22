@@ -2,4 +2,22 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>双头叠片机 · 良夜工业仿真工作台</title>
 <link rel="icon" type="image/svg+xml" href="../favicon.svg"><link rel="stylesheet" href="studio.css?v=2"><link rel="stylesheet" href="../studio-theme.css?v=154"><link rel="stylesheet" href="../immersive.css?v=24"><body class="legacyScene" data-page="Practice">
-<script type="module" src="../ui/app.js"></script></body></html>
+<script type="module" data-entry>import("../ui/app-B_XPHO-I.js").then(m => m.ready).then(() => {
+  const url = new URL(location.href)
+  if (url.searchParams.has('_lyRetry')) {
+    url.searchParams.delete('_lyRetry')
+    history.replaceState(history.state, '', url)
+  }
+}, error => {
+  console.error(error)
+  const url = new URL(location.href)
+  const retry = () => {
+    url.searchParams.set('_lyRetry', String(Date.now()))
+    location.replace(url)
+  }
+  if (!url.searchParams.has('_lyRetry') && navigator.onLine) return retry()
+  const button = document.createElement('button')
+  button.textContent = '重新加载'
+  button.onclick = retry
+  document.body.replaceChildren('页面资源加载失败，请检查网络后重试。', button)
+})</script></body></html>
