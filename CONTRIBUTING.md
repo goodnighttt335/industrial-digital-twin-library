@@ -15,7 +15,7 @@
 
 ## 重建与验证 / Rebuild & verify
 
-1. 按[开发指南](docs/guide.md)运行 `npm run check`、`npm run build:all`、`node scripts/stack/test.js` 与 `python scripts/index_v08.py`。
+1. 按[开发指南](docs/guide.md)运行 `npm run check`、`npm run build:all`、`node src/three/stack/test.js` 与 `python tools/index_v08.py`。
 2. 检查工艺到设备往返、拆解复装、标签和窄屏布局。
 3. 提交变更说明、验证步骤和必要截图，并明确区分示意动画与经核实的工程数据。
 
