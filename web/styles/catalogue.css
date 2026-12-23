@@ -182,11 +182,11 @@ article, .mapbox, .tablecard, .sources, .intro,
 }
 
 /* 主强调按钮统一 */
-.routes .active, .routes .selected, .download,
+.routes .active, .routes .active:hover, .routes .selected, .routes .selected:hover, .download,
 .library .heroModel b, #lookup button, .machineBox .motion, .machineBox .resetView,
-.barset button.start, .transport button.start, header .right button.accent,
+.barset button.start, .transport button.start, header .right button.accent, header .right button.accent:hover,
 #moments button.on, .chips button.on, #tools button.on, .tools button.on, #steps button.on,
-.tools .activated, .track [data-play], .track [data-play]:hover,
+.tools .activated, .tools .activated:hover, .track [data-play], .track [data-play]:hover,
 #stationName span, .stationPin.active, .stationPin:hover {
   background: var(--t-accent) !important;
   border-color: var(--t-accent) !important;

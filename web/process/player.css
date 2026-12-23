@@ -26,7 +26,7 @@
 .tools button{color:#3f5772;font-size:13px;border-radius:6px;padding:6px 11px;line-height:20px}
 .tools button[data-line=home],.tools button[data-line=expand]{font-size:20px;padding:6px 9px}
 .tools button:hover,.track button:hover{color:#005edc;background:#ddebfd}
-.tools .activated{background:#173f6c;color:white}
+.tools button.activated,.tools button.activated:hover{background:#173f6c;color:white}
 #stationName,.gesture{position:absolute;bottom:14px;pointer-events:none}
 #stationName{left:17px;gap:9px;font-weight:610;font-size:14px;background:#fffe;padding:6px 12px 6px 6px;border-radius:9px;box-shadow:0 2px 10px #21486e12}
 #stationName span,.stationPin{font:600 12px/1.5 Consolas,monospace}
