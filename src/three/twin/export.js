@@ -7,7 +7,13 @@ export async function exportStation(cell,key,title){
  const materials=new Map(),textures=new Map()
  cell.p.updateWorldMatrix(true,true)
  const inv=cell.p.matrixWorld.clone().invert()
- for(const [source,name] of [[cell.f,'固定结构'],[cell.m,'运动部件与样件']]){
+ const sources=[[cell.f,'固定结构'],[cell.m,'运动部件与样件']]
+ // The continuous batch / vehicle lives in line space. Rebase its pose too.
+ if(cell.carrier?.visible){
+  cell.carrier.updateWorldMatrix(true,true)
+  sources.push([cell.carrier,'随线物料'])
+ }
+ for(const [source,name] of sources){
   const group=new T.Group();group.name=name;scene.add(group)
   source.traverseVisible(o=>{
    if(!o.isMesh)return

@@ -179,7 +179,7 @@ function create(){
   if(vehicle)vehicle.visible=true
   if(id===key)return
   if(vehicle){
-   vehicle.traverse(o=>{if(o.material?.userData.owned)o.material.dispose()});scene.remove(vehicle)
+   vehicle.traverse(o=>{if(o.isInstancedMesh)o.dispose();if(o.material?.userData.owned)o.material.dispose()});scene.remove(vehicle)
    vehicle=moveCar=null
   }
   if(key==='36a'||key==='16a'){vehicle=group(scene);moveCar=key==='16a'?leafBatch(vehicle):body(vehicle)}
@@ -229,7 +229,7 @@ function create(){
     batch(f)
     for(const part of parts)f.add(part)
    }
-   cells.push({p,f,m,stripe,label,...item})
+   cells.push({p,f,m,stripe,label,carrier:vehicle,...item})
   }
  }
  function show(i,one){
