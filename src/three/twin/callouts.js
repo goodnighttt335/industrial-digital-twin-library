@@ -69,7 +69,7 @@ export function callouts(host,r,cam,parts,invalidate,onSelect){
  toggle.className='tagSwitch';toggle.type='button'
  toggle.innerHTML='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 4h10l9 9-9 9-10-10z"/><circle cx="8" cy="9" r="1.4"/></svg>标签'
  root.append(layer,toggle)
- let hover,locked,expanded=false,show=false,down,scheduled=0,point,paint
+ let scope,hover,locked,expanded=false,show=false,down,scheduled=0,point,paint
  for(const part of parts)part.items=part.items.flatMap(t=>t.o.isInstancedMesh&&t.i===undefined?Array.from({length:t.o.count},(_,i)=>({o:t.o,i})):[t])
  const lookup=new Map(),ray=new T.Raycaster(),m=new T.Matrix4(),box=new T.Box3(),b=new T.Box3(),pos=V()
  function update(){invalidate()}
@@ -166,10 +166,11 @@ export function callouts(host,r,cam,parts,invalidate,onSelect){
   dock??=root.querySelector('.splitDock')
   const top=(dock?.offsetTop||85)+(dock?.offsetHeight||44)+(expanded?100:26)
   const bottom=h-(mobile?101:132)
+  const captions=mobile?scope?.compact:scope?.overview
   const sides=[[],[]]
   for(const p of parts){
    p.line.style.display='none'
-   if(!show&&p!==focus&&p!==locked){p.tag.hidden=true;continue}
+   if((!show||captions&&!captions.includes(p.name))&&p!==focus&&p!==locked){p.tag.hidden=true;continue}
    box.makeEmpty()
    for(const item of p.items)if(visible(item.o))box.union(b.copy(item.o.geometry.boundingBox).applyMatrix4(transform(item,m)))
    if(box.isEmpty()){p.tag.hidden=true;continue}
@@ -187,7 +188,7 @@ export function callouts(host,r,cam,parts,invalidate,onSelect){
    sides[right].push(p)
   }
   sides.forEach((list,right)=>{
-   const min=right?(root.clientWidth<=850?142:92):top,gap=mobile?34:42
+   const min=right?(root.clientWidth<=850?(root.querySelector('.trainToggle:not([hidden])')?177:142):92):top,gap=mobile?34:42
    list.sort((a,b)=>a.y-b.y)
    const limit=!note.hidden&&(mobile||right&&panel?.hidden)?Math.min(bottom,note.offsetTop-22):bottom
    const cap=Math.max(1,Math.floor((limit-min)/gap)+1)
@@ -219,6 +220,8 @@ export function callouts(host,r,cam,parts,invalidate,onSelect){
   expanded=!!value
   mode(saved.show)
   if(saved.name)pin(parts.find(p=>p.name===saved.name),false)
+ },setScope(next){
+  scope=next;point=null;highlight(null);pin(null,false)
  },select:i=>pin(parts[i],false),draw(value){
   if(!!value!==expanded){expanded=!!value;show=expanded;toggle.setAttribute('aria-pressed',String(show))}
   const focus=hover||locked

@@ -235,12 +235,12 @@ body #app .stationPage #stationRoot.floatView .stationNav{position:absolute;top:
 #stationRoot.floatView .partLayer g.hot path{stroke-width:1.75}
 #stationRoot.floatView .partLayer circle{fill:currentColor;stroke:var(--t-surface,#ffffff);stroke-width:1.6}
 html[data-theme=dark] #stationRoot.floatView .partLayer circle{stroke:#090c11}
-#stationRoot.floatView :is(.partTag,.tagSwitch,.partNote){
+#stationRoot.floatView :is(.partTag,.tagSwitch,.trainToggle,.partNote){
  position:absolute;pointer-events:auto;border:1px solid var(--rule)!important;background:var(--glass)!important;
  color:var(--fg)!important;box-shadow:var(--shade)!important;
  backdrop-filter:blur(22px) saturate(155%);-webkit-backdrop-filter:blur(22px) saturate(155%)
 }
-#stationRoot.floatView .tagSwitch:not([hidden]){
+#stationRoot.floatView :is(.tagSwitch,.trainToggle):not([hidden]){
  left:calc(var(--pad) + 120px)!important;top:calc(var(--pad) + 60px)!important;z-index:6;
  display:inline-flex;align-items:center;justify-content:center;gap:7px;
  height:38px;padding:0 16px;margin:0;transform:none!important;
@@ -250,10 +250,10 @@ html[data-theme=dark] #stationRoot.floatView .partLayer circle{stroke:#090c11}
  transition:background .16s ease,color .16s ease,border-color .16s ease!important
 }
 #stationRoot.floatView .tagSwitch svg{width:15px!important;height:15px!important;flex:none;opacity:.85}
-#stationRoot.floatView .tagSwitch:hover{
+#stationRoot.floatView :is(.tagSwitch,.trainToggle):hover{
  background:var(--soft)!important;color:var(--accent)!important;border-color:var(--edge)!important
 }
-#stationRoot.floatView .tagSwitch[aria-pressed=true]{
+#stationRoot.floatView :is(.tagSwitch,.trainToggle)[aria-pressed=true]{
  background:var(--accent)!important;color:var(--accent-ink)!important;border-color:var(--accent)!important;
  font-weight:600
 }
@@ -320,7 +320,7 @@ html[data-theme=dark] #stationRoot.floatView .partNote{
  background:var(--soft)!important;color:var(--accent)!important;transform:none!important
 }
 @media(max-width:850px),(max-height:515px){
- #stationRoot.floatView .tagSwitch:not([hidden]){
+ #stationRoot.floatView :is(.tagSwitch,.trainToggle):not([hidden]){
   left:calc(var(--pad) + 106px)!important;top:71px!important;height:36px;padding:0 12px;gap:5px;font-size:12px
  }
  #stationRoot.floatView .tagSwitch svg{width:14px!important;height:14px!important}
@@ -408,4 +408,33 @@ html[data-theme=dark] #stationRoot.floatView .partNote{
 }
 @media(max-width:370px){
  #stationRoot.floatView .viewActions:has(.modelQuality) .bookmark{display:none}
+}
+#stationRoot.floatView button.trainToggle:not([hidden]){
+ left:calc(var(--pad) + 210px)!important
+}
+@media(max-width:850px),(max-height:515px){
+ #stationRoot.floatView button.trainToggle:not([hidden]){
+   left:auto!important;right:var(--pad);top:120px!important
+ }
+}
+@media(max-height:515px) and (min-width:560px){
+ #stationRoot.floatView button.trainToggle:not([hidden]){
+   left:calc(var(--pad) + 192px)!important;right:auto;top:71px!important
+ }
+}
+
+#stationRoot.floatView .pumpReadout{display:none}
+#stationRoot.floatView:has(.trainToggle[aria-pressed=true]) .stationReadout>.pumpReadout{display:block}
+#stationRoot.floatView:has(.trainToggle[aria-pressed=true]) .stationReadout>:is(small,h2,dl,.checkNote,.uses){display:none}
+#stationRoot.floatView .pumpReadout small:last-child{display:block;margin:12px 0;line-height:1.65}
+@media(max-width:440px){
+ body #app .stationPage #stationRoot.floatView:has(.modelQuality) .stationHeading{
+  left:63px;max-width:calc(100% - var(--actions-width,220px) - 81px)
+ }
+ #stationRoot.floatView:has(.modelQuality) .stationHeading h1{
+  max-width:100%;text-wrap:balance;font-size:clamp(12px,3.4vw,15px)
+ }
+}
+@media(max-width:350px){
+ #stationRoot.floatView button.trainToggle:not([hidden]){top:150px!important}
 }
