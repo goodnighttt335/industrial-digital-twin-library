@@ -1,3 +1,5 @@
+import {contactShadow} from './contact.js'
+import {workshopLight} from './workshopLight.js'
 import {buildAt} from './precision.js'
 import {callouts} from './callouts.js'
 import {stationParts} from './partInfo.js'
@@ -46,23 +48,28 @@ function create(){
  ctrl.minZoom=.58;ctrl.maxZoom=5;ctrl.maxPolarAngle=1.54
  enablePanAndTouch(T,ctrl)
  const sun=studio(T,scene,R)
- const baseSun=sun.intensity
- // The renderer and its environment live across route changes.
- // Allow rapid reattachment to reuse the pending fallback without a second PMREM pass.
- let releasePending, detachTimer
+ // Keep the asynchronous warehouse independent of the precision studio.
+ // A late HDR response must not change the active tier or the user's theme.
+ const warehouse={environment:null,environmentRotation:new T.Euler()}
+ let releasePending,detachTimer,dark=false
+ function lighting(){
+  lights.apply(quality==='fine',dark,warehouse.environment)
+  dirty=true
+ }
  function ensureEnvironment(){
   clearTimeout(detachTimer)
-  if(!scene.environment && !releasePending){
-   releasePending=applySharedEnv(scene,.98,.62,()=>{releasePending=null;dirty=true},R)
+  if(quality==='smooth'&&!warehouse.environment&&!releasePending){
+   releasePending=applySharedEnv(warehouse,.98,.62,()=>{releasePending=null;lighting()},R)
   }
+  lighting()
  }
- ensureEnvironment()
  R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap
  sun.castShadow=true;sun.shadow.bias=-.00035;sun.shadow.normalBias=.019
  sun.shadow.mapSize.set(2048,1024)
  const sh=sun.shadow.camera
  sh.near=.1;sh.far=85;sun.position.multiplyScalar(3.2)
  const floorMat=new T.ShadowMaterial({color:0x334864,opacity:.28})
+ const lights=workshopLight(R,scene,sun,floorMat)
  const floor=new T.Mesh(new T.PlaneGeometry(120,120),floorMat)
  floor.rotation.x=-Math.PI/2;floor.position.y=-.31;floor.receiveShadow=true;scene.add(floor)
  const shadowCanvas=document.createElement('canvas');shadowCanvas.width=shadowCanvas.height=128
@@ -77,10 +84,18 @@ function create(){
  const focusPaint=new T.MeshBasicMaterial({color:'#e8ac36',toneMapped:false})
  const cells=[],ray=new T.Raycaster()
  let vehicle=null,moveCar=null,samples=null,comparing=false,at=-1,id,single=false,dirty=false,selected,host,w=0,h=0,clicked,clock=0
+ let contact
+ function footprint(cell){
+  if(cell&&quality==='fine'&&!comparing&&!spread){
+   contact??=contactShadow(R,scene)
+   contact(cell)
+  }else contact?.(null)
+ }
  function draw(){
   if(!host?.isConnected||!w||!h)return
   // Label layout can request one more frame after lifting the mobile view.
   dirty=false
+  footprint(single?cells[at]:null)
   R.render(scene,camera)
   labels?.draw(split)
   for(const [i,o] of cells.entries()){
@@ -175,6 +190,7 @@ function create(){
     shade(p,0,.243,0,3.804,2.825);shade(p,0,-.305,0,4.721,3.738)
    }
   }
+  lights.focus(quality==='fine',comparing?0:cells[at].p.position.x,cells.length,comparing||single)
   frame()
  }
  function load(key,mode='smooth'){
@@ -186,8 +202,9 @@ function create(){
   const {station:refinery,leafBatch,leafCell,body,car,paper,paperNotes,dairy,buildMachine,stackMotion}=topics.get(key)
   comparing=false;clearSamples()
   if(vehicle)vehicle.visible=true
-  if(id===key&&quality===mode)return
+  if(id===key&&quality===mode){ensureEnvironment();return}
   quality=mode
+  ensureEnvironment()
   if(vehicle){
    vehicle.traverse(o=>{if(o.isInstancedMesh)o.dispose();if(o.material?.userData.owned)o.material.dispose()});scene.remove(vehicle)
    vehicle=moveCar=null
@@ -200,7 +217,7 @@ function create(){
   }
   cells.length=0;id=key;at=-1
   const L=plan[key].length
-  Object.assign(sh,{left:-L*2.55-1,right:L*2.55+1,bottom:-6-L,top:6+L});sh.updateProjectionMatrix()
+  lights.focus(quality==='fine',0,L,false)
   for(let i=0;i<L;i++){
    const p=group(scene,(i-(L-1)/2)*pitch),f=group(p),m=group(p)
    p.userData.index=i
@@ -245,6 +262,7 @@ function create(){
  function show(i,one){
   const change=at!==i||single!==one
   at=i;single=one
+  if(change)lights.focus(quality==='fine',cells[i].p.position.x,cells.length,one)
   for(const [j,o] of cells.entries()){
    o.p.visible=!comparing&&(!single||j===i)
    o.stripe.visible=!one&&i===j
@@ -261,7 +279,6 @@ function create(){
  }
  function attach(el,key,i,cb,one,station,mode='smooth'){
   stationInfo=station
-  ensureEnvironment()
   separate(0)
   resize.disconnect();host?.removeEventListener("viewportchange",size);host=el;host.addEventListener("viewportchange",size);clicked=cb
   load(key,mode)
@@ -305,17 +322,18 @@ function create(){
   camera.position.copy(target).addScaledVector(V(...direction).normalize(),41);camera.lookAt(target)
   const height=id==='22a'&&i===4?5.84:id==='25a'?6.59:5.43,aspect=1.31
   Object.assign(camera,{left:-height*aspect/2,right:height*aspect/2,top:height/2,bottom:-height/2,zoom:1});camera.updateProjectionMatrix()
-  R.setPixelRatio(1);R.setSize(459,350,false);R.shadowMap.enabled=false
+  R.setPixelRatio(1);R.setSize(459,350,false)
+  const shadows=R.shadowMap.enabled
+  R.shadowMap.enabled=quality==='fine'
+  lights.focus(quality==='fine',cells[i].p.position.x,cells.length,true)
+  footprint(cells[i])
   R.render(scene,camera)
+  R.shadowMap.enabled=shadows
   return canvas
  }
  function setTheme(mode){
-  const dark=mode==='dark'
-  floorMat.color.setHex(dark?0x05070a:0x334864)
-  floorMat.opacity=dark?.46:.28
-  sun.intensity=baseSun*(dark?.86:1)
-  scene.environmentIntensity=dark?.78:.98
-  dirty=true
+  dark=mode==='dark'
+  lighting()
  }
  return {cells,separate,setTheme,setQuality,markers:()=>labels?.markers(),get quality(){return quality},get specimens(){return samples},attach,show,compare,frame,seek,draw,load,preview,preset,get dirty(){return dirty},get clock(){return clock},get active(){return at},get single(){return single},disconnect(){
   clearTimeout(detachTimer)
