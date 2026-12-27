@@ -8,9 +8,9 @@ Serve only web over HTTP. The prebuilt site needs no backend. Use another port i
 
 在行业工艺的三维产线或三维设备的工位页选择「流畅」或「精细」。首次使用默认为流畅，浏览器会在同一站点记住选择。精细档适合放大观察机械连接，整线播放卡顿时切回流畅。独立专题查看器和实训页面有自己的渲染方式。
 
-在工位页暂停并调整角度，展开设备、显示标签后，从信息面板选择「下载工位讲解单」。保存的 HTML 包含当前画面、可见的编号引线、投入产出、部件与资料链接。断网可以阅读和打印，访问外部资料或交互场景需要联网。GLB 导出保存当前工位快照。
+在工位页暂停并调整角度，展开设备、显示标签后，从信息面板选择「下载工位讲解单」。保存的 HTML 包含当前画面、可见的编号引线、投入产出、部件与资料链接。断网可以阅读和打印，访问外部资料或交互场景需要联网。GLB 导出保存当前工位快照。精细档会把程序化材质贴图写入 GLB。用其他查看器打开时，环境反射和阴影会随查看器的灯光设置变化。
 
-Choose 流畅 (default) or 精细 (extra detail) in a process line or its station viewer. The preference is local to this site. For an offline handout, pause a station, frame the parts and enable the labels. Select 下载工位讲解单 in the information panel. The HTML file is printable. Its external links require connectivity.
+Choose 流畅 (default) or 精细 (extra detail) in a process line or its station viewer. The preference is local to this site. For an offline handout, pause a station, frame the parts and enable the labels. Select 下载工位讲解单 in the information panel. The HTML file is printable. Its external links require connectivity. A station GLB exported in 精细 mode includes the generated material textures. Reflections and shadows depend on the lighting in the destination viewer.
 
 ## 重建 / Rebuild
 

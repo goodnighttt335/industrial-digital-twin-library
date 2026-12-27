@@ -65,6 +65,20 @@ async ({id,quality,render,plates})=>{
   const feed=i?steps[i-1][2]:routes[id].raw
   const parts=stationParts(cell,id,{key:code,step,title,input:feed,output:product,observation,side,extra})
   if(!parts.length||parts.some(p=>!p.name||!p.desc||!p.items.length))throw Error('部件没有讲解或网格 '+code)
+  if(quality==='fine'){
+   let finished=0
+   for(const root of [cell.f,cell.m])root.traverseVisible(o=>{
+    if(!o.isMesh)return
+    const m=o.material
+    if(!m?.isMeshStandardMaterial||!m.map?.isDataTexture)return
+    if(m.map===m.roughnessMap||m.map===m.bumpMap)throw Error('颜色与表面数据混用 '+code)
+    if(!m.normalMap||!m.roughnessMap)return
+    if(m.map.colorSpace!=='srgb'||m.normalMap.colorSpace||m.roughnessMap.colorSpace||
+       m.normalMap===m.roughnessMap||m.map===m.normalMap)throw Error('材质纹理通道错误 '+code)
+    finished++
+   })
+   if(!finished)throw Error('精细档缺少独立表面纹理 '+code)
+  }
   const closed=inspect(cell).pose
   engine.separate(.4)
   inspect(cell)

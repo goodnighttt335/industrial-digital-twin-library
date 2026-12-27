@@ -1,3 +1,4 @@
+import {industrial} from './industrial.js'
 import {precise,segments} from './precision.js'
 import {finish} from './finish.js'
 import * as T from 'three'
@@ -10,10 +11,22 @@ export function mat(c){
  const key=precise?'fine:'+c:c
  if(!mats.has(key)){
   const metal=[steel,alu,ink].includes(c),paint=[white,navy,blue,safety,gold,green].includes(c)
-  const tex=finish(metal?(precise?'satin':'steel'):c==='#959997'?'floor':'paint')
-  const rough=metal?(c===ink?.54:.39):paint?.49:.76
-  // Separate satin stainless, aluminium and gunmetal from powder-coated housings.
-  const roughness=precise&&metal?(c===alu?.46:c===ink?.52:.32):rough
+  // The stock colours are semantic codes. Dielectric coatings cover the metal below.
+  if(precise){
+   let material
+   if(c===steel)material=industrial('#c1c6cb','brushed',.96,.31,.26)
+   else if(c===alu)material=industrial('#d2d6d7','brushed',.92,.43,.19)
+   else if(c===ink)material=industrial('#535e68','brushed',.86,.46,.18)
+   else if(c==='#bf8646')material=industrial('#e6ae61','brushed',.95,.30,.24)
+   else if(c===dark)material=industrial('#1e2327','cast',.01,.83,.09)
+   else if(c===blue||c===navy)material=industrial(c===blue?'#245678':'#233e54','cast',.055,.41,.24)
+   else if(c==='#959997')material=industrial('#9fa4a4','cast',.04,.87,.28)
+   else material=industrial(c,'paint',.018,paint?.41:.83,paint?.14:.06)
+   mats.set(key,material)
+   return material
+  }
+  const tex=finish(metal?'steel':c==='#959997'?'floor':'paint')
+  const roughness=metal?(c===ink?.54:.39):paint?.49:.76
   mats.set(key,new T.MeshStandardMaterial({color:c,metalness:metal?.91:paint?.22:.035,roughness,
    map:tex,roughnessMap:tex,bumpMap:tex,bumpScale:metal?.0012:paint?.00045:.0015}))
 

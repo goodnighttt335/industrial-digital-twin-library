@@ -10,6 +10,21 @@ export async function exportStation(cell,key,title){
   usage:'Teaching model, illustrative scale, static snapshot',
  }
  const materials=new Map(),textures=new Map()
+ // Convert once per image and preserve the linear normal and packed MR channels.
+ function imageMap(tex){
+  if(!tex?.isDataTexture)return tex
+  if(!textures.has(tex)){
+   const canvas=document.createElement('canvas')
+   const {width,height,data}=tex.image
+   canvas.width=width;canvas.height=height
+   canvas.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(data),width,height),0,0)
+   const baked=new T.CanvasTexture(canvas)
+   baked.flipY=tex.flipY;baked.repeat.copy(tex.repeat);baked.wrapS=tex.wrapS;baked.wrapT=tex.wrapT
+   baked.colorSpace=tex.colorSpace;baked.name=tex.name
+   textures.set(tex,baked)
+  }
+  return textures.get(tex)
+ }
  cell.p.updateWorldMatrix(true,true)
  const inv=cell.p.matrixWorld.clone().invert()
  const sources=[[cell.f,'固定结构'],[cell.m,'运动部件与样件']]
@@ -24,20 +39,10 @@ export async function exportStation(cell,key,title){
    if(!o.isMesh)return
    if(!materials.has(o.material)){
     const m=o.material.clone()
-    m.bumpMap=null;m.roughnessMap=null
-    if(m.map?.isDataTexture){
-     const tex=m.map
-     if(!textures.has(tex)){
-      const canvas=document.createElement('canvas')
-      const {width,height,data}=tex.image
-      canvas.width=width;canvas.height=height
-      canvas.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(data),width,height),0,0)
-      const baked=new T.CanvasTexture(canvas)
-      baked.flipY=false;baked.repeat.copy(tex.repeat);baked.wrapS=tex.wrapS;baked.wrapT=tex.wrapT
-      textures.set(tex,baked)
-     }
-     m.map=textures.get(tex)
-    }
+    m.bumpMap=null
+    // Legacy grayscale bump maps do not encode metalness or tangent normals.
+    if(m.roughnessMap===m.map)m.roughnessMap=null
+    for(const slot of ['map','roughnessMap','metalnessMap','normalMap'])if(m[slot])m[slot]=imageMap(m[slot])
     materials.set(o.material,m)
    }
    const frame=inv.clone().multiply(o.matrixWorld)
