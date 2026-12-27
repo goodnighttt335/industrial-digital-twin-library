@@ -44,3 +44,12 @@ Each content page loads one typed React root through a shared Vite entry. Keep T
 - 运行 python tests/performance.py web 比较 5 组首次进入、重复访问、直达与首页时间。可追加其他版本的 web 路径。默认脚本请求增加 120 ms 延迟，目录停留 1200 ms。用 --dwell 0 测试立即点击。输出为本机模拟结果，P95 在 5 组样本中是最大值。
 - 运行 python tests/resource_cycles.py 检查连续切换 30 次后存活的 WebGL 对象计数。计数不代表显存字节数。
 - 桌面预热不下载专题模型、HDR 和导出器。切换页面由 PageScope 取消待执行的空闲任务。销毁专属场景时调用 applySharedEnv 返回的清理函数，避免迟到的贴图绑定已销毁的场景。共用产线渲染器短暂离开时允许 500 ms 内复用待加载的环境光。
+
+## 工位模型精度
+
+两种档次使用同一工位编号、物料链和时间轴。UI 只保存档次偏好。引擎在当前产线的同步建模阶段用 `src/three/twin/precision.js` 的 `buildAt` 选择结构和材质，结束后恢复之前的设置。异步导入须在进入该范围之前完成。不要在建模回调内等待资源。
+
+- 复用同一渲染器，切档时重建当前产线，重新绑定选中部件和标注。材质缓存区分精度。档次不控制 HDR 分辨率。
+- 基础形状、承载关系和部件含义在两档间保持一致。紧固件、分段、倒角、表面加工细节可按档变化。保持功能部件名称稳定，避免切换后失去选择。
+- `python tests/audit_stations.py` 检查两档工位、几何和复位。面数增长只用来识别未进入精细建模分支的工位。近景观感、碰撞与工艺合理性需要另外审查。
+- `python tests/resource_cycles.py` 交替切换产线和档次，比较多次循环后的存活资源计数。

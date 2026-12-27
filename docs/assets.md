@@ -14,3 +14,9 @@ Original source code is MIT. Original 3D designs, including generated geometry, 
 - [Poly Haven Empty Warehouse 01](https://polyhaven.com/a/empty_warehouse_01) — [CC0](https://polyhaven.com/license), `web/env/empty_warehouse_01_1k.hdr` (downsampled to 256×128 RGBE for fast web delivery; shared across scenes, PSNR > 50 dB on metallic specular renders).
 - Goodnight Twin contributors — [MIT](../web/chem/LICENSE.txt), web/chem/plant.glb (Meshopt compressed, SHA-256 `0fc8347324147bf4ac8e9ebac997386181eed8f522435d7de5e12ccabac03c5e`; original SHA-256 `2481894295e5fb2c880bdc9ce113c89c9ea510a2c0d77561f8144a31ef3d404d`) and [adapted chemical equipment sources](../src/three/chem/source/LICENSE).
 - 工艺资料的外链及第三方文献按原来源条款使用。External references retain their own terms. No license to third-party material is implied.
+
+## 结构参考 / Mechanism references
+
+40A 机械水表路线采用原创程序化教学模型。单流束叶轮与干式计数机构的结构参考 [Itron Unimag+](https://apac.itron.com/products/unimagplus) 和 [Sensus Domojet](https://www.sensus-international.com/en/products/domojet)。未引入厂商图纸、模型或图片。叶片数、齿轮级数、工装与动作仅用于讲解，不代表指定产品。
+
+The water meter is an original schematic model. The links describe the mechanism family. Geometry and motion do not reproduce a manufacturer's engineering drawings or specifications.
