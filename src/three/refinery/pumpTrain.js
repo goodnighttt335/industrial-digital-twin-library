@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {group,mesh,cyl,box,ring,bolt,label,consolidate,pi,tau,blue,chrome,stainless,zinc,graphite,bronze,dark,yellow,floor} from './hardware.js'
+import {portFlange} from './fittings.js'
 import {motor} from './motor.js'
 import {centrifugal} from './centrifugal.js'
 
@@ -14,8 +15,8 @@ function foundation(p,fine,tag){
   box(p,blue,0,.236,z,1.914,.094,.026)
   box(p,blue,0,.286,z,1.95,.025,.15)
   for(const x of [-.899,.89]){
-   cyl(p,zinc,x,.217,z+s*.041,.028,.07,'y',12)
-   bolt(p,x,.247,z+s*.041,.026)
+   cyl(p,zinc,x,.224,z+s*.041,.023,.149,'y',12)
+   bolt(p,x,.2985,z+s*.041,.026)
   }
   if(fine)for(const x of [-.726,-.397,.15,.595]){
    box(p,blue,x,.236,z,.018,.082,.145)
@@ -32,14 +33,17 @@ function foundation(p,fine,tag){
 }
 
 function journal(p,fine){
- const g=group(p,-.223,.61)
+ const g=group(p,-.224,.61),hub=group(g),cage=group(g)
  for(const [a,b] of [[.036,.051],[.079,.094]]){
   const profile=[[a,-.018],[b,-.018],[b,.018],[a,.018],[a,-.018]].map(([x,y])=>new T.Vector2(x,y))
-  mesh(g,stainless,new T.LatheGeometry(profile,fine?40:20)).rotation.z=-pi/2
+  mesh(a<.05?hub:g,stainless,new T.LatheGeometry(profile,fine?40:20)).rotation.z=-pi/2
  }
- ring(g,bronze,0,0,0,.065,.004,'x',24)
+ ring(cage,bronze,0,0,0,.065,.004,'x',24)
  const sphere=new T.SphereGeometry(.014,fine?10:6,fine?7:4)
- for(let i=0;i<11;i++)mesh(g,chrome,sphere,0,.065*Math.sin(i*tau/11),.065*Math.cos(i*tau/11))
+ for(let i=0;i<11;i++)mesh(cage,chrome,sphere,0,.065*Math.sin(i*tau/11),.065*Math.cos(i*tau/11))
+ consolidate(cage)
+ for(const moving of [hub,cage])moving.traverse(o=>{if(o.isMesh)o.userData.moving=true})
+ return u=>{hub.rotation.x=-u*12*pi;cage.rotation.x=hub.rotation.x*.39}
 }
 
 // Two interleaved jaws with an elastomer spider, behind a separate slotted cover.
@@ -109,10 +113,12 @@ export function pumpTrain(part,x,z,{fine=true,tag='P-101',motorTag='M-101'}={}){
  const cover=mount('风扇护罩','格栅允许空气进入，同时隔开电机尾部的旋转风扇。叶片留在轴端，护罩向外分开。',row(.89),'从尾端观察固定格栅与风扇的间隙。')
  const terminal=mount('电机接线盒','接线盒为绕组引线提供封闭空间。侧面两个带密封帽的进线口与盒盖分开成形。',row(.43,.54),'观察盖板固定螺钉和进线接头。模型未展示实际接线。')
  foundation(bed,fine,tag)
- journal(races,fine)
+ const roll=journal(races,fine)
  shield(guard,fine)
  const spin=coupling(spider,fine),drive=motor(body,cover,terminal,{fine,tag:motorTag})
  const pump=centrifugal(volute,wheel,bearing,{fine})
- return {groups,origin:[x,0,z],intake:[x-.956,.61,z],outlet:[x-.56,1.069,z],
-  tick(u){spin(u);drive(u);pump(u)}}
+ portFlange(volute,-.956,.61,0,.083,'x',1,true,fine)
+ portFlange(volute,-.56,1.069,0,.08,'y',-1,true,fine)
+ return {groups,overview:[volute.parent,body.parent],origin:[x,0,z],intake:[x-.956,.61,z],outlet:[x-.56,1.069,z],
+  tick(u){spin(u);drive(u);pump(u);roll(u)}}
 }

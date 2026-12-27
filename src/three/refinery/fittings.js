@@ -41,6 +41,39 @@ export function joint(p,x,y,z,r,axis='y',n=8){
   return g
 }
 
+// The split is exactly at the gasket face. On the isolated pump the user
+// can see both the bore and the drilled bolt circle, even after GLB export.
+export function portFlange(p,x,y,z,r,axis,sign,machine,fine){
+  const g=orient(group(p,x,y,z),axis)
+  g.scale.setScalar(r)
+  if(sign<0)g.rotateX(pi)
+  const plate=new T.Shape()
+  plate.absarc(0,0,1.72,0,tau,false)
+  const hole=(u,v,radius)=>{
+    const cut=new T.Path()
+    cut.absarc(u,v,radius,0,tau,true)
+    plate.holes.push(cut)
+  }
+  hole(0,0,.825)
+  for(let i=0;i<8;i++){
+    const a=tau*(i+.5)/8
+    hole(1.425*Math.sin(a),1.425*Math.cos(a),.138)
+  }
+  const metal=machine?blue:zinc
+  const shape=new T.ExtrudeGeometry(plate,{depth:.296,curveSegments:fine?8:4,
+    bevelEnabled:fine,bevelThickness:.014,bevelSize:.014,bevelSegments:1})
+  mesh(g,metal,shape,0,.094).rotation.x=-pi/2
+  turned(g,metal,[[.825,.39],[1.22,.39],[1.04,.64],[.98,.64]],fine?36:20)
+  turned(g,stainless,[[.81,.096],[.81,.035],[1.176,.035],[1.176,.096]],fine?40:20)
+  if(machine){
+    if(fine)ring(g,zinc,0,.034,0,1.085,.009,'y',32)
+  }else{
+    cyl(g,dark,0,0,0,1.149,.07,'y',24)
+    studs(g,8,1.425,.402)
+  }
+  return g
+}
+
 export function gate(p,x,y,z,r=.08){
   const g=group(p,x,y,z)
   g.scale.setScalar(r)

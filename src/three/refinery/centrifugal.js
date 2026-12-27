@@ -8,6 +8,10 @@ const centre=-.56, height=.61
 // The growing channel is continuous at the tongue. Each point in the
 // meridian has an axial position, nominal radius and radial growth factor.
 function volute(profile,steps){
+ // Remove matching windows from the outer casting and inner passage.
+ // Both rims are stitched to the discharge neck, leaving the bore open.
+ const from=Math.round(steps/30),to=Math.round(steps/6)
+ const windows=[{left:5,right:10,r:.08},{left:18,right:14,r:.065}]
  const pos=[],uv=[],index=[],stride=profile.length
  for(let i=0;i<=steps;i++){
   const t=1-i/steps,a=i/steps*tau
@@ -16,11 +20,41 @@ function volute(profile,steps){
    const radius=r+k*growth
    pos.push(x,radius*Math.cos(a),radius*Math.sin(a))
    uv.push(t,j/(stride-1))
+   if(i>from&&i<=to&&windows.some(({left,right})=>j>Math.min(left,right)&&j<=Math.max(left,right)))return
    if(i&&j){
     const n=i*stride+j
     index.push(n-stride-1,n-1,n,n-stride-1,n,n-stride)
    }
   })
+ }
+ for(const {left,right,r} of windows){
+  const rim=[],side=Math.sign(right-left),width=Math.abs(right-left)
+  for(let j=0;j<width;j++)rim.push(from*stride+left+j*side)
+  for(let i=from;i<to;i++)rim.push(i*stride+right)
+  for(let j=0;j<width;j++)rim.push(to*stride+right-j*side)
+  for(let i=to;i>from;i--)rim.push(i*stride+left)
+  // Equal angles around the round pipe. At the heel the outer wall
+  // projects beyond the inner wall, before straightening into the nozzle.
+  const count=rim.length,bands=Math.max(5,Math.round(steps/6))
+  let last=rim
+  for(let k=1;k<=bands;k++){
+   const t=k/bands,s=T.MathUtils.smoothstep(t,0,1)
+   const row=rim.map((id,j)=>{
+    const a=tau*(j-width/2)/count-pi/2
+    const radius=r+(1-t)*.008
+    const x=T.MathUtils.lerp(pos[id*3],centre+radius*Math.cos(a),s)
+    const y=T.MathUtils.lerp(pos[id*3+1],1.069-height,t)
+    const z=T.MathUtils.lerp(pos[id*3+2],radius*Math.sin(a),s)+.004*Math.sin(pi*t)
+    uv.push(j/count,t)
+    return pos.push(x,y,z)/3-1
+   })
+   for(let j=0;j<count;j++){
+    const h=(j+1)%count
+    const tri=[last[j],last[h],row[j],last[h],row[h],row[j]]
+    index.push(...(side>0?tri:tri.reverse()))
+   }
+   last=row
+  }
  }
  const g=new T.BufferGeometry()
  g.setAttribute('position',new T.Float32BufferAttribute(pos,3))
@@ -74,12 +108,8 @@ export function centrifugal(casing,rotor,bearing,{fine=true}={}){
   [-.688,.144,.2],[-.713,.095],[-.772,.067],[-.956,.067]
  ]
  mesh(body,blue,volute([...wall,wall[0]],n))
- const rise=new T.CatmullRomCurve3([
-  new T.Vector3(centre,.168,.126),new T.Vector3(centre,.259,.08),
-  new T.Vector3(centre,.365,.007),new T.Vector3(centre,.41,0),new T.Vector3(centre,1.069-height,0)
- ])
- mesh(body,blue,new T.TubeGeometry(rise,fine?18:8,.08,fine?32:16))
- ring(body,blue,centre,.389,.002,.079,.006,'y',n/2)
+ mesh(body,blue,new T.RingGeometry(.065,.08,n),centre,1.069-height,0).rotation.x=-pi/2
+ ring(body,blue,centre,.422,.003,.08,.006,'y',n/2)
  ring(body,blue,-.788,0,0,.086,.006,'x',n/2)
  ring(body,blue,-.659,0,0,.194,.01,'x',n/2)
  if(fine){
