@@ -70,4 +70,3 @@ export function workshopLight(renderer,scene,sun,floorMat) {
   }
   return {apply,focus}
 }
-

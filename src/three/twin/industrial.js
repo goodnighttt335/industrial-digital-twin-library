@@ -96,4 +96,3 @@ export function industrial(color, kind, metalness, roughness, relief, side=T.Fro
   material.name=kind
   return material
 }
-
