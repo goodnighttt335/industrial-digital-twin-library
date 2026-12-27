@@ -66,4 +66,3 @@ export function contactShadow(renderer, scene) {
     if(cell&&captured!==cell.p.id)capture(cell)
   }
 }
-
