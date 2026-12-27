@@ -1,10 +1,28 @@
+import {precise} from './precision.js'
 // Illustrative mechanical assemblies. Coordinates in cell space, no operating parameters.
-import {group,cy,b,ring,pipe,motor,panel,feet,arcShell,steel,alu,ink,navy,blue,green,white,gold,pi,smooth} from './kit.js'
+import {mesh,group,cy,b,ring,pipe,motor,panel,feet,arcShell,steel,alu,ink,navy,blue,green,white,gold,pi,smooth} from './kit.js'
 import {vessel} from './detail.js'
 import * as T from 'three'
 const milk='#fff8e1',cream='#e6af4c',curd='#ffdfa0',whey='#d8c272',skim='#43a7af'
+// An open annular disc leaves the rotor hub clear. The section is closed
+// through the thickness, with a pitch larger than its vertical thickness.
+const discs=new Map()
+function discPack(rotor){
+ const n=precise?19:11
+ if(!discs.has(n)){
+  const section=[[.097,.146],[.384,0],[.384,.009],[.097,.155],[.097,.146]]
+  discs.set(n,new T.LatheGeometry(section.map(([r,h])=>new T.Vector2(r,h)),precise?96:48))
+ }
+ for(let i=0;i<n;i++)mesh(rotor,i%2?steel:alu,discs.get(n),0,.053+i*.57/(n-1),0)
+ cy(rotor,ink,0,.414,0,.098,.746)
+ if(precise){
+  for(const h of [.183,.786])cy(rotor,steel,0,h,0,.126,.02)
+  for(let i=0;i<4;i++)cy(rotor,ink,.111*Math.cos(i*Math.PI/2),.802,.111*Math.sin(i*Math.PI/2),.01,.018,'y',1,6)
+ }
+}
 function flange(g,x,y,z,r,axis='y'){
  cy(g,steel,x,y,z,r,.052,axis)
+ if(precise)ring(g,ink,x,y,z,r,.006,axis)
  for(let i=0;i<8;i++){
   const a=.83*r*Math.sin(i*pi/4),c=.83*r*Math.cos(i*pi/4)
   cy(g,ink,x+(axis==='x'?0:a),y+(axis==='x'?a:0),z+c,r*.078,.081,axis,1,6)
@@ -91,7 +109,7 @@ export function dairy(code,f,m){
   const bowl=part('碟片分离机','转鼓内的锥形碟片把乳液分成许多薄层。密度较小的脂肪球趋向轴心，脱脂乳向外侧流动。','剖开外壳可见叠放的锥形碟片。两股液体分别引出，稀奶油还有一部分会回到主流。',[0,.86,-.1],true)
   const rotor=group(bowl,.14,.91,-.24)
   cy(rotor,ink,0,.43,0,.074,1.04)
-  for(let i=0;i<11;i++)cy(rotor,i%2?steel:alu,0,.13+i*.057,0,.127,.154,'y',3.23)
+  discPack(rotor)
   for(let j=0;j<5;j++)cy(rotor,navy,.4*Math.sin(j*1.257),.4,.4*Math.cos(j*1.257),.012,.55)
   arcShell(bowl,steel,.14,1.31,-.24,.51,.793,1.27,3.89)
   flange(bowl,.14,.934,-.24,.53)

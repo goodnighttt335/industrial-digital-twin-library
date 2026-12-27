@@ -1,3 +1,4 @@
+import {precise,segments} from './twin/precision.js'
 import {studio,finish} from './twin/finish.js'
 import * as T from 'three'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
@@ -19,7 +20,7 @@ export function stacker(host,onSelect,enhance,inspect,embedded=null){
   studio(T,scene,r,enhance ? undefined : RoomEnvironment)
  }
  const mats={},shapes={},selectables=[],parts3=[],targets=[],geoms=[]
- function material(color,m=.23,h=.38){return color.isMaterial?color:mats[color]??=new T.MeshStandardMaterial({color,metalness:m,roughness:h+.055,map:finish(m>.6?"steel":"paint"),roughnessMap:finish(m>.6?"steel":"paint")})}
+ function material(color,m=.23,h=.38){return color.isMaterial?color:mats[color]??=new T.MeshStandardMaterial({color,metalness:m,roughness:h+.055,map:finish(m>.6?(precise?"satin":"steel"):"paint"),roughnessMap:finish(m>.6?(precise?"satin":"steel"):"paint")})}
  const white=material('#e4ebf0',.35),blue=material('#426675',.36),grey=material('#697d95',.55),al=material('#bccad5',.75,.28),ink=material('#1c2c3a',.48),black=material('#0a1725'),orange=material('#ff7824'),glass=new T.MeshStandardMaterial({color:'#89d9ee',transparent:true,opacity:.105,roughness:.15,depthWrite:false})
  function add(p,a,x=0,y=0,z=0){p.add(a);a.position.set(x,y,z);return a}
  function group(p,...args){return add(p,new T.Group(),...args)}
@@ -32,6 +33,7 @@ export function stacker(host,onSelect,enhance,inspect,embedded=null){
   return mesh(p,shapes[k]??=(b?new RoundedBoxGeometry(w,h,d,2,b):new T.BoxGeometry(w,h,d)),c,x,y,z)
  }
  function cyl(p,c,x,y,z,rad,len,axis='y',s=24){
+  s=segments(s)
   let k='c'+[rad,len,s].join(),m=mesh(p,shapes[k]??=new T.CylinderGeometry(rad,rad,len,s),c,x,y,z)
   if(axis==='z')m.rotation.x=pi/2
   if(axis==='x')m.rotation.z=pi/2

@@ -1,3 +1,4 @@
+import {precise} from './precision.js'
 import * as T from 'three'
 import {mesh,group,b,cy,ring,pi,rod,pipe,roll,motor,panel,feet,belt,rail,ink,navy,blue,white,steel,alu,dark,safety,gold,green,kraft,pulp,wet,water,smooth,clamp} from './kit.js'
 import {bolt,flange,joint,gantry} from './detail.js'
@@ -2305,6 +2306,12 @@ export function dedicated(id,f,m,input,output,stackMotion){
     cap.userData.split=[.87*Math.sin(a),.35,.87*Math.cos(a),.1]
     cy(cap,copper,0,0,0,.071,.381,'z')
     cy(cap,ink,0,0,.194,.104,.04,'z')
+    if(precise){
+     ring(cap,steel,0,0,.171,.092,.01,'z')
+     cy(cap,copper,0,0,.22,.062,.022,'z')
+     cy(cap,ink,0,0,.233,.041,.007,'z',1,24)
+     for(let j=0;j<6;j++)cy(cap,alu,.083*Math.sin(j*pi/3),.083*Math.cos(j*pi/3),.221,.01,.016,'z',1,6)
+    }
    }
   }else{
    if(id==='31b-02'||id==='31b-03'){

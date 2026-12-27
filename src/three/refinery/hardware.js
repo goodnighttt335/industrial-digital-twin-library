@@ -1,3 +1,4 @@
+import {precise,segments} from '../twin/precision.js'
 import * as T from 'three'
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
@@ -19,11 +20,13 @@ export function box(p,m,x,y,z,w,h,d,r=0){
  const a=mesh(p,m,g,x,y,z);if(!r)a.scale.set(w,h,d);return a
 }
 export function cyl(p,m,x,y,z,r,h,axis='y',N=48,bottom=1){
+ N=segments(N)
  const a=mesh(p,m,asset('c'+[N,bottom],()=>new T.CylinderGeometry(1,bottom,1,N)),x,y,z)
  a.scale.set(r,h,r);orient(a,axis);return a
 }
 export function orient(a,axis){if(axis==='x')a.rotation.z=-pi/2;if(axis==='z')a.rotation.x=pi/2;return a}
 export function ring(p,m,x,y,z,r,t,axis='y',N=64){
+ N=segments(N)
  const a=mesh(p,m,asset('r'+[t/r,N],()=>new T.TorusGeometry(1,t/r,6,N)),x,y,z)
  a.scale.setScalar(r);if(axis==='y')a.rotation.x=pi/2;if(axis==='x')a.rotation.y=pi/2;return a
 }
@@ -74,7 +77,10 @@ export function flange(p,x,y,z,r,axis='y',n=10){
  for(let i=0;i<n;i++){
   const a=tau*i/n,u=r*1.36*Math.cos(a),v=r*1.36*Math.sin(a)
   cyl(g,graphite,u,0,v,.151*r,1.37*r,'y',8)
-  for(const j of [-1,1])cyl(g,chrome,u,j*r*.55,v,.198*r,.182*r,'y',6)
+  for(const j of [-1,1]){
+   if(precise)cyl(g,zinc,u,j*r*.49,v,.235*r,.05*r,'y',16)
+   cyl(g,chrome,u,j*r*(precise?.597:.55),v,.198*r,.182*r,'y',6)
+  }
  }
  return g
 }
