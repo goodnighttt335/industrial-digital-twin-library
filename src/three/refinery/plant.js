@@ -43,7 +43,9 @@ export function station(index,rich=true){
   cut(p,x,.244,z,r,h,tankFinish(),-.63,.87)
   for(let i=0;i<8;i++){
    const y=.25+h*i/8
-   ring(p,i?zinc:graphite,x,y,z,r,.008,'y',112)
+   // The coated shell carries its own weld profile. Full rings would
+   // otherwise remain suspended in the opening of the cutaway.
+   if(!precise||!i)ring(p,i?zinc:graphite,x,y,z,r,.008,'y',112)
    for(let k=0;k<12;k++){
     const a=(k+i%2*.5)*tau/12
     if(Math.cos(a)<.57)rod(p,zinc,[x+r*Math.sin(a),y,z+r*Math.cos(a)],[x+r*Math.sin(a),y+h/8,z+r*Math.cos(a)],.004,6)
@@ -61,7 +63,7 @@ export function station(index,rich=true){
    cyl(rim,ss,x+.624*r*s,top+.261,z,.087,.282)
    cyl(rim,blue,x+.624*r*s,top+.417,z,.153,.064)
   }
-  const fluid=precise?new T.MeshStandardMaterial({color:before?0x321910:0xd69836,roughness:.16,metalness:0}):
+  const fluid=precise?new T.MeshStandardMaterial({color:before?0x321910:0xd69836,roughness:.27,metalness:0,envMapIntensity:.18}):
    before?new T.MeshStandardMaterial({color:0x522b18,roughness:.27}):colors[4]
   const oil=cyl(q,fluid,x,1,z,r-.045,1,'y',88)
   oil.userData.moving=true
