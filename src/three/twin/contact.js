@@ -26,7 +26,7 @@ export function contactShadow(renderer, scene) {
         float edge=min(min(st.x,st.y),min(1.-st.x,1.-st.y));
         float nearShade=textureLod(footprint,st,1.85).r;
         float broad=textureLod(footprint,st,3.65).r;
-        float a=(nearShade*.60+broad*.48)*smoothstep(0.,.035,edge);
+        float a=(nearShade*nearShade*.71+broad*.40)*smoothstep(0.,.035,edge);
         gl_FragColor=vec4(.046,.059,.076,min(a,.79));
         #include <colorspace_fragment>
       }`

@@ -26,8 +26,7 @@ export function mat(c){
    return material
   }
   const tex=finish(metal?'steel':c==='#959997'?'floor':'paint')
-  const rough=metal?(c===ink?.54:.39):paint?.49:.76
-  const roughness=rough
+  const roughness=metal?(c===ink?.54:.39):paint?.49:.76
   mats.set(key,new T.MeshStandardMaterial({color:c,metalness:metal?.91:paint?.22:.035,roughness,
    map:tex,roughnessMap:tex,bumpMap:tex,bumpScale:metal?.0012:paint?.00045:.0015}))
 

@@ -202,7 +202,11 @@ function create(){
   const {station:refinery,leafBatch,leafCell,body,car,paper,paperNotes,dairy,buildMachine,stackMotion}=topics.get(key)
   comparing=false;clearSamples()
   if(vehicle)vehicle.visible=true
-  if(id===key&&quality===mode){ensureEnvironment();return}
+  if(id===key&&quality===mode){
+   ensureEnvironment()
+   lights.focus(mode==='fine',cells[at]?.p.position.x??0,cells.length,single)
+   return
+  }
   quality=mode
   ensureEnvironment()
   if(vehicle){

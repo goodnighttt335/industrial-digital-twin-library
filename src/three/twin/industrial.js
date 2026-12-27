@@ -36,31 +36,33 @@ function surface(kind) {
     let trail = 0
     for (let x=0;x<w;x++) {
       const i = y*w+x, k = i*4, grain = noise()
-      let tone, gloss, depth
+      let tone, roughness, depth
       if (metal) {
         // Rows follow the local machining direction. Long grooves catch light,
         // while neighbouring bands differ more in roughness than in colour.
         trail = .965*trail + grain
         tone = 240 + 8*brush + 2*trail + 4*grain
-        gloss = 204 + 58*brush + 13*trail + 22*noise()
+        roughness = 204 + 58*brush + 13*trail + 22*noise()
         depth = .18*trail + .48*brush + .1*noise()
       } else if (shell) {
-        const edge = (x+(course%2)*32)%64
+        const edge = (x+(course%2)*64)%128
         const weld = edge===0 || joint===0
         const base = Math.max(0,1-8*y/h)
+        const rim = Math.max(0,1-16*(1-y/h))
         const stain = Math.max(0,streak[x])*(1+(32-y%32)/32)
-        tone = 241 + 5*grain - (weld?27:0) - 32*base - stain*6 - (joint<3?9:0)
-        gloss = 186 + 25*noise() + 15*stain + (weld?44:0)
+        tone = 239 + 5*grain - (weld?18:0) - 49*base - 39*rim - stain*7 - (joint<3?6:0)
+          + 3*Math.cos(course*2.07+Math.floor((x+(course%2)*64)/128)*1.8)
+        roughness = 186 + 25*noise() + 15*stain + (weld?44:0)
         depth = grain*.11 + (weld?.54:0) + .11*Math.sin(x*.098+course)
       } else {
         const pit = cast && noise()>.467
         tone = 243+grain*(cast?17:7)-(pit?31:0)
-        gloss = 209+noise()*(cast?67:40)+(pit?28:0)
+        roughness = 209+noise()*(cast?67:40)+(pit?28:0)
         depth = grain*(cast?.75:.37)-(pit?.8:0)
       }
       rgb[k]=rgb[k+1]=rgb[k+2]=byte(tone)
       packed[k]=packed[k+2]=rgb[k+3]=packed[k+3]=255
-      packed[k+1]=byte(gloss)
+      packed[k+1]=byte(roughness)
       relief[i]=depth
     }
   }
