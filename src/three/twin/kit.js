@@ -1,3 +1,4 @@
+import {precise,segments} from './precision.js'
 import {finish} from './finish.js'
 import * as T from 'three'
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
@@ -6,15 +7,18 @@ export const ink='#41494f',navy='#354953',blue='#416776',trim='#6597a3',white='#
 const mats=new Map(),geo=new Map()
 export function mat(c){
  if(c.isMaterial)return c
- if(!mats.has(c)){
+ const key=precise?'fine:'+c:c
+ if(!mats.has(key)){
   const metal=[steel,alu,ink].includes(c),paint=[white,navy,blue,safety,gold,green].includes(c)
-  const tex=finish(metal?'steel':c==='#959997'?'floor':'paint')
+  const tex=finish(metal?(precise?'satin':'steel'):c==='#959997'?'floor':'paint')
   const rough=metal?(c===ink?.54:.39):paint?.49:.76
-  mats.set(c,new T.MeshStandardMaterial({color:c,metalness:metal?.91:paint?.22:.035,roughness:rough,
+  // Separate satin stainless, aluminium and gunmetal from powder-coated housings.
+  const roughness=precise&&metal?(c===alu?.46:c===ink?.52:.32):rough
+  mats.set(key,new T.MeshStandardMaterial({color:c,metalness:metal?.91:paint?.22:.035,roughness,
    map:tex,roughnessMap:tex,bumpMap:tex,bumpScale:metal?.0012:paint?.00045:.0015}))
 
  }
- return mats.get(c)
+ return mats.get(key)
 }
 function cached(key,create){if(!geo.has(key))geo.set(key,create());return geo.get(key)}
 export function group(p,x=0,y=0,z=0){
@@ -24,17 +28,21 @@ export function mesh(p,c,geom,x,y,z){
  const m=new T.Mesh(geom,mat(c));m.position.set(x,y,z);p.add(m);m.castShadow=m.receiveShadow=true;return m
 }
 export function b(p,c,x,y,z,w,h,d,r=0){
- const shape=r?cached([w,h,d,r].join(),()=>new RoundedBoxGeometry(w,h,d,2,r)):cached('box',()=>new T.BoxGeometry())
+ const bevel=precise&&!r&&Math.min(w,h,d)>.045&&Math.max(w,h,d)<6*Math.min(w,h,d)
+  &&[steel,alu,ink,blue,white,navy,dark].includes(c)
+ const shape=r?cached([w,h,d,r].join(),()=>new RoundedBoxGeometry(w,h,d,2,r))
+  :bevel?cached('edge',()=>new RoundedBoxGeometry(1,1,1,1,.035)):cached('box',()=>new T.BoxGeometry())
  const o=mesh(p,c,shape,x,y,z);if(!r)o.scale.set(w,h,d);return o
 }
 export function cy(p,c,x,y,z,r,h,axis='y',bottom=1,N=48){
+ N=segments(N)
  const g=cached('c'+bottom+','+N,()=>new T.CylinderGeometry(1,bottom,1,N))
  const o=mesh(p,c,g,x,y,z);o.scale.set(r,h,r)
  if(axis==='z')o.rotation.x=pi/2;if(axis==='x')o.rotation.z=-pi/2
  return o
 }
 export function ring(p,c,x,y,z,r,th,axis='y',arc=2*pi){
- const o=mesh(p,c,cached('ring'+[r,th,arc],()=>new T.TorusGeometry(r,th,8,48,arc)),x,y,z)
+ const o=mesh(p,c,cached('ring'+[r,th,arc,precise],()=>new T.TorusGeometry(r,th,precise?10:8,segments(48),arc)),x,y,z)
  if(axis==='y')o.rotation.x=-pi/2;if(axis==='x')o.rotation.y=pi/2
  return o
 }
@@ -46,7 +54,7 @@ export function pipe(p,c,pts,r=.07){
  if(!mechanism(p)){const _r=group(p);_r.userData.mechanism='piping';p=_r}
  for(let i=1;i<pts.length;i++){
   rod(p,c,pts[i-1],pts[i],r)
-  if(i<pts.length-1)mesh(p,c,cached('round',()=>new T.SphereGeometry(1,16,12)),...pts[i]).scale.setScalar(r)
+  if(i<pts.length-1)mesh(p,c,cached('round'+precise,()=>new T.SphereGeometry(1,segments(16),precise?16:12)),...pts[i]).scale.setScalar(r)
  }
 }
 export function motor(p,x,y,z,r=.18,axis='z'){
@@ -54,7 +62,8 @@ export function motor(p,x,y,z,r=.18,axis='z'){
  m.userData.mechanism='motor'
  if(axis==='y')m.rotation.x=-pi/2;if(axis==='x')m.rotation.y=pi/2
  cy(m,blue,0,0,0,r,2.6*r,'z')
- for(let i=0;i<13;i++){let a=i*2*pi/13;b(m,navy,Math.sin(a)*r,Math.cos(a)*r,0,r*.15,r*.18,r*2).rotation.z=-a}
+ const fins=precise?24:13
+ for(let i=0;i<fins;i++){let a=i*2*pi/fins;b(m,navy,Math.sin(a)*r,Math.cos(a)*r,0,r*.15,r*.18,r*2).rotation.z=-a}
  for(let j of [-1,1])cy(m,navy,0,0,r*j*1.28,r*1.04,r*.22,'z')
  cy(m,ink,0,0,r*1.42,r*.7,r*.1,'z')
  for(let j=1;j<=4;j++)ring(m,steel,0,0,r*1.49,j*r*.151,r*.022,'z')
@@ -67,6 +76,17 @@ export function motor(p,x,y,z,r=.18,axis='z'){
   cy(m,steel,Math.sin(a)*r*.86,Math.cos(a)*r*.86,r*1.43,r*.085,.024,'z',1,6)
  }
  cy(m,steel,r*.61,r,0,r*.16,r*.28,'x',1,6)
+ if(precise){
+  // End-bell lips, fan guard, terminal cover screws and strain relief.
+  for(const s of [-1,1]){
+   ring(m,steel,0,0,s*1.36*r,1.029*r,.028*r,'z')
+   for(const t of [-1,1])cy(m,ink,s*.39*r,1.32*r+.015,t*.39*r,.059*r,.012,'y',1,6)
+  }
+  ring(m,alu,0,0,1.48*r,.687*r,.032*r,'z')
+  cy(m,dark,.79*r,r,0,.113*r,.14*r,'x',1,16)
+  cy(m,alu,.868*r,r,0,.14*r,.08*r,'x',1,6)
+  cy(m,steel,0,0,-1.48*r,.21*r,.18*r,'z')
+ }
  for(const s of [-1,1])b(m,ink,s*r*.64,-r*.91,0,r*.38,.052,1.85*r)
 }
 let displayMat
@@ -98,6 +118,16 @@ export function panel(p,x,y,z){
  b(m,panelDisplay(),0,.085,.144,.331,.243,.005)
  for(let j=-1;j<=1;j++)cy(m,[green,ink,'#f4452f'][j+1],j*.115,-.16,.138,j===1?.047:.029,.05,'z')
  for(const i of [-1,1])for(const j of [-1,1])cy(m,steel,.193*i,.301*j,.129,.011,.012,'z',1,6)
+ if(precise){
+  for(const x of [-.115,0])ring(m,alu,x,-.16,.151,.035,.006,'z')
+  for(const s of [-1,1]){
+   b(m,ink,.222,s*.199,0,.014,.106,.09)
+   cy(m,steel,.23,s*.199,0,.013,.111)
+   for(let i=-3;i<=3;i++)b(m,navy,s*.225,i*.024,0,.009,.009,.128)
+  }
+  b(m,ink,0,.085,.14,.351,.265,.006)
+  cy(m,ink,0,.739,0,.044,.021)
+ }
  cy(m,gold,.115,-.16,.135,.066,.016,'z')
  cy(m,'#bd3026',.115,-.16,.176,.049,.042,'z')
  for(const j of [-1,1]){
@@ -128,6 +158,16 @@ export function feet(p,x,z,w,d,h,y=0){
   b(p,steel,u,y+.118,v,.147,.025,.147)
   b(p,steel,u,h*.8+y,v,.124,.026,.124)
  }
+ if(precise)for(const i of [-1,1])for(const j of [-1,1]){
+  const u=x+i*(w/2-.1),v=z+j*(d/2-.1)
+  b(p,steel,u,y+h-.066,v,.177,.034,.177)
+  b(p,navy,u,y+.161,v,.131,.05,.131)
+  if(w>1.1&&h>.42){
+   // Knee braces connect the underside of the table to its legs.
+   const reach=Math.min(.26,h*.39)
+   b(p,ink,u-i*reach/2,y+h-.055-reach/2,v,.057,reach*1.414,.069).rotation.z=i*pi/4
+  }
+ }
  b(p,navy,x,h+y,z,w,.095,d,.024)
 }
 export function belt(p,x,y,z,w=3.98,d=1.22){
@@ -140,6 +180,13 @@ export function belt(p,x,y,z,w=3.98,d=1.22){
   b(p,navy,u,y-.1,v,.194,.142,.037,.009)
   cy(p,steel,u,y-.1,v+j*.026,.057,.023,'z')
   cy(p,dark,u,y-.1,v+j*.043,.035,.019,'z',1,6)
+  if(precise){
+   ring(p,alu,u,y-.1,v+j*.038,.046,.005,'z')
+   for(const t of [-1,1])cy(p,alu,u+.075*t,y-.1,v+j*.022,.012,.012,'z',1,6)
+   cy(p,steel,u-side*.166,y-.1,v,.014,.14,'x',1,16)
+   b(p,ink,u-side*.217,y-.1,v,.027,.084,.046)
+   cy(p,alu,u-side*.251,y-.1,v,.024,.034,'x',1,6)
+  }
  }
  b(p,ink,x,y-.18,z+j*(d/2+.023),w,.018,.094)
  for(let i=-3;i<=3;i++){
@@ -161,6 +208,12 @@ export function roll(p,x,y,r,len=1.68,c=steel,z=0){
   cy(m,alu,0,0,j*(len*.5+.044),r*.78,.035,'z')
   cy(m,navy,0,0,j*(len*.5+.105),Math.min(r*.48,.125),.17,'z')
   if(r>.18){
+   if(precise){
+    const neck=Math.min(r*.48,.125)
+    cy(m,ink,0,0,j*(len*.5+.072),neck*1.14,.019,'z',1,24)
+    ring(m,steel,0,0,j*(len*.5+.085),neck,.009,'z')
+    ring(m,alu,0,0,j*(len*.5+.036),r*.887,.009,'z')
+   }
    ring(m,steel,0,0,j*(len*.5+.063),r*.69,.009,'z')
    for(let a=0;a<8;a++)cy(m,ink,Math.cos(a*pi/4)*r*.62,Math.sin(a*pi/4)*r*.62,j*(len*.5+.071),.017,.021,'z',1,6)
   }
@@ -197,6 +250,6 @@ export function batch(root){
  }
 }
 export function arcShell(p,c,x,y,z,r,h,start=.95,arc=4.38){
- const m=mesh(p,c,cached('shell'+[start,arc],()=>new T.CylinderGeometry(1,1,1,64,1,true,start,arc)),x,y,z)
+ const m=mesh(p,c,cached('shell'+[start,arc,precise],()=>new T.CylinderGeometry(1,1,1,segments(64),1,true,start,arc)),x,y,z)
  m.material.side=T.DoubleSide;m.scale.set(r,h,r);return m
 }
