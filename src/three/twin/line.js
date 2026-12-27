@@ -317,7 +317,7 @@ function create(){
   scene.environmentIntensity=dark?.78:.98
   dirty=true
  }
- return {cells,separate,setTheme,setQuality,get quality(){return quality},get specimens(){return samples},attach,show,compare,frame,seek,draw,load,preview,preset,get dirty(){return dirty},get clock(){return clock},get active(){return at},get single(){return single},disconnect(){
+ return {cells,separate,setTheme,setQuality,markers:()=>labels?.markers(),get quality(){return quality},get specimens(){return samples},attach,show,compare,frame,seek,draw,load,preview,preset,get dirty(){return dirty},get clock(){return clock},get active(){return at},get single(){return single},disconnect(){
   clearTimeout(detachTimer)
   if(releasePending)detachTimer=setTimeout(()=>{
    if(!host){releasePending?.();releasePending=null}
@@ -325,7 +325,7 @@ function create(){
   stationInfo=null;clicked=null;labels?.dispose();labels=null;separate(0);resize.disconnect();host?.removeEventListener("viewportchange",size);host=null}}
 }
 let instance
-export {plan}
+export {plan,stationParts}
 export const line=()=>instance??=create()
 
 

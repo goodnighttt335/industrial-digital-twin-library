@@ -589,6 +589,9 @@ export function start(scope: PageScope) {
     if (!active || !TwinEngine) return
     const detach = TwinUI.connectStation(box, id, i, key, d, {
       station,
+      references: r.refs
+        .map((ref) => (processBook.refs as Record<string, string[]>)[String(ref)])
+        .filter((row): row is [string, string] => row?.length === 2),
       engine: () => (engine = TwinEngine.line()),
       settle: registry.settle,
       exportGLB: TwinEngine.exportStation,

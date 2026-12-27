@@ -317,6 +317,10 @@ export default function Viewer(props: Props) {
                   <p>{item.observation}</p>
                 </div>
               ) : null}
+              <button className="stationSheet" title="保存当前视角和工艺信息，离线查看或打印" disabled>
+                <ViewIcon name="export" />
+                下载工位讲解单
+              </button>
               <a href={item.href} className="mb-link">
                 查看完整工艺
                 <ViewIcon name="arrow" />

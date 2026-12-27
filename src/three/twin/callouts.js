@@ -199,6 +199,7 @@ export function callouts(host,r,cam,parts,invalidate,onSelect){
     const y=Math.max(prev+gap,Math.min(limit-gap*(list.length-1-i),p.y))
     prev=y
     const edge=mobile?10:Math.min(68,w*.046),x=right?w-edge:edge
+    p.right=right;p.row=y
     const {tag,line}=p
     tag.hidden=false;tag.classList.toggle('hot',p===focus);tag.setAttribute('aria-pressed',String(p===locked))
     tag.style.transform='translate('+Math.round(x)+'px,'+Math.round(y)+'px) translate('+(right?'-100%':'0')+',-50%)'
@@ -211,7 +212,10 @@ export function callouts(host,r,cam,parts,invalidate,onSelect){
  }
  const anchor=V(),tmp=V()
  toggle.setAttribute('aria-pressed','false')
- return {snapshot:()=>({name:locked?.name,show}),restore(saved,value){
+ return {markers:()=>({
+  width:root.clientWidth,height:root.clientHeight,
+  pins:parts.flatMap(({tag,x,y,row,right},i)=>tag.hidden?[]:[{n:i+1,x,y,row,right}]),
+ }),snapshot:()=>({name:locked?.name,show}),restore(saved,value){
   expanded=!!value
   mode(saved.show)
   if(saved.name)pin(parts.find(p=>p.name===saved.name),false)

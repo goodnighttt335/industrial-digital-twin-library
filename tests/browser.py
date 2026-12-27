@@ -170,11 +170,28 @@ with LocalServer(('127.0.0.1',0),partial(Static,directory=str(root/'web'))) as s
     p.click('.stationTools .motion')
     p.click('.splitDock button')
     p.wait_for_function("parseInt(document.querySelector('.splitDock output').textContent)>=99")
+    p.locator('.partTag:visible').first.click()
+    selected = p.inner_text('.partNote b')
+    p.click('.modelQuality button:last-child')
+    p.wait_for_selector('.partNote:visible')
+    assert p.inner_text('.partNote b') == selected
+    assert p.locator('.machineStage canvas').count() == 1
+    assert p.locator('.motion').is_disabled()
+    with p.expect_download() as download:
+        p.click('.stationSheet')
+    offline = browser.new_page(offline=True)
+    offline.set_content(download.value.path().read_text('utf8'))
+    assert '精细' in offline.inner_text('header') and selected in offline.inner_text('section')
+    assert offline.locator('img').evaluate('e=>e.naturalWidth') > 0
+    assert offline.locator('.photo svg text').count() > 0
+    offline.close()
     p.click('.splitDock button')
     p.wait_for_function("document.querySelector('.motion').disabled===false")
     assert p.get_attribute('.motion','data-running')=='false'
     p.click('.stationNav button:last-child')
     p.wait_for_url('**/equipment.html#machine/22a-02')
+    p.wait_for_selector('.modelQuality button:last-child[aria-pressed=true]')
+    p.click('.modelQuality button:first-child')
     p.wait_for_selector('.machineStage:not([aria-busy]) canvas')
     p.click('.backList')
     p.wait_for_selector('#q')

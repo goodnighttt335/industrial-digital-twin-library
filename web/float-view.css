@@ -83,6 +83,13 @@ body #app .stationPage #stationRoot.floatView .stationNav{position:absolute;top:
 #stationRoot.floatView .checkNote strong{display:flex;align-items:center;gap:6px;font-size:13px}
 #stationRoot.floatView .checkNote svg{width:16px;height:16px;color:var(--accent)}
 #stationRoot.floatView .checkNote p{font-size:13px;line-height:1.7;color:var(--sub)!important;margin:6px 0}
+#stationRoot.floatView .stationReadout .stationSheet{
+ display:flex;gap:8px;align-items:center;justify-content:center;width:100%;margin:12px 0 9px;
+ min-height:40px;border:1px solid var(--edge);border-radius:24px;background:transparent;
+ color:var(--accent);font-size:14px;font-weight:600;cursor:pointer
+}
+#stationRoot.floatView .stationReadout .stationSheet:disabled{opacity:.55;cursor:wait}
+#stationRoot.floatView .stationReadout .stationSheet:hover{background:var(--soft)}
 #stationRoot.floatView .stationReadout .mb-link{display:flex;justify-content:center;align-items:center;gap:10px;background:var(--accent)!important;color:var(--accent-ink)!important;border:0!important;border-radius:999px!important;min-height:42px;font-weight:600;transition:background .15s ease}
 #stationRoot.floatView .stationReadout .mb-link:hover{background:var(--accent-hover)!important}
 #stationRoot.floatView .stationReadout .mb-link svg{width:17px}

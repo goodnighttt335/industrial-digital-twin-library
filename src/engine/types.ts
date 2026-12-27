@@ -19,7 +19,15 @@ export interface EngineThemePalette {
   envIntensity: number
 }
 
+export interface PartMarkers {
+  width: number
+  height: number
+  pins: { n: number; x: number; y: number; row: number; right: number }[]
+}
+
 export interface StationCell {
+  quality: ModelQuality
+  parts?: { name: string; desc: string; look?: string }[]
   f: { children: { userData: { guide?: unknown } }[] }
   p?: unknown
   m?: unknown
@@ -37,6 +45,7 @@ export interface StationEngine {
     quality?: ModelQuality,
   ): void
   setQuality(quality: ModelQuality): void
+  markers(): PartMarkers | undefined
   disconnect(): void
   draw(): void
   frame(): void
