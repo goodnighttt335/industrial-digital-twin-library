@@ -1,5 +1,7 @@
 """Run against an isolated loopback server. Requires Playwright and Chrome."""
 import os
+import json
+import base64
 from pathlib import Path
 from functools import partial
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
@@ -125,6 +127,18 @@ with LocalServer(('127.0.0.1',0),partial(Static,directory=str(root/'web'))) as s
         assert topics == expected and 'engine.js' not in requests, requests
         assert ('line.js' in requests) == bool(expected)
     p.remove_listener('request', record)
+    # A cold, direct fine station uses the local studio without a texture download.
+    studio = browser.new_page(viewport=dict(width=390, height=844), is_mobile=True)
+    studio.add_init_script("localStorage.setItem('ly27.station.quality','fine')")
+    downloads = []
+    studio.on('request', lambda req: downloads.append(req.url) if req.url.split('?')[0].endswith(
+        ('.hdr','.exr','.png','.webp','.jpg','.ktx2')) else None)
+    studio.on('pageerror',lambda error:errors.append(str(error)))
+    studio.goto(base+'equipment.html#machine/25a-01')
+    studio.wait_for_selector('.machineStage:not([aria-busy]) canvas')
+    studio.wait_for_selector('.modelQuality button:last-child[aria-pressed=true]')
+    assert not downloads, downloads
+    studio.close()
     # Complete a stale paper import after switching to a different device.
     held = []
     pattern = '**/chunks/paper-*.js'
@@ -185,6 +199,17 @@ with LocalServer(('127.0.0.1',0),partial(Static,directory=str(root/'web'))) as s
     assert offline.locator('img').evaluate('e=>e.naturalWidth') > 0
     assert offline.locator('.photo svg text').count() > 0
     offline.close()
+    # The downloaded file should keep all three independent PBR textures.
+    with p.expect_download(timeout=30000) as glb:
+        p.click('button.exportGLB')
+    raw = glb.value.path().read_bytes()
+    info = json.loads(raw[20:20+int.from_bytes(raw[12:16], 'little')])
+    assert info['scenes'][0]['extras']['quality'] == 'fine'
+    assert any(len({m['normalTexture']['index'], m['pbrMetallicRoughness']['baseColorTexture']['index'],
+                    m['pbrMetallicRoughness']['metallicRoughnessTexture']['index']}) == 3
+               for m in info['materials'] if m.get('normalTexture'))
+    assert p.evaluate('''async s => (await import('/process/line.js')).validateGLB(
+        Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer)''', base64.b64encode(raw).decode()) > 0
     p.click('.splitDock button')
     p.wait_for_function("document.querySelector('.motion').disabled===false")
     assert p.get_attribute('.motion','data-running')=='false'
