@@ -33,7 +33,7 @@ python tools/index_v08.py
 | src/components | React 目录、工艺信息、关联工位、设备查看器与收藏 / shared views |
 | src/domain | 工位注册、筛选、路由和物料交接 / domain and URL mapping |
 | src/engine | 三维播放、拆解状态与释放 / renderer adapter and playback |
-| src/stores | Zustand 收藏 / local bookmark state |
+| src/stores | Zustand 收藏与精度偏好 / bookmarks and model detail |
 | vite.config.ts | React 组件构建到 web/ui / UI bundle and license notices |
 | src/three/package.json | 三维与专题独立构建 / eight existing esbuild targets |
 | web/process/routes.js | 工艺数据 / process catalog |
@@ -47,12 +47,12 @@ python tools/index_v08.py
 图鉴脚本从已有图片重建索引，不能渲染新图片。图鉴可在本地打开 model_previews/V08/index.html。新增工位需同时提供预览图。
 The atlas script indexes existing images. Supply preview images for new stations. Open model_previews/V08/index.html locally.
 
-修改源码后重建并提交对应网页产物。用干净检出验证首页、工位、拆解复装和手机宽度。
-Commit rebuilt bundles with source changes. Verify navigation and assembly interactions in a fresh checkout.
+修改源码后执行完整构建。提交源码和需要跟踪的静态图，忽略清单中的生成脚本由 CI 重建。用干净检出验证首页、工位、拆解复装和手机宽度。
+Commit source changes and tracked images. CI rebuilds ignored bundles. Verify navigation and assembly interactions in a fresh checkout.
 
 ## 前端开发 / UI development
 
-根目录执行 `npm run dev`，访问终端打印的地址，默认 5173。页面、组件、工艺数据或 TypeScript 源码变更后自动重建，刷新页面查看。模型源文件或专题脚本改变时执行 `npm run build:all`。直接使用预构建网页仍可按 README 操作。
+根目录执行 `npm run dev`，访问终端打印的地址，默认 5173。页面、组件、工艺数据或 TypeScript 源码变更后自动重建，刷新页面查看。模型源文件或专题脚本改变时执行 `npm run build:all`。新检出的仓库需要先完整构建，再按 README 启动本地服务。
 
 Run `npm run dev` for UI watch builds and refresh the browser after changes. Run `npm run build:all` after changing the model sources. Only serve web/.
 
@@ -81,6 +81,6 @@ Set owner and repo in src/controllers/community.ts after publication. Enable Iss
 
 ## 持续集成 / Continuous integration
 
-提交前运行 npm ci、npm run build:all、npm test、node src/three/stack/test.js、python tools/index_v08.py 和 npm run test:browser。同步提交重建后的静态文件。CI 使用 Playwright 的 Chromium，本地默认使用 Chrome。
+提交前运行 npm ci、npm run build:all、npm test、node src/three/stack/test.js、python tools/index_v08.py 和 npm run test:browser。同步提交有变化的预览图与索引。CI 使用 Playwright 的 Chromium，本地默认使用 Chrome。
 
 The check workflow rebuilds the site and preview index, checks tracked output for drift, and exercises navigation, traceability and WebGL on a temporary loopback server. It does not deploy the site.
