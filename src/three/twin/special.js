@@ -1,3 +1,4 @@
+import {housing,impeller,transmission,register} from './meter.js'
 import {precise} from './precision.js'
 import * as T from 'three'
 import {mesh,group,b,cy,ring,pi,rod,pipe,roll,motor,panel,feet,belt,rail,ink,navy,blue,white,steel,alu,dark,safety,gold,green,kraft,pulp,wet,water,smooth,clamp} from './kit.js'
@@ -429,7 +430,7 @@ export function dedicated(id,f,m,input,output,stackMotion){
  if(id==='41b-02')reel(1.566,1.574,-.084,.318,.613,blue)
  if(id==='27a-01')magazine(-1.702,1.026,.218,.394,.779,9,white)
  if(id==='27b-03')magazine(-1.552,1.077,0,.84,1.043,11,white)
- if(id==='40a-03')binAt(-1.329,.977,.333,.629,.343,.802,'watermeter')
+ if(id==='40a-03')binAt(-1.329,.977,.333,.629,.343,.802,'meterKit')
  if(id==='34a-04'){
   const feeder=group(m,-1.122,1.306,-.377)
   cy(feeder,blue,0,0,0,.424,.587)
@@ -462,7 +463,7 @@ export function dedicated(id,f,m,input,output,stackMotion){
  if(id==='37b-04')for(let j of S)ring(f,ink,j*.749,1.489,.356,.443,.053,'z')
  if(id==='41a-05')binAt(-1.474,1.138,.132,.983,.249,.819,'brush')
  if(id==='42a-01')funnel(-1.497,2.107,-.125,.478,white)
- if(id==='19b-04')binAt(-1.266,.987,.114,.612,.343,.692,'parts')
+ if(id==='19b-04')binAt(-1.266,.987,.114,.612,.343,.692,'buckles')
  if(id==='34b-03'){
   for(let j of S){
    b(f,blue,1.201*j,1.284,0,.311,.633,.493)
@@ -569,16 +570,18 @@ export function dedicated(id,f,m,input,output,stackMotion){
   if(id==='40a-04'){
    for(let j=-1;j<=1;j++){
     const z=j*.566
-    cy(f,steel,0,1.118,z,.058,3.458,'x')
+    for(const s of S){
+     cy(f,steel,s*1.389,1.118,z,.055,.674,'x')
+     cy(f,steel,s*.3685,1.118,z,.055,.115,'x')
+    }
     for(let n=-1;n<=1;n++){
      const x=.737*n
-     cy(f,blue,x,1.118,z,.146,.269,'x')
-     for(let s of S)cy(f,copper,x+s*.185,1.118,z,.114,.094,'x',1,6)
-     cy(f,navy,x,1.23,z,.161,.159)
-     cy(f,white,x,1.312,z,.147,.014)
-     let dial=group(m,x,1.329,z)
-     b(dial,red,.048,0,0,.127,.012,.012)
-     on(u=>dial.rotation.y=u*13)
+     const shell=group(f,x,1.029, z),dial=group(m,x,1.029,z)
+     shell.scale.setScalar(.554);dial.scale.copy(shell.scale)
+     housing(shell)
+     cy(shell,navy,0,.307,0,.256,.092)
+     const hand=register(dial)
+     on(u=>hand.rotation.y=u*13)
     }
     for(let s of S)b(f,ink,s*1.459,.979,z,.144,.278,.215)
     valve(-1.293,1.118,z);mark(-1.728,1.118,z,.249)
@@ -1637,9 +1640,50 @@ export function dedicated(id,f,m,input,output,stackMotion){
   on((u,a)=>{die.position.y=2.254-(2.254-low)*a;work.visible=u<.501;result.visible=!work.visible})
   return done('上下模由四角导柱定位，样件在闭模期间切换，未计算内部应力。')
  }
- if(match('19b-04','21a-04','21b-04','34a-04','34b-03','40a-03','43a-04','21b-01','34b-02','35b-02','37b-03','38b-03','40a-02','40b-02','43a-03','43a-02','40b-03','39b-03','35b-03','35a-05','38b-04','37b-02','35a-02','41a-03','24b-03','42b-02')){
+ if(match('40a-02','40a-03')){
+  const full=id==='40a-03'
   bench();consoleAt()
-  const hoist=match('35b-03','35a-05','38b-04','42b-02'),magnet=id==='42b-02',vertical=match('34a-04','40a-03','40a-02','40b-02','40b-03')
+  const zoom=full?1.56:2.05
+  function part(parent,name,desc,look,offset){
+   const q=group(parent,0,full?1.033:.881,0)
+   q.userData.split=offset
+   q.userData.guide=[name,desc,look]
+   q.scale.setScalar(zoom)
+   return group(q)
+  }
+  const jig=part(f,'定位座','承托样件并保持轴线与定位中心对齐。','识别底部止口和两侧定位块。',[0,0,0,0])
+  cy(jig,ink,0,full?-.056:.026,0,full?.37:.31,full?.114:.097)
+  for(const s of S){
+   b(jig,navy,0,full?.036:.083,s*(full?.324:.264),.216,.188,.082,.009)
+   cy(jig,steel,0,full?.038:.088,s*(full?.374:.314),.039,.045,'z',1,6)
+  }
+  if(full){
+   housing(part(f,'表壳与活接','两侧接管与中部计量腔连通，前方剖开以观察机芯。','查看六角活接与表壳的位置关系。',[-.85,.38,0,.17]),true)
+   const seal=part(m,'密封圈','环形密封件位于计量腔与上部组件的结合面。','对照表壳止口，示意模型不表示密封性能。',[.91,.49,0,.13])
+   ring(seal,dark,0,.279,0,.26,.011)
+   on(u=>seal.position.y=.39*(1-smooth(u/.34)))
+  }
+  const rotor=part(m,'叶轮组件','流动的水推动叶轮。叶轮转动通过磁耦合传给上方的干式计数机构。','叶轮和计数机构之间有隔板，转动演示不代表测量值。',[0,.41,.57,.16])
+  impeller(rotor)
+  const drive=part(m,'隔板与传动齿轮','隔板把水与上部计数机构隔开。齿轮对改变传动速度，图中省略其余轮系。','留意两只齿轮的相对转向。',[0,1.02,-.12,.07])
+  const wheels=transmission(drive)
+  const dial=part(m,'计数器与表盘','计数机构累积转动并在表盘上显示。这里保留字轮窗口和指针的位置。','指针只演示传动响应。是否合格要查看表号对应的测试记录。',[0,1.63,0,0])
+  const needle=register(dial)
+  on(u=>{
+   const drop=full?.63*(1-smooth((u-.26)/.45)):0
+   rotor.position.y=drop
+   drive.position.y=drop+(full?0:.32*(1-smooth(u/.37)))
+   dial.position.y=drop+(full?0:.53*(1-smooth((u-.34)/.36)))
+   const phase=smooth((u-.72)/.28)*2*pi
+   rotor.rotation.y=wheels[0].rotation.y=phase
+   wheels[1].rotation.y=-phase*10/18
+   needle.rotation.y=-phase*.2
+  })
+  return done(full?'机芯落入剖开的表壳，注意活接、止口和密封圈。':'叶轮、传动机构和表盘分层对齐，末段演示传动响应。')
+ }
+ if(match('19b-04','21a-04','21b-04','34a-04','34b-03','43a-04','21b-01','34b-02','35b-02','37b-03','38b-03','40b-02','43a-03','43a-02','40b-03','39b-03','35b-03','35a-05','38b-04','37b-02','35a-02','41a-03','24b-03','42b-02')){
+  bench();consoleAt()
+  const hoist=match('35b-03','35a-05','38b-04','42b-02'),magnet=id==='42b-02',vertical=match('34a-04','40b-02','40b-03')
   const weld=match('35a-02','37b-02')
   b(f,ink,0,.886,0,3.163,.082,1.512)
   for(let i=-6;i<=6;i++)b(f,steel,i*.232,.943,0,.158,.048,1.435)

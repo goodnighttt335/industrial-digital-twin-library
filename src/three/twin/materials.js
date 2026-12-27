@@ -1,3 +1,4 @@
+import {meterSample} from './meter.js'
 import {group,b,cy,pi,ring,rod,pipe,motor,ink,navy,blue,trim,white,steel,alu,dark,safety,gold,green,kraft,pulp,wet,water,batch} from './kit.js'
 export const tint={milk:'#fff6df',water,curd:'#f6e3a7',powder:'#ecddbb',dough:'#d6ae72',leaf:'#76a453',tea:'#587a3d',leaves:'#be8032',shred:'#b57430',flake:'#d7a14d',grain:'#d89d44',rice:'#fff5d9',brown:'#bd8046',riceMix:'#dbb66f',rock:'#867e77',sand:'#ceae7e',pellets:'#cfdfed',chips:kraft,rubber:dark,paint:'#49a7db',soap:'#6bc7ab',oil:'#483222',amber:'#b96a21',coal:'#343c49',hot:'#ff6226',lava:'#ff7a26',liquid:alu,flakes:'#41a3bb',scrap:'#597185',fiber:white,cotton:white,pills:white}
 const sides=[-1,1]
@@ -127,14 +128,24 @@ export function sample(parent,key){
  }else if(key==='toy'){
   for(let [x,y,r] of [[0,.28,.29],[0,.66,.22],[-.19,.81,.09],[.19,.81,.09],[-.28,.38,.117],[.28,.38,.117]])cyl(kraft,x,y,0,r,.24,'z')
   for(let j of sides)cyl(dark,j*.078,.68,.132,.026,.026,'z')
- }else if(one('ring','bearing','tire','gear','winding')){
+ }else if(one('meterKit','meterCore','watermeter')){
+  meterSample(p,key)
+ }else if(key==='buckles'){
+  for(const x of [-.32,0,.32])for(const z of [-.17,.17]){
+   for(const s of sides){
+    box(gold,x+s*.112,.035,z,.026,.041,.233)
+    box(gold,x,.035,z+s*.105,.224,.041,.024)
+   }
+   box(alu,x,.058,z,.022,.02,.213)
+  }
+ }else if(one('ring','bearing','tire','winding')){
   const col=key==='tire'?dark:key==='winding'?'#b46831':steel
   for(let j=-3;j<=3;j++)loop(col,0,.42,j*.043,.338,key==='tire'?.092:.052,'z')
-  if(one('bearing','gear')){
+  if(key==='bearing'){
    loop(ink,0,.42,.123,.166,.048,'z')
    for(let j=0;j<13;j++)cyl(alu,.246*Math.cos(j*.483),.42+.246*Math.sin(j*.483),.09,.048,.112,'z')
   }
- }else if(one('parts','motor','pump')){
+ }else if(one('motor','pump')){
   box(ink,0,.062,0,1.08,.121,.61);motor(p,-.18,.348,0,.232,'x')
   if(key==='pump'){cyl(blue,.336,.329,0,.32,.29,'x');cyl(blue,.336,.599,0,.094,.351);cyl(steel,.336,.798,0,.126,.047)}
  }else if(one('whitecar','car','body')){
@@ -165,10 +176,9 @@ export function sample(parent,key){
   for(let j=-1;j<=1;j++){cyl(wet,j*.399,.414,0,.167,.561);for(let i=0;i<6;i++)loop(safety,j*.399,.2+i*.084,0,.17,.011)}
   box(steel,0,.733,0,1.27,.12,.47)
   if(key==='transformer')for(let j=-1;j<=1;j++)cyl(navy,j*.39,.898,0,.076,.206)
- }else if(one('gauge','watermeter')){
+ }else if(key==='gauge'){
   cyl(steel,0,.375,0,.342,.266,'z');cyl(white,0,.375,.14,.301,.04,'z')
   box(dark,.066,.438,.176,.027,.23,.022).rotation.z=-.69
-  if(key==='watermeter')cyl(navy,0,.1,0,.112,1.14,'x')
  }else if(one('hull','section','ship')){
   box(navy,0,.204,0,1.63,.389,.654,.15);box(steel,0,.365,0,1.632,.114,.642)
   if(key==='ship'){box(white,-.4,.562,0,.436,.293,.468);box(ink,-.4,.62,0,.466,.05,.475);cyl(safety,-.453,.8,0,.069,.269)}

@@ -57,7 +57,7 @@ const source=`
 38b wire wind:winding mold:winding jig:core crane:transformer
 39a pcb stencil:pcb scan:pcb place:pcba oven:pcba scan:pcba
 39b screen scan:screen press:display place:display test:on
-40a parts scan:parts jig:gear assemble:watermeter test:watermeter pack:box
+40a meterKit scan:meterKit jig:meterCore assemble:watermeter test:watermeter pack:box
 40b tubes ram:gauge jig:gauge place:gauge probe:gauge
 41a handle scan:handle slicer:tufts tuft:brush cut:brush scan:brush
 41b cloth cut:patch iron:canopy sew:umbrella probe:umbrella
