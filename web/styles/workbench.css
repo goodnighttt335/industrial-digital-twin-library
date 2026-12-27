@@ -43,3 +43,32 @@
 .film .node.here strong, .film .node.here span {
   color: var(--t-accent) !important;
 }
+
+/* Model detail is independent of playback and of the camera preset. */
+.modelQuality {
+  display:inline-flex;align-items:center;gap:2px;pointer-events:auto;flex:none;
+  border-radius:24px;padding:3px;background:var(--t-accent-soft);
+}
+#theater .modelQuality button, #stationRoot.floatView .viewActions .modelQuality button {
+  flex:none;cursor:pointer;padding:0 10px!important;
+  font-size:12px;font-weight:600;line-height:1.15;
+  color:var(--t-muted)!important;border:0;background:transparent!important;
+  border-radius:24px;min-height:30px;height:30px!important;white-space:nowrap;
+}
+#theater .modelQuality button:hover, #stationRoot.floatView .viewActions .modelQuality button:hover {
+  color:var(--t-accent)!important;
+}
+#theater .modelQuality button[aria-pressed=true],
+#stationRoot.floatView .viewActions .modelQuality button[aria-pressed=true]:enabled {
+  color:var(--t-accent-ink)!important;background:var(--t-accent)!important;
+}
+#theater .stageTop>div:first-child { flex-wrap:wrap }
+@media(max-width:1200px) {
+  #theater .stageTop>div:first-child { display:flex;gap:6px;align-items:center }
+  #theater .stageTop small { display:none }
+}
+@media(max-width:760px) {
+  #theater .stageTop>div:first-child { flex-basis:100%;justify-content:space-between }
+  #theater .stageTop { flex-wrap:wrap }
+  #theater .stageTop b { flex:1;min-width:0 }
+}

@@ -1,4 +1,5 @@
 import type { StationView } from '../domain/catalog'
+import { useQuality } from '../stores/quality'
 import { Playback } from './playback'
 import { SceneScope } from './scope'
 import { getEngineTheme, subscribeEngineTheme } from './theme'
@@ -58,7 +59,8 @@ export function connectStation(
     if (!root.isConnected || scope.isClosed) return
     try {
       const line = (engine = ports.engine())
-      line.attach(host, id, index, () => {}, true, ports.station)
+      line.attach(host, id, index, () => {}, true, ports.station, useQuality.getState().mode)
+      scope.onDispose(useQuality.subscribe(({ mode }) => line.setQuality(mode)))
       line.setTheme?.(getEngineTheme())
       subscribeEngineTheme((mode) => {
         line.setTheme?.(mode)
@@ -98,7 +100,7 @@ export function connectStation(
         save.disabled = true
         label.textContent = '生成中…'
         try {
-          await ports.exportGLB(cell, key, title)
+          await ports.exportGLB(line.cells[index], key, title)
           label.textContent = '导出 GLB'
           save.title = '再次导出 GLB'
         } catch (error) {

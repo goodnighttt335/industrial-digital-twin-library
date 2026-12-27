@@ -1,3 +1,4 @@
+import ModelQuality from './ModelQuality'
 import SceneLoader from './SceneLoader'
 import type { Route } from '../domain/catalog'
 type Props = { r: Route }
@@ -26,6 +27,7 @@ export default function ProcessStage(props: Props) {
                         : '工位联展'}
                 　·　原理示意
               </small>
+              <ModelQuality />
               <span className="inout">
                 {r.raw}　→　{r.steps.at(-1)?.[2]}
               </span>

@@ -4,5 +4,5 @@
 @import "./styles/header.css";
 @import "./styles/industry-tree.css";
 @import "./styles/catalogue.css";
-@import "./styles/workbench.css";
+@import "./styles/workbench.css?v=2";
 @import "./styles/page-overrides.css?v=6";

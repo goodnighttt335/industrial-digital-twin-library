@@ -1,5 +1,6 @@
 import type { StationView } from '../domain/catalog'
 
+export type ModelQuality = 'smooth' | 'fine'
 export type EngineTheme = 'light' | 'dark'
 
 export interface EngineThemePalette {
@@ -33,7 +34,9 @@ export interface StationEngine {
     select: (index: number) => void,
     isolated: boolean,
     station?: StationView,
+    quality?: ModelQuality,
   ): void
+  setQuality(quality: ModelQuality): void
   disconnect(): void
   draw(): void
   frame(): void
