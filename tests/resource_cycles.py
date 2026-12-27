@@ -44,6 +44,9 @@ with ThreadingHTTPServer(('127.0.0.1', 0), partial(Handler, directory=root)) as 
           location.hash = key + '/map/1'
         }""", route)
         page.wait_for_function("previous !== document.querySelector('#world') && !!document.querySelector('#world canvas')")
+        for mode in ('fine', 'smooth'):
+            page.locator('.modelQuality button').nth(int(mode == 'fine')).click()
+            page.wait_for_function("() => new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r(true))))")
         if i % 3 == 2:
             samples.append(page.evaluate('allocations'))
             print(i+1, samples[-1], flush=True)

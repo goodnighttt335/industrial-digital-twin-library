@@ -13,6 +13,7 @@ root = Path(__file__).resolve().parents[1]
 audit = (root / 'tests/station-audit.js').read_text(encoding='utf8')
 parser = argparse.ArgumentParser()
 parser.add_argument('--render', action='store_true')
+parser.add_argument('--plates', action='store_true')
 parser.add_argument('--only', nargs='+')
 parser.add_argument('--quality', nargs='+', choices=['smooth','fine'], default=['smooth','fine'])
 args = parser.parse_args()
@@ -34,10 +35,13 @@ with ThreadingHTTPServer(('127.0.0.1', 0), partial(Static, directory=str(root / 
         ids = args.only or page.evaluate(audit, {})
         rows = []
         for route in ids:
-            results = page.evaluate(audit, dict(id=route, quality=quality, render=args.render))
+            results = page.evaluate(audit, dict(id=route, quality=quality, render=args.render, plates=args.plates))
             for row in results:
                 if args.render:
                     (out / (row['code'] + '.webp')).write_bytes(base64.b64decode(row.pop('preview')))
+                if args.plates:
+                    (out / 'plates').mkdir(exist_ok=True)
+                    (out / 'plates' / (row['code'] + '.webp')).write_bytes(base64.b64decode(row.pop('plate')))
                 rows.append(row)
             if (ids.index(route)+1) % 10 == 0:
                 print(quality, route, len(rows), flush=True)
