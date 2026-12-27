@@ -79,6 +79,8 @@ function create(){
  let vehicle=null,moveCar=null,samples=null,comparing=false,at=-1,id,single=false,dirty=false,selected,host,w=0,h=0,clicked,clock=0
  function draw(){
   if(!host?.isConnected||!w||!h)return
+  // Label layout can request one more frame after lifting the mobile view.
+  dirty=false
   R.render(scene,camera)
   labels?.draw(split)
   for(const [i,o] of cells.entries()){
@@ -87,7 +89,6 @@ function create(){
    o.label.style.top=(1-point.y)*50+'%'
    o.label.hidden=comparing||single||camera.zoom>1.24||Math.abs(point.x)>.97||Math.abs(point.y)>.95||Math.abs(ctrl.getAzimuthalAngle())>1.08||w/cells.length<57
   }
-  dirty=false
  }
  ctrl.addEventListener('change',()=>{dirty=true})
  let quality='smooth',stationInfo,spread=0

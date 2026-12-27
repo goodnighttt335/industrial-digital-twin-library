@@ -189,7 +189,7 @@ export function callouts(host,r,cam,parts,invalidate,onSelect){
   sides.forEach((list,right)=>{
    const min=right?(root.clientWidth<=850?142:92):top,gap=mobile?34:42
    list.sort((a,b)=>a.y-b.y)
-   const limit=!note.hidden&&(mobile||right&&panel?.hidden)?bottom-note.offsetHeight:bottom
+   const limit=!note.hidden&&(mobile||right&&panel?.hidden)?Math.min(bottom,note.offsetTop-22):bottom
    const cap=Math.max(1,Math.floor((limit-min)/gap)+1)
    if(list.length>cap)list.sort((a,b)=>Number(b===focus)-Number(a===focus))
    list.splice(cap).forEach(p=>p.tag.hidden=true)
