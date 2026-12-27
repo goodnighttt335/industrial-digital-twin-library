@@ -211,7 +211,11 @@ export function callouts(host,r,cam,parts,invalidate,onSelect){
  }
  const anchor=V(),tmp=V()
  toggle.setAttribute('aria-pressed','false')
- return {select:i=>pin(parts[i],false),draw(value){
+ return {snapshot:()=>({name:locked?.name,show}),restore(saved,value){
+  expanded=!!value
+  mode(saved.show)
+  if(saved.name)pin(parts.find(p=>p.name===saved.name),false)
+ },select:i=>pin(parts[i],false),draw(value){
   if(!!value!==expanded){expanded=!!value;show=expanded;toggle.setAttribute('aria-pressed',String(show))}
   const focus=hover||locked
   if(focus){paint??=focusPass(r,cam);paint(focus)}

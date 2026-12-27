@@ -14,7 +14,7 @@ audit = (root / 'tests/station-audit.js').read_text(encoding='utf8')
 parser = argparse.ArgumentParser()
 parser.add_argument('--render', action='store_true')
 parser.add_argument('--only', nargs='+')
-parser.add_argument('--quality', nargs='+', default=['smooth'])
+parser.add_argument('--quality', nargs='+', choices=['smooth','fine'], default=['smooth','fine'])
 args = parser.parse_args()
 
 class Static(SimpleHTTPRequestHandler):
@@ -52,3 +52,6 @@ with ThreadingHTTPServer(('127.0.0.1', 0), partial(Static, directory=str(root / 
     for quality, rows in report.items():
         for r in rows:
             assert r['animated'] and r['spread'] and r['restored'], (quality, r)
+    if 'fine' in report and 'smooth' in report:
+        for a, b in zip(report['smooth'], report['fine'], strict=True):
+            assert a['code'] == b['code'] and b['triangles'] > a['triangles'], (a, b)

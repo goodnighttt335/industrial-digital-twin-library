@@ -1,3 +1,4 @@
+import {buildAt} from './precision.js'
 import {callouts} from './callouts.js'
 import {stationParts} from './partInfo.js'
 import {spreadCell} from './spread.js'
@@ -89,6 +90,7 @@ function create(){
   dirty=false
  }
  ctrl.addEventListener('change',()=>{dirty=true})
+ let quality='smooth',stationInfo,spread=0
  let labels,split=0,homeZoom=1,pivots
  function separate(value){
   if(!single||(!value&&!pivots))return
@@ -96,6 +98,7 @@ function create(){
    homeZoom=camera.zoom
    pivots=spreadCell(cells[at])
   }
+  spread=value
   pivots(value)
   const ease=T.MathUtils.smoothstep(value,0,1)
   const dy=(ease-split)*.69
@@ -159,7 +162,7 @@ function create(){
    const s=plan[id][at]
    for(const j of [-1,1]){
     const p=group(samples)
-    const item=sample(p,j===-1?s.input:s.output)
+    const item=buildAt(quality,()=>sample(p,j===-1?s.input:s.output))
     const box=new T.Box3().setFromObject(item),center=box.getCenter(V()),size=box.getSize(V())
     const scale=Math.min(2.56/Math.max(size.x,size.z),1.86/size.y,3.12)
     p.position.x=j*1.88
@@ -173,11 +176,17 @@ function create(){
   }
   frame()
  }
- function load(key){
+ function load(key,mode='smooth'){
+  if(!topics.has(key))throw Error('Route not prepared: '+key)
+  if(mode!=='smooth'&&mode!=='fine')throw Error('Unknown model quality')
+  return buildAt(mode,()=>build(key,mode))
+ }
+ function build(key,mode){
   const {station:refinery,leafBatch,leafCell,body,car,paper,paperNotes,dairy,buildMachine,stackMotion}=topics.get(key)
   comparing=false;clearSamples()
   if(vehicle)vehicle.visible=true
-  if(id===key)return
+  if(id===key&&quality===mode)return
+  quality=mode
   if(vehicle){
    vehicle.traverse(o=>{if(o.isInstancedMesh)o.dispose();if(o.material?.userData.owned)o.material.dispose()});scene.remove(vehicle)
    vehicle=moveCar=null
@@ -229,7 +238,7 @@ function create(){
     batch(f)
     for(const part of parts)f.add(part)
    }
-   cells.push({p,f,m,stripe,label,carrier:vehicle,...item})
+   cells.push({p,f,m,stripe,label,quality,carrier:vehicle,...item})
   }
  }
  function show(i,one){
@@ -249,17 +258,40 @@ function create(){
   }
   dirty=true
  }
- function attach(el,key,i,cb,one,station){
+ function attach(el,key,i,cb,one,station,mode='smooth'){
+  stationInfo=station
   ensureEnvironment()
   separate(0)
   resize.disconnect();host?.removeEventListener("viewportchange",size);host=el;host.addEventListener("viewportchange",size);clicked=cb
-  load(key)
+  load(key,mode)
   el.append(canvas,...cells.map(o=>o.label));resize.observe(el)
   show(i,one);frame()
   labels?.dispose();labels=null
   if(one&&host.closest('.floatView')){
-   labels=callouts(host,R,camera,stationParts(cells[i],key,station),()=>dirty=true)
+   const parts=stationParts(cells[i],key,station)
+   cells[i].parts=parts.map(({name,desc,look})=>({name,desc,look}))
+   labels=callouts(host,R,camera,parts,()=>dirty=true)
   }
+ }
+ // Rebuild just the current topic. Keep the renderer, lights, control bindings
+ // and playback clock. Pivots and picking must always use the new meshes.
+ function setQuality(mode){
+  if(!host||quality===mode)return
+  const saved={position:camera.position.clone(),target:ctrl.target.clone(),zoom:camera.zoom,
+   comparing,spread,homeZoom,labels:labels?.snapshot()}
+  attach(host,id,at,clicked,single,stationInfo,mode)
+  seek(clock)
+  if(saved.comparing)compare(true)
+  if(saved.spread){
+   camera.zoom=saved.homeZoom
+   separate(saved.spread)
+  }
+  if(saved.labels)labels?.restore(saved.labels,split)
+  ctrl.target.copy(saved.target)
+  camera.position.copy(saved.position)
+  camera.zoom=saved.zoom
+  ctrl.update();camera.updateProjectionMatrix()
+  dirty=true
  }
  function preset(angle){
   const direction=V(...angle).normalize()
@@ -284,12 +316,12 @@ function create(){
   scene.environmentIntensity=dark?.78:.98
   dirty=true
  }
- return {cells,separate,setTheme,get specimens(){return samples},attach,show,compare,frame,seek,draw,load,preview,preset,get dirty(){return dirty},get clock(){return clock},get active(){return at},get single(){return single},disconnect(){
+ return {cells,separate,setTheme,setQuality,get quality(){return quality},get specimens(){return samples},attach,show,compare,frame,seek,draw,load,preview,preset,get dirty(){return dirty},get clock(){return clock},get active(){return at},get single(){return single},disconnect(){
   clearTimeout(detachTimer)
   if(releasePending)detachTimer=setTimeout(()=>{
    if(!host){releasePending?.();releasePending=null}
   },500)
-  clicked=null;labels?.dispose();labels=null;separate(0);resize.disconnect();host?.removeEventListener("viewportchange",size);host=null}}
+  stationInfo=null;clicked=null;labels?.dispose();labels=null;separate(0);resize.disconnect();host?.removeEventListener("viewportchange",size);host=null}}
 }
 let instance
 export {plan}

@@ -9,6 +9,7 @@ async ({id,quality,render})=>{
  const {steps}=routes[id],engine=line(),entries=plan[id]
  await prepare(id)
  engine.load(id,quality)
+ if(engine.quality!==quality)throw Error('模型档次未切换 '+id)
  if(engine.cells.length!==steps.length||entries.length!==steps.length)throw Error('工位数量不符 '+id)
  const rows=[]
  const seen=new Set()
