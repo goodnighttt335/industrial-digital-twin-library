@@ -1,3 +1,4 @@
+import {industrial} from '../twin/industrial.js'
 import {precise,segments} from '../twin/precision.js'
 import * as T from 'three'
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
@@ -11,9 +12,32 @@ function coat(c,m,r,t='steel'){
  return new T.MeshStandardMaterial({color:c,metalness:m,roughness:r,map:tex,roughnessMap:tex,bumpMap:tex,bumpScale:t==='steel'?.00069:.00125,side:T.DoubleSide})
 }
 export const stainless=coat(0xb7babc,.92,.42),chrome=coat(0xe3e5e5,.9,.31),zinc=coat(0x898d91,.83,.52),graphite=coat(0x444c52,.78,.55),white=coat(0xe5e5dc,.35,.5,'paint'),blue=coat(0x35545f,.48,.51,'paint'),bronze=coat(0xb98545,.85,.41),dark=coat(0x222932,.3,.72,'paint'),yellow=coat(0xf1a22a,.41,.48,'paint'),red=coat(0xb42d1c,.34,.5,'paint'),floor=coat(0x7b8183,.1,.87,'floor'),oxide=coat(0x8b5333,.27,.93,'paint')
+// Shared source materials also serve the dedicated refinery viewer. Keep them immutable.
+const variants=new Map()
+function polished(m){
+ if(variants.has(m))return variants.get(m)
+ const spec=m===stainless?[0xc2c9cd,'brushed',.96,.31,.24]:
+  m===chrome?[0xe0e3e5,'brushed',.99,.20,.11]:
+  m===zinc?[0x919aa4,'brushed',.88,.47,.31]:
+  m===graphite?[0x495461,'cast',.78,.50,.13]:
+  m===bronze?[0xe0a658,'brushed',.94,.32,.25]:
+  m===blue?[0x235577,'cast',.06,.39,.26]:
+  m===white?[0xe4e6e3,'paint',.015,.36,.13]:
+  m===floor?[0x9ca2a5,'cast',.02,.83,.24]:
+  m===dark?[0x24292f,'cast',.02,.78,.09]:
+  m===oxide?[0x85462e,'cast',.27,.84,.28]:
+  m===yellow||m===red?[m.color,'paint',.03,.37,.14]:null
+ if(!spec)return m
+ const material=industrial(...spec,T.DoubleSide)
+ variants.set(m,material)
+ return material
+}
+export function tankFinish(){
+ return precise ? asset('tank-coating',()=>industrial(0xdee2e2,'cladding',.035,.4,.26,T.DoubleSide)) : white
+}
 export function group(p,x=0,y=0,z=0){const g=new T.Group();p?.add(g);g.position.set(x,y,z);return g}
 export function mesh(p,m,g,x=0,y=0,z=0){
- const o=new T.Mesh(g,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;p.add(o);return o
+ const o=new T.Mesh(g,precise?polished(m):m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;p.add(o);return o
 }
 export function box(p,m,x,y,z,w,h,d,r=0){
  const g=asset('b'+(r?[w,h,d,r]:''),()=>r?new RoundedBoxGeometry(w,h,d,1,r):new T.BoxGeometry())

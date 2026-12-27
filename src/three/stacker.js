@@ -1,3 +1,4 @@
+import {industrial} from './twin/industrial.js'
 import {precise,segments} from './twin/precision.js'
 import {studio,finish} from './twin/finish.js'
 import * as T from 'three'
@@ -20,7 +21,12 @@ export function stacker(host,onSelect,enhance,inspect,embedded=null){
   studio(T,scene,r,enhance ? undefined : RoomEnvironment)
  }
  const mats={},shapes={},selectables=[],parts3=[],targets=[],geoms=[]
- function material(color,m=.23,h=.38){return color.isMaterial?color:mats[color]??=new T.MeshStandardMaterial({color,metalness:m,roughness:h+.055,map:finish(m>.6?(precise?"satin":"steel"):"paint"),roughnessMap:finish(m>.6?(precise?"satin":"steel"):"paint")})}
+ function material(color,m=.23,h=.38){
+  if(color.isMaterial)return color
+  if(precise)return mats[color]??=m>.6?industrial(color,'brushed',.93,.34,.22):industrial(color,'paint',.035,h+.04,.15)
+  const texture=finish(m>.6?'steel':'paint')
+  return mats[color]??=new T.MeshStandardMaterial({color,metalness:m,roughness:h+.055,map:texture,roughnessMap:texture})
+ }
  const white=material('#e4ebf0',.35),blue=material('#426675',.36),grey=material('#697d95',.55),al=material('#bccad5',.75,.28),ink=material('#1c2c3a',.48),black=material('#0a1725'),orange=material('#ff7824'),glass=new T.MeshStandardMaterial({color:'#89d9ee',transparent:true,opacity:.105,roughness:.15,depthWrite:false})
  function add(p,a,x=0,y=0,z=0){p.add(a);a.position.set(x,y,z);return a}
  function group(p,...args){return add(p,new T.Group(),...args)}

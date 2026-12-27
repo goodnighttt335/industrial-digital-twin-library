@@ -41,12 +41,15 @@ function texture(kind){
  }
  let t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=8;return t
 }
+import {industrial} from '../twin/industrial.js'
+import {precise} from '../twin/precision.js'
 export function assembly(embedded=false){
  const root=new T.Group(),parts=info.map(([name],id)=>{const g=new T.Group();g.name=name;g.userData.id=id;root.add(g);return g})
  const [shell,heads,plates,bundle,platesB,hardware,ports,support,tag]=parts
  const brush=texture(0),grain=texture(1)
  brush.repeat.set(1.7,2.3)
  function metal(color,m=.9,r=.4,map=brush){
+  if(precise)return industrial(color,map===brush?'brushed':'cast',m>.65?m:.035,r,.22)
   return new T.MeshStandardMaterial({color,metalness:m,roughness:r,map,roughnessMap:map,bumpMap:map,bumpScale:map===brush?.00035:.00065})
  }
  const ss=metal(0xa3aab1,.91,.48),light=metal(0xe3e3db,.93,.34),gun=metal(0x4e555a,.85,.5,grain),nut=metal(0x969b9f,.9,.4,grain),weld=metal(0x8a8173,.82,.51,grain),paint=metal(0x374953,.45,.54,grain),gold=metal(0xb88951,.91,.41),black=metal(0x262524,.1,.79,grain),edge=metal(0xd25123,.38,.49,grain)

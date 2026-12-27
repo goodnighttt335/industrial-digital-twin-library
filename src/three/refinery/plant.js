@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {assembly} from '../exchanger/model.js'
-import {pi,tau,V,group,mesh,box,cyl,ring,rod,shell,cap,pipe,flange,bolt,ladder,rail,deck,label,dial,skid,pump,valve,manway,consolidate,stainless as ss,chrome,zinc,graphite,white,blue,bronze,dark,yellow,red,floor,oxide} from './hardware.js'
+import {precise} from '../twin/precision.js'
+import {pi,tau,V,tankFinish,group,mesh,box,cyl,ring,rod,shell,cap,pipe,flange,bolt,ladder,rail,deck,label,dial,skid,pump,valve,manway,consolidate,stainless as ss,chrome,zinc,graphite,white,blue,bronze,dark,yellow,red,floor,oxide} from './hardware.js'
 export const data=[
  ['01','接收计量','TK–101','原油接收与计量','原油','原油进料','罐内库存变化','跟踪来料、库存与出罐交接。液面变化为示意，计量边界以罐号和批次为准。'],
  ['02','馏分分离','C–201','常减压蒸馏系统','原油进料','分路馏分','气体、其他馏分与渣油','馏分在不同高度引出。此处只追踪一支进入后续转化的馏分，其他出口独立记账。'],
@@ -39,7 +40,7 @@ export function station(index,rich=true){
  function tank(p,q,rim,x,z,r,h,id,before){
   cyl(p,floor,x,.094,z,r+.154,.188,'y',96)
   cyl(p,graphite,x,.222,z,r+.044,.092,'y',96)
-  cut(p,x,.244,z,r,h,white,-.63,.87)
+  cut(p,x,.244,z,r,h,tankFinish(),-.63,.87)
   for(let i=0;i<8;i++){
    const y=.25+h*i/8
    ring(p,i?zinc:graphite,x,y,z,r,.008,'y',112)
@@ -60,7 +61,9 @@ export function station(index,rich=true){
    cyl(rim,ss,x+.624*r*s,top+.261,z,.087,.282)
    cyl(rim,blue,x+.624*r*s,top+.417,z,.153,.064)
   }
-  const oil=cyl(q,before?new T.MeshStandardMaterial({color:0x522b18,roughness:.27}):colors[4],x,1,z,r-.045,1,'y',88)
+  const fluid=precise?new T.MeshStandardMaterial({color:before?0x321910:0xd69836,roughness:.16,metalness:0}):
+   before?new T.MeshStandardMaterial({color:0x522b18,roughness:.27}):colors[4]
+  const oil=cyl(q,fluid,x,1,z,r-.045,1,'y',88)
   oil.userData.moving=true
   dynamics.push(u=>{oil.scale.y=h*(before?.68-.278*u:.22+.51*u);oil.position.y=.245+oil.scale.y/2})
   const a=1.04
