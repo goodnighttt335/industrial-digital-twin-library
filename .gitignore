@@ -8,6 +8,7 @@
 /docs/*
 !/docs/guide.md
 !/docs/architecture.md
+!/docs/mechanical.md
 !/docs/roadmap.md
 !/docs/assets.md
 /model_previews/*
