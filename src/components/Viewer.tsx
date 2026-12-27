@@ -138,6 +138,15 @@ export default function Viewer(props: Props) {
           </div>
         ) : null}
       </div>
+      {item.key === '25a-01' && (
+        <button className="trainToggle" aria-pressed="false" hidden>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+            <path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5" />
+            <circle cx="12" cy="12" r="4" />
+          </svg>
+          <span>泵组特写</span>
+        </button>
+      )}
       <div className="stationHeading">
         <h1>{item.title}</h1>
         <code>{item.key.toUpperCase()}</code>
@@ -271,6 +280,26 @@ export default function Viewer(props: Props) {
               <ViewIcon name="fold" />
             </button>
           </div>
+          {item.key === '25a-01' && (
+            <section className="pumpReadout">
+              <small>P-101　/　10 组部件</small>
+              <h2>卧式离心泵组</h2>
+              <dl>
+                <dt>传动</dt>
+                <dd>驱动电机 → 弹性联轴器 → 泵轴与叶轮</dd>
+                <dt>流向</dt>
+                <dd>左侧吸入口 → 叶轮中心 → 蜗壳 → 顶部出口</dd>
+              </dl>
+              <div className="checkNote">
+                <strong>
+                  <ViewIcon name="tip" />
+                  哪两处护罩保持静止？
+                </strong>
+                <p>黄色护罩隔开联轴器，电机尾罩包住风扇。拆解后看看两处护罩与转轴之间的间隙。</p>
+              </div>
+              <small>运动与尺寸为教学示意。特写模式仅导出泵组模型。</small>
+            </section>
+          )}
           {'route' in item ? (
             <small>{item.route}　/　{item.key.toUpperCase()}</small>
           ) : (

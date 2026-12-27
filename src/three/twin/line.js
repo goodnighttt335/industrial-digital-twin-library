@@ -95,7 +95,7 @@ function create(){
   if(!host?.isConnected||!w||!h)return
   // Label layout can request one more frame after lifting the mobile view.
   dirty=false
-  footprint(single?cells[at]:null)
+  footprint(single&&!detail?cells[at]:null)
   R.render(scene,camera)
   labels?.draw(split)
   for(const [i,o] of cells.entries()){
@@ -107,7 +107,35 @@ function create(){
  }
  ctrl.addEventListener('change',()=>{dirty=true})
  let quality='smooth',stationInfo,spread=0
- let labels,split=0,homeZoom=1,pivots
+ let labels,split=0,homeZoom=1,pivots,detail=null
+ // A subassembly is part of the live cell, not a second model or renderer.
+ // Restore exact visibility before reusing the cell in a process line.
+ function focusAssembly(active){
+  if(detail){
+   for(const o of detail.hidden)o.visible=true
+   detail.cell.parts=detail.parts
+   delete detail.cell.focusTitle
+   detail=null
+  }
+  const cell=cells[at]
+  if(active&&single&&cell?.detail){
+   const {groups,origin}=cell.detail
+   const hidden=[...groups[0].parent.children.filter(o=>!groups.includes(o)),
+     ...cell.p.children.filter(o=>o!==cell.f)].filter(o=>o.visible)
+   for(const o of hidden)o.visible=false
+   detail={cell,hidden,parts:cell.parts,origin:V(...origin).multiplyScalar(pitch/7)}
+   cell.parts=cell.parts?.slice(0,groups.length)
+   cell.focusTitle=cell.detail.title
+  }
+  floor.position.y=detail?-.003:-.31
+  labels?.setScope(active?null:cell?.detail)
+  contact?.(null)
+  frame()
+ }
+ function offset(amount){
+  if(!detail)return V(0,amount*.69,0)
+  return V(-.11,.72,1.03).multiplyScalar(amount*pitch/7)
+ }
  function separate(value){
   if(!single||(!value&&!pivots))return
   if(!pivots){
@@ -117,10 +145,11 @@ function create(){
   spread=value
   pivots(value)
   const ease=T.MathUtils.smoothstep(value,0,1)
-  const dy=(ease-split)*.69
-  camera.position.y+=dy;ctrl.target.y+=dy
+  const delta=offset(ease-split)
+  camera.position.add(delta);ctrl.target.add(delta)
   split=ease
-  camera.zoom=T.MathUtils.lerp(homeZoom,.81,ease)
+  if(detail)size(true)
+  camera.zoom=detail?homeZoom:T.MathUtils.lerp(homeZoom,.81,ease)
   camera.updateProjectionMatrix();dirty=true
   if(!value)pivots=null
  }
@@ -128,15 +157,19 @@ function create(){
   homeZoom=1
   const x=comparing?0:single?cells[at].p.position.x+(id==='22a'&&at===4?.68:0):id==='22a'?.57:0,len=single?1:cells.length
   const target=V(x,comparing?.75:id==='25a'?1.93:1.29,0),direction=comparing?V(.14,.614,1).normalize():V(single?.52:.24,single?.49:.54,1).normalize()
+  if(detail){
+   target.copy(detail.origin).add(V(x,.51*pitch/7,0))
+   direction.set(.38,.38,1).normalize()
+  }
   ctrl.minAzimuthAngle=comparing?-.82:-Infinity;ctrl.maxAzimuthAngle=comparing?.82:Infinity
   ctrl.target.copy(target);camera.position.copy(target).addScaledVector(direction,42)
-  target.y+=split*.69;camera.position.y+=split*.69;ctrl.target.copy(target);camera.zoom=1-.19*split;camera.lookAt(target);ctrl.update();size()
+  target.add(offset(split));camera.position.add(offset(split));ctrl.target.copy(target);camera.zoom=detail?1:1-.19*split;camera.lookAt(target);ctrl.update();size()
  }
- function size(){
+ function size(projectionOnly=false){
   if(!host?.clientWidth||!host.clientHeight)return
   w=host.clientWidth;h=host.clientHeight
-  const aspect=w/h,span=comparing?7.78:single?(id==='22a'&&at===4?7.64:6.62):cells.length*pitch+(id==='22a'?3.11:1.65)
-  const hh=Math.max(comparing?4.56:single?(id==='25a'?6.61:5.66):5.58+cells.length*.53,span/aspect)/2
+  const aspect=w/h,span=detail?(2.68+2.91*split)*pitch/7:comparing?7.78:single?(id==='22a'&&at===4?7.64:6.62):cells.length*pitch+(id==='22a'?3.11:1.65)
+  const hh=Math.max(detail?(1.91+1.02*split)*pitch/7:comparing?4.56:single?(id==='25a'?6.61:5.66):5.58+cells.length*.53,span/aspect)/2
   const space=single&&host.closest('.floatView')
   if(space){
    const right=parseFloat(space.style.getPropertyValue('--inset'))||0
@@ -149,7 +182,10 @@ function create(){
    if(camera.view?.enabled)camera.clearViewOffset()
   camera.left=-hh*aspect;camera.right=hh*aspect;camera.top=hh;camera.bottom=-hh;camera.updateProjectionMatrix()
   }
-  R.setPixelRatio(Math.min(window.devicePixelRatio||1,1.65));R.setSize(w,h,false);dirty=true
+  if(projectionOnly!==true){
+   R.setPixelRatio(Math.min(window.devicePixelRatio||1,1.65));R.setSize(w,h,false)
+  }
+  dirty=true
  }
  const resize=new ResizeObserver(()=>size())
  let pointer=null
@@ -230,9 +266,9 @@ function create(){
     plant=refinery(i)
     plant.root.scale.setScalar(pitch/7)
     f.add(plant.root)
-    for(const {g,travel,title,desc} of plant.parts){g.userData.split=[...travel.toArray(),0];g.userData.guide=[title,desc]}
+    for(const {g,travel,title,desc} of plant.parts){g.userData.split=[...travel.toArray(),g.userData.delay??0];g.userData.guide=[title,desc,g.userData.look]}
    }
-   const item=plant?{tick:u=>plant.tick(u,u>0&&u<1),note:plant.info[7]}:key==='22a'?{tick:paper(i,f,m),note:paperNotes[i]}:key==='36a'?car(i,f,m):key==='16a'?leafCell(i,f,m):dairy?dairy(plan[key][i].code,f,m):buildMachine(plan[key][i],f,m,stackMotion)
+   const item=plant?{detail:plant.detail,tick:u=>plant.tick(u,u>0&&u<1),note:plant.info[7]}:key==='22a'?{tick:paper(i,f,m),note:paperNotes[i]}:key==='36a'?car(i,f,m):key==='16a'?leafCell(i,f,m):dairy?dairy(plan[key][i].code,f,m):buildMachine(plan[key][i],f,m,stackMotion)
    const base=group(p)
    b(base,'#424749',0,-.194,0,4.57,.203,3.76,.056)
    b(base,'#959997',0,-.053,0,4.57,.101,3.736,.037)
@@ -283,6 +319,7 @@ function create(){
  }
  function attach(el,key,i,cb,one,station,mode='smooth'){
   stationInfo=station
+  if(detail)focusAssembly(false)
   separate(0)
   resize.disconnect();host?.removeEventListener("viewportchange",size);host=el;host.addEventListener("viewportchange",size);clicked=cb
   load(key,mode)
@@ -291,8 +328,14 @@ function create(){
   labels?.dispose();labels=null
   if(one&&host.closest('.floatView')){
    const parts=stationParts(cells[i],key,station)
+   const assembly=cells[i].detail
+   if(assembly){
+    const names=new Set(assembly.groups.map(g=>g.name))
+    parts.sort((a,b)=>Number(names.has(b.name))-Number(names.has(a.name)))
+   }
    cells[i].parts=parts.map(({name,desc,look})=>({name,desc,look}))
    labels=callouts(host,R,camera,parts,()=>dirty=true)
+   if(assembly)labels.setScope(assembly)
   }
  }
  // Rebuild just the current topic. Keep the renderer, lights, control bindings
@@ -300,10 +343,11 @@ function create(){
  function setQuality(mode){
   if(!host||quality===mode)return
   const saved={position:camera.position.clone(),target:ctrl.target.clone(),zoom:camera.zoom,
-   comparing,spread,homeZoom,labels:labels?.snapshot()}
+   comparing,spread,homeZoom,detail:!!detail,labels:labels?.snapshot()}
   attach(host,id,at,clicked,single,stationInfo,mode)
   seek(clock)
   if(saved.comparing)compare(true)
+  if(saved.detail)focusAssembly(true)
   if(saved.spread){
    camera.zoom=saved.homeZoom
    separate(saved.spread)
@@ -339,11 +383,12 @@ function create(){
   dark=mode==='dark'
   lighting()
  }
- return {cells,separate,setTheme,setQuality,markers:()=>labels?.markers(),get quality(){return quality},get specimens(){return samples},attach,show,compare,frame,seek,draw,load,preview,preset,get dirty(){return dirty},get clock(){return clock},get active(){return at},get single(){return single},disconnect(){
+ return {cells,separate,focusAssembly,setTheme,setQuality,markers:()=>labels?.markers(),get quality(){return quality},get specimens(){return samples},attach,show,compare,frame,seek,draw,load,preview,preset,get dirty(){return dirty},get clock(){return clock},get active(){return at},get single(){return single},disconnect(){
   clearTimeout(detachTimer)
   if(releasePending)detachTimer=setTimeout(()=>{
    if(!host){releasePending?.();releasePending=null}
   },500)
+  if(detail)focusAssembly(false)
   stationInfo=null;clicked=null;labels?.dispose();labels=null;separate(0);resize.disconnect();host?.removeEventListener("viewportchange",size);host=null}}
 }
 let instance

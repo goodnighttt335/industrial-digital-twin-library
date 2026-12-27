@@ -63,6 +63,16 @@ export function connectStation(
     try {
       const line = (engine = ports.engine())
       line.attach(host, id, index, () => {}, true, ports.station, useQuality.getState().mode)
+      const detail = root.querySelector<HTMLButtonElement>('.trainToggle')
+      if (detail && line.focusAssembly) {
+        detail.hidden = false
+        scope.listen(detail, 'click', () => {
+          const active = detail.getAttribute('aria-pressed') !== 'true'
+          line.focusAssembly?.(active)
+          detail.setAttribute('aria-pressed', String(active))
+          detail.querySelector('span')!.textContent = active ? '返回全景' : '泵组特写'
+        })
+      }
       scope.onDispose(useQuality.subscribe(({ mode }) => line.setQuality(mode)))
       line.setTheme?.(getEngineTheme())
       subscribeEngineTheme((mode) => {
@@ -103,12 +113,14 @@ export function connectStation(
         const canvas = host.querySelector('canvas')
         if (!canvas) return
         line.draw()
+        const current = line.cells[index]
+        const station = current.focusTitle ? { ...ports.station, title: current.focusTitle } : ports.station
         const html = stationSheet(
-          ports.station, line.cells[index], canvas.toDataURL('image/webp', 0.9),
+          station, current, canvas.toDataURL('image/webp', 0.9),
           ports.references, slider.disabled, line.markers(),
         )
         const link = document.createElement('a')
-        link.download = key + '-' + title + '-工位讲解单.html'
+        link.download = key + '-' + (current.focusTitle ?? title) + '-工位讲解单.html'
         link.href = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' }))
         link.click()
         setTimeout(() => URL.revokeObjectURL(link.href), 30000)
@@ -118,7 +130,8 @@ export function connectStation(
         save.disabled = true
         label.textContent = '生成中…'
         try {
-          await ports.exportGLB(line.cells[index], key, title)
+          const current = line.cells[index]
+          await ports.exportGLB(current, key, current.focusTitle ?? title)
           label.textContent = '导出 GLB'
           save.title = '再次导出 GLB'
         } catch (error) {

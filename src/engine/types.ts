@@ -26,6 +26,7 @@ export interface PartMarkers {
 }
 
 export interface StationCell {
+  focusTitle?: string
   quality: ModelQuality
   parts?: { name: string; desc: string; look?: string }[]
   f: { children: { userData: { guide?: unknown } }[] }
@@ -51,6 +52,7 @@ export interface StationEngine {
   frame(): void
   seek(position: number): void
   separate(value: number): void
+  focusAssembly?(active: boolean): void
   setTheme?(mode: EngineTheme): void
   show?(index: number, isolated: boolean): void
   compare?(enabled: boolean): void
