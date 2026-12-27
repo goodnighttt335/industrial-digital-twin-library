@@ -14,6 +14,11 @@ const paint=[0xc57f37,0xffb352,0xf29538,0xffd669,0xf6d577]
 const colors=paint.map(c=>new T.MeshStandardMaterial({color:c,metalness:.18,roughness:.29}))
 const signal=[0xffbe48,0x50e5fc,0xff7949].map(color=>new T.MeshBasicMaterial({color,toneMapped:false}))
 const dotGeom=new T.SphereGeometry(1,12,8)
+const band=new T.CylinderGeometry(1,1,1,20,1,true)
+const axis=V(0,1,0)
+const markers=[0xf5a01b,0x13b8cf,0xe74727].map(color=>new T.MeshStandardMaterial({
+ color,metalness:.12,roughness:.31,emissive:color,emissiveIntensity:.14,side:T.DoubleSide
+}))
 export function station(index,rich=true){
  const root=group(),parts=[],windows=[],dynamics=[],paths=[],slices=[]
  const info=data[index]
@@ -25,8 +30,10 @@ export function station(index,rich=true){
   const c=pipe(p,tone===1?zinc:ss,route,r)
   const dots=group(p)
   for(let i=0;i<number;i++){
-   const o=mesh(dots,signal[tone],dotGeom)
-   o.scale.setScalar(r*1.41);o.userData.moving=true;o.castShadow=false
+   const o=precise?mesh(dots,markers[tone],band):mesh(dots,signal[tone],dotGeom)
+   if(precise)o.scale.set(r*1.09,r*1.37,r*1.09)
+   else o.scale.setScalar(r*1.41)
+   o.userData.moving=true;o.castShadow=false
   }
   paths.push({dots,c,tone})
  }
@@ -362,7 +369,11 @@ export function station(index,rich=true){
   for(const fn of dynamics)fn(u)
   for(const {dots,c,tone} of paths){
    dots.visible=show
-   if(show)dots.children.forEach((o,i)=>o.position.copy(c.getPointAt((i/dots.children.length+u*(tone===2?1.42:1))%1)))
+   if(show)dots.children.forEach((o,i)=>{
+    const t=(i/dots.children.length+u*(tone===2?1.42:1))%1
+    o.position.copy(c.getPointAt(t))
+    if(o.geometry===band)o.quaternion.setFromUnitVectors(axis,c.getTangentAt(t))
+   })
   }
  }
  pose(true,0);tick(.35)
