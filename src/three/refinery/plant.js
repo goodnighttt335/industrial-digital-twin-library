@@ -1,7 +1,10 @@
 import * as T from 'three'
+import {pumpTrain} from './pumpTrain.js'
+import {metering} from './metering.js'
+import {joint,gate,pressure} from './fittings.js'
 import {assembly} from '../exchanger/model.js'
 import {precise} from '../twin/precision.js'
-import {pi,tau,V,tankFinish,group,mesh,box,cyl,ring,rod,shell,cap,pipe,flange,bolt,ladder,rail,deck,label,dial,skid,pump,valve,manway,consolidate,stainless as ss,chrome,zinc,graphite,white,blue,bronze,dark,yellow,red,floor,oxide} from './hardware.js'
+import {pi,tau,V,tankFinish,group,mesh,box,cyl,ring,rod,shell,cap,pipe,flange,bolt,ladder,rail,deck,label,dial,skid,valve,manway,consolidate,stainless as ss,chrome,zinc,graphite,white,blue,bronze,dark,yellow,red,floor,oxide} from './hardware.js'
 export const data=[
  ['01','接收计量','TK–101','原油接收与计量','原油','原油进料','罐内库存变化','跟踪来料、库存与出罐交接。液面变化为示意，计量边界以罐号和批次为准。'],
  ['02','馏分分离','C–201','常减压蒸馏系统','原油进料','分路馏分','气体、其他馏分与渣油','馏分在不同高度引出。此处只追踪一支进入后续转化的馏分，其他出口独立记账。'],
@@ -22,12 +25,13 @@ const markers=[0xf5a01b,0x13b8cf,0xe74727].map(color=>new T.MeshStandardMaterial
 export function station(index,rich=true){
  const root=group(),parts=[],windows=[],dynamics=[],paths=[],slices=[]
  const info=data[index]
+ let detail
  function part(title,desc,travel=[0,0,0],inside=false){
   const g=group(root);g.name=title;g.userData.part=parts.length
   parts.push({g,title,desc,inside,travel:V(...travel)});return g
  }
- function tracer(p,route,tone=0,r=.075,number=4){
-  const c=pipe(p,tone===1?zinc:ss,route,r)
+ function tracer(p,route,tone=0,r=.075,number=4,corner){
+  const c=pipe(p,tone===1?zinc:ss,route,r,corner)
   const dots=group(p)
   for(let i=0;i<number;i++){
    const o=precise?mesh(dots,markers[tone],band):mesh(dots,signal[tone],dotGeom)
@@ -78,7 +82,10 @@ export function station(index,rich=true){
   const a=1.04
   const g=group(p,x,0,z);g.rotation.y=a
   label(g,id,0,h*.72,r+.027,.782,.277)
-  manway(g,0,.681,r-.105,.174)
+  // Keep the access flange clear of both tank outlet nozzles.
+  const access=before?group(p,x,0,z):g
+  if(before)access.rotation.y=1.505
+  manway(access,0,.681,r-.105,.174)
  }
  function tower(p,access,x,z,r,h,id,color=ss,from=.71){
   cyl(p,floor,x,.131,z,r+.192,.262)
@@ -138,7 +145,7 @@ export function station(index,rich=true){
   const z=2.013+n*.184,y=.452-n*.078
   if(!n)tracer(transfer,[[-3.5,y,z],[3.5,y,z]],0,.079,7)
   else pipe(transfer,n===1?zinc:graphite,[[-3.5,y,z],[3.5,y,z]],.055)
-  for(let j=-1;j<=1;j++)flange(transfer,j*2.222+.34,y,z,n?.055:.079,'x',6)
+  for(let j=-1;j<=1;j++)(precise?joint:flange)(transfer,j*2.222+.34,y,z,n?.055:.079,'x',6)
  }
  for(let x of [-3,-1.03,1.03,3]){
   box(transfer,blue,x,.119,2.195,.126,.238,.719)
@@ -149,8 +156,6 @@ export function station(index,rich=true){
   const oil=part('库存液面','原油出罐时示意液面下降。动画没有标定体积和密度。',[0,0,0],true)
   const roof=part('罐顶与护栏','锥顶、加强筋、顶部接管及环形护栏组成罐顶结构。',[0,1.01,0])
   const stair=part('盘梯与液位标尺','阶梯沿外壁上升。外置刻度用于定位仪表，实际交接依靠经核验的记录。',[-.71,0,0])
-  const meter=part('计量管段','流量仪表与管段相连。原油交接与后续产量应分开统计。',[.71,0,0])
-  const drive=part('输送泵组','底座承托泵和电机，中间的黄色罩壳覆盖联轴器。',[.36,0,.53])
   tank(wall,oil,roof,-1.088,-.51,1.762,3.61,'TK-101',true)
   const x=-1.088,z=-.51
   const pts=[[],[]]
@@ -165,36 +170,18 @@ export function station(index,rich=true){
   }
   for(const a of pts)mesh(stair,yellow,new T.TubeGeometry(new T.CatmullRomCurve3(a),88,.017,10))
   gauge(stair,-2.14,.346,.992,3.05)
-  pump(drive,1.875,.992)
-  // Tie both metering branches into the visible transfer spool.
-  for(const j of [-1,1]){
-   const z=-.961+j*.287
-   pipe(meter,zinc,[[.64,.585,z],[.428,.585,z],[.428,.585,-.507]],.077)
-   flange(meter,.802,.585,z,.077,'x')
-  }
-  pipe(meter,ss,[[2.93,.585,.459],[2.93,.585,.992],[2.938,.829,.992]],.077)
-  for(let u of [1.113,2.524])for(let j of [-1,1])box(meter,graphite,u,.408,-.961+j*.287,.083,.225,.128)
+  const train=pumpTrain(part,1.905,.992,{fine:precise})
+  dynamics.push(train.tick)
+  const line=metering(part,tracer,train,precise)
+  // Full view labels describe the path. All parts remain separately pickable.
+  const primary=[wall,roof,stair,...train.overview,line.meter,line.block,transfer]
+  const secondary=[line.rack,line.gauge,line.walk,line.cabinetPart,line.gearbox]
+  detail={title:'P-101 卧式离心泵组',origin:train.origin,groups:train.groups,
+   compact:primary.map(g=>g.name),overview:primary.concat(secondary).map(g=>g.name)}
   for(let i=0;i<6;i++){
    const a=-.78-i*.426,y=.146+i*.5868
    const bracket=group(stair,x,y,z);bracket.rotation.y=a
    rod(bracket,graphite,[0,-.181,1.731],[0,-.034,2.104],.022)
-  }
-  tracer(meter,[[.535,.705,.064],[.756,.705,.064],[.756,.61,.992],[.856,.61,.992]],0,.08,2)
-  tracer(meter,[[1.371,1.069,.992],[1.371,1.53,.992],[2.938,1.53,.992],[2.938,.452,.992],[2.938,.452,2.013]],0,.08)
-  valve(meter,1.78,1.53,.992);dial(meter,2.71,1.53,.992)
-  cyl(meter,blue,2.344,1.53,.992,.138,.42,'x')
-  for(const j of [-1,1])flange(meter,2.344+j*.214,1.53,.992,.099,'x')
-  cyl(meter,ss,2.344,1.795,.992,.038,.275)
-  cyl(meter,blue,2.344,1.965,.992,.15,.218,'z')
-  label(meter,'FT-101',2.344,1.967,1.113,.247,.091)
-  for(let a of [1.27,2.827])foot(meter,a,.93,1.473,.075)
-  skid(meter,1.963,-.961,2.15,1.224)
-  for(let i of [-1,1]){
-   const z=-.961+i*.287
-   pipe(meter,ss,[[.64,.585,z],[2.93,.585,z],[2.93,.585,.459]],.077)
-   valve(meter,1.428,.585,z)
-   for(let x of [1.97,2.48])flange(meter,x,.585,z,.086,'x')
-   box(meter,blue,2.217,.585,z,.349,.35,.31,.04)
   }
  }else if(index===1){
   const c=part('常压塔壳体','不同馏分由不同位置引出。这里只连接代表性流股。')
@@ -321,10 +308,10 @@ export function station(index,rich=true){
   for(let j=0;j<3;j++){
    const y=.725+j*.65,z=-.639
    tracer(header,[[-3.19,y,z],[-.332,y,z]],j===0?0:1,.088,4)
-   valve(header,-2.403,y,z)
+   ;(precise?gate:valve)(header,-2.403,y,z)
    cyl(header,blue,-1.293,y,z,.147,.58,'x')
    for(let k of [-1,1])flange(header,-1.293+k*.31,y,z,.106,'x')
-   dial(header,-1.282,y+.14,z)
+   ;(precise?pressure:dial)(header,-1.282,y+.14,z)
    for(let x of [-2.84,-.688])box(header,graphite,x,y-.109,z-.155,.096,.092,.414)
    label(header,'FT-50'+(j+1),-1.293,y,z+.151,.457,.139)
   }
@@ -348,7 +335,7 @@ export function station(index,rich=true){
   }
   tracer(mix,[[.308,.723,1.364],[1.049,.723,1.364],[1.049,.723,.706]],0,.091,2)
   pipe(mix,ss,[[1.966,.559,.682],[1.966,.559,1.328],[3.131,.559,1.328],[3.131,.452,2.013]],.083)
-  valve(mix,2.527,.559,1.328)
+  ;(precise?gate:valve)(mix,2.527,.559,1.328)
   label(access,'MX-501',-1.024,.373,1.429,.656,.185)
   box(access,graphite,-1.024,.222,1.355,.044,.446,.065)
  }
@@ -377,5 +364,5 @@ export function station(index,rich=true){
   }
  }
  pose(true,0);tick(.35)
- return {root,parts,info,height:H[index],pose,tick}
+ return {root,parts,info,detail,height:H[index],pose,tick}
 }

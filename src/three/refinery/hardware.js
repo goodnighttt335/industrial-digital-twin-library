@@ -32,6 +32,10 @@ function polished(m){
  variants.set(m,material)
  return material
 }
+// Formed sheet steel has a finer paint grain than the adjacent cast motor frame.
+export function cowlFinish(){
+ return precise ? asset('motor-cowl',()=>industrial(0x225276,'paint',.075,.36,.12,T.DoubleSide)) : blue
+}
 export function tankFinish(){
  return precise ? asset('tank-coating',()=>industrial(0xdee2e2,'cladding',.035,.4,.26,T.DoubleSide)) : white
 }
@@ -71,18 +75,18 @@ export function rod(p,m,from,to,r,N=12){
  const u=V(...from),v=V(...to),a=cyl(p,m,...u.clone().lerp(v,.5).toArray(),r,v.distanceTo(u),'y',N)
  a.quaternion.setFromUnitVectors(V(0,1,0),v.sub(u).normalize());return a
 }
-export function path(points,R=.14){
+export function path(points,R=.14,corner=.41){
  const pts=points.map(v=>V(...v)),curve=new T.CurvePath()
  let prev=pts[0]
  for(let i=1;i<pts.length-1;i++){
-  const q=pts[i],r=Math.min(R,pts[i-1].distanceTo(q)*.41,pts[i+1].distanceTo(q)*.41)
+  const q=pts[i],r=Math.min(R,pts[i-1].distanceTo(q)*corner,pts[i+1].distanceTo(q)*corner)
   const a=q.clone().lerp(pts[i-1],r/q.distanceTo(pts[i-1])),b=q.clone().lerp(pts[i+1],r/q.distanceTo(pts[i+1]))
   curve.add(new T.LineCurve3(prev,a));curve.add(new T.QuadraticBezierCurve3(a,q,b));prev=b
  }
  curve.add(new T.LineCurve3(prev,pts.at(-1)));return curve
 }
-export function pipe(p,m,points,r=.06){
- const c=path(points,Math.max(.13,2.2*r))
+export function pipe(p,m,points,r=.06,corner){
+ const c=path(points,Math.max(.13,2.2*r),corner)
  if(points.length===2)rod(p,m,...points,r,28)
  else mesh(p,m,new T.TubeGeometry(c,points.length*18,r,16,false))
  return c
@@ -171,28 +175,6 @@ export function skid(p,x,z,w,d){
   box(p,blue,x,.268,z+j*(d/2-.115),w-.16,.116,.126)
   for(let i of [-1,1])bolt(p,x+i*(w/2-.16),.33,z+j*(d/2-.115),.041)
  }
-}
-export function pump(p,x,z){
- const g=group(p,x,0,z);skid(g,0,0,1.93,.814)
- for(let i of [-1,1])box(g,graphite,.28,.387,i*.165,.824,.148,.136)
- cyl(g,blue,.31,.61,0,.267,.8,'x')
- for(let i=0;i<27;i++){
-  const q=group(g,.3,.61,0);q.rotation.x=i*tau/27
-  box(q,blue,0,.277,0,.69,.049,.016)
- }
- for(let j of [-1,1])cyl(g,graphite,.31+j*.408,.61,0,.29,.056,'x')
- cap(g,blue,.747,.61,0,.268,.09).rotation.z=-pi/2
- box(g,blue,.335,.934,0,.31,.16,.257,.023)
- for(let j of [-1,1])cyl(g,chrome,.34+j*.081,.934,.14,.04,.062,'z',8)
- cyl(g,yellow,-.236,.61,0,.142,.222,'x')
- for(let i=0;i<7;i++)ring(g,graphite,-.326+.031*i,.61,0,.142,.005,'x',32)
- cyl(g,blue,-.544,.61,0,.291,.376,'x')
- box(g,blue,-.53,.35,0,.328,.121,.45)
- flange(g,-.735,.61,0,.166,'x')
- cyl(g,stainless,-.874,.61,0,.083,.298,'x')
- cyl(g,blue,-.504,.927,0,.082,.28)
- flange(g,-.504,1.069,0,.082)
- label(g,'PUMP',.31,.609,.306,.345,.119)
 }
 export function dial(p,x,y,z){
  rod(p,bronze,[x,y,z],[x,y+.235,z],.024)

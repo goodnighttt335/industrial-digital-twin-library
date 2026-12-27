@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
-import {pi,tau,group,mesh,box,cyl,ring,label,blue,graphite,dark,zinc,chrome,stainless} from './hardware.js'
+import {pi,tau,group,mesh,cowlFinish,box,cyl,ring,label,blue,graphite,dark,zinc,chrome,stainless} from './hardware.js'
 
 // All three groups share one mounting datum. The wheel stays on the shaft
 // when the cowl is pulled to the right. Dimensions are illustrative.
@@ -101,20 +101,21 @@ export function motor(body,fan,boxGroup,{fine=true,tag='M-101'}={}){
  rotor.userData.moving=true
 
  // Open cowl and real grille gaps, so the wheel remains visible end-on.
- profile(cover,blue,[[.642,.265],[.692,.265],[.837,.254],[.887,.235],[.903,.22],
+ const coating=cowlFinish()
+ profile(cover,coating,[[.642,.265],[.692,.265],[.837,.254],[.887,.235],[.903,.22],
   [.909,.2],[.909,.192],[.896,.192],[.881,.223],[.83,.244],[.683,.255],[.642,.255],[.642,.265]],fine?56:24)
- shaft(cover,blue,.914,.047,.026,24)
+ shaft(cover,coating,.914,.047,.026,24)
  if(fine)shaft(cover,zinc,.929,.032,.008,18)
  const bands=fine?7:3
  for(let k=1;k<=bands;k++){
   const r=.043+.157*k/(bands+1)
-  profile(cover,blue,[[.897,r+.004],[.911,r+.004],[.911,r-.004],[.897,r-.004],[.897,r+.004]])
+  profile(cover,coating,[[.897,r+.004],[.911,r+.004],[.911,r-.004],[.897,r-.004],[.897,r+.004]])
  }
  for(let i=0;i<8;i++){
   const q=radial(cover,i*tau/8)
-  box(q,blue,.902,.12,0,.017,.167,.01)
+  box(q,coating,.902,.12,0,.017,.167,.01)
   if(i%2){
-   box(q,blue,.682,.249,0,.041,.031,.042)
+   box(q,coating,.682,.249,0,.041,.031,.042)
    if(fine)cyl(q,stainless,.682,.271,0,.012,.011,'y',6)
   }
  }

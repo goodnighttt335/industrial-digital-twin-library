@@ -110,7 +110,7 @@ function fill(){
  $('foot').children[1].hidden=!wide&&stage===0
  $('cat').hidden=!wide&&stage!==2
  $('return').href=$('route').href='../library.html#25a/map/'+(stage+1)
- $('parts').innerHTML=parts().map(({title},i)=>`<div class="part"><button data-id="${i}"><code>0${i+1}</code>${title}</button><button class="eye" data-hide="${i}" aria-label="显示或隐藏${title}">${eye}</button></div>`).join('')
+ $('parts').innerHTML=parts().map(({title},i)=>`<div class="part"><button data-id="${i}"><code>${String(i+1).padStart(2,'0')}</code>${title}</button><button class="eye" data-hide="${i}" aria-label="显示或隐藏${title}">${eye}</button></div>`).join('')
  Array.from($('steps').children).forEach((o,i)=>o.classList.toggle('active',i===stage))
 }
 function tick(){
