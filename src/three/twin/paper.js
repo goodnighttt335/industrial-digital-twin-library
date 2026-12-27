@@ -1,3 +1,4 @@
+import {precise} from './precision.js'
 import {V,group,b,cy,pi,clamp,ring,rod,pipe,roll,motor,panel,rail,feet,belt,arcShell,ink,navy,blue,trim,white,steel,alu,dark,safety,gold,green,kraft,pulp,wet,water} from './kit.js'
 const frac=t=>t-Math.floor(t)
 export const paperNotes=[
@@ -91,6 +92,16 @@ export function paper(index,f,m){
   const swirl=group(m,x,1.41,0)
   cy(swirl,pulp,0,-.14,0,.967,.284)
   cy(swirl,steel,0,.07,0,.23,.22,'y',1.4)
+  if(precise){
+   cy(swirl,ink,0,.182,0,.19,.025)
+   cy(swirl,alu,0,.199,0,.117,.024)
+   for(let j=0;j<8;j++)cy(swirl,alu,.154*Math.cos(j*pi/4),.205,.154*Math.sin(j*pi/4),.016,.022,'y',1,6)
+   for(let j=0;j<9;j++){
+    const g=group(ax);g.rotation.y=1.1+j*.51
+    b(g,steel,0,1.657,1.035,.107,.137,.016)
+    for(const s of dir)cy(g,ink,0,1.657+s*.044,1.052,.014,.018,'z',1,6)
+   }
+  }
   for(let i=0;i<5;i++){
    let g=group(swirl);g.rotation.y=i*2*pi/5
    b(g,navy,.41,.051,0,.48,.092,.12).rotation.y=.34

@@ -1,3 +1,4 @@
+import {precise} from './precision.js'
 import * as T from 'three'
 import {mesh,group,b,cy,ring,rod,pipe,mat,pi,steel,alu,ink,navy,blue,dark,safety,white,gold,green,smooth,mechanism} from './kit.js'
 const sides=[-1,1],glass=new T.MeshStandardMaterial({color:0xc3ecf5,roughness:.18,metalness:.18,transparent:true,opacity:.28,depthWrite:false})
@@ -20,6 +21,14 @@ export function dial(p,x,y,z,r=.11){
   const a=i*.41
   b(p,ink,x+r*.74*Math.sin(a),y+r*.74*Math.cos(a),z+.053,.006,r*.16,.006).rotation.z=-a
  }
+ if(precise){
+  ring(p,alu,x,y,z+.058,r*.956,.005,'z')
+  for(let i=-19;i<=19;i++){
+   if(i%4===0)continue
+   const a=i*.1025
+   b(p,ink,x+r*.793*Math.sin(a),y+r*.793*Math.cos(a),z+.055,.002,r*.07,.004).rotation.z=-a
+  }
+ }
  rod(p,'#b53220',[x,y,z+.061],[x+r*.45,y+r*.39,z+.061],.007)
  cy(p,ink,x,y,z+.062,.014,.012,'z')
 }
@@ -32,7 +41,12 @@ export function flange(p,x,y,z,r,axis='y'){
  cy(g,ink,0,0,0,r*.97,.009)
  for(let i=0;i<8;i++){
   const a=i*pi/4
-  cy(g,ink,r*.79*Math.sin(a),0,r*.79*Math.cos(a),r*.089,.118,'y',1,6)
+  const x=r*.79*Math.sin(a),z=r*.79*Math.cos(a)
+  cy(g,ink,x,0,z,r*.089,.118,'y',1,6)
+  if(precise)for(const s of sides){
+   cy(g,alu,x,s*.045,z,r*.131,.006,'y',1,16)
+   cy(g,steel,x,s*.053,z,r*.104,.011,'y',1,6)
+  }
  }
 }
 export function vessel(q,r,H,mixed){

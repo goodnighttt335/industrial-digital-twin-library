@@ -6,6 +6,7 @@ import Bookmark from './Bookmark'
 import ViewIcon from './ViewIcon'
 import CameraMenu from './CameraMenu'
 import type { CameraHandle } from './CameraMenu'
+import ModelQuality from './ModelQuality'
 import { useTheme } from '../stores/theme'
 import { useMemo, useLayoutEffect, useState, useRef } from 'react'
 type Props = {
@@ -142,6 +143,7 @@ export default function Viewer(props: Props) {
         <code>{item.key.toUpperCase()}</code>
       </div>
       <div ref={actions} className="viewActions">
+        {'route' in item && <ModelQuality />}
         <button data-ly="copy" title="复制设备链接" aria-label="复制设备链接">
           <ViewIcon name="share" />
         </button>
@@ -270,7 +272,7 @@ export default function Viewer(props: Props) {
             </button>
           </div>
           {'route' in item ? (
-            <small>{item.route}</small>
+            <small>{item.route}　/　{item.key.toUpperCase()}</small>
           ) : (
             <small>化学原料和化学制品　 /　 {item.category}</small>
           )}
@@ -315,6 +317,10 @@ export default function Viewer(props: Props) {
                   <p>{item.observation}</p>
                 </div>
               ) : null}
+              <button className="stationSheet" title="保存当前视角和工艺信息，离线查看或打印" disabled>
+                <ViewIcon name="export" />
+                下载工位讲解单
+              </button>
               <a href={item.href} className="mb-link">
                 查看完整工艺
                 <ViewIcon name="arrow" />

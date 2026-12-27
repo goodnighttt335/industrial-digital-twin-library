@@ -3,11 +3,22 @@ import {GLTFExporter} from 'three/addons/exporters/GLTFExporter.js'
 // Bake instance matrices for clients without EXT_mesh_gpu_instancing. Exclude presentation geometry.
 export async function exportStation(cell,key,title){
  const scene=new T.Scene()
- scene.name=title;scene.userData={station:key,source:'良夜工业 V20',usage:'Teaching model, illustrative scale, static snapshot'}
+ scene.name=title;scene.userData={
+  station:key,quality:cell.quality,creator:'良夜工业 / Liangye Industrial',
+  source:'https://github.com/goodnighttt335/industrial-digital-twin-library',
+  license:'https://creativecommons.org/licenses/by/4.0/',
+  usage:'Teaching model, illustrative scale, static snapshot',
+ }
  const materials=new Map(),textures=new Map()
  cell.p.updateWorldMatrix(true,true)
  const inv=cell.p.matrixWorld.clone().invert()
- for(const [source,name] of [[cell.f,'固定结构'],[cell.m,'运动部件与样件']]){
+ const sources=[[cell.f,'固定结构'],[cell.m,'运动部件与样件']]
+ // The continuous batch / vehicle lives in line space. Rebase its pose too.
+ if(cell.carrier?.visible){
+  cell.carrier.updateWorldMatrix(true,true)
+  sources.push([cell.carrier,'随线物料'])
+ }
+ for(const [source,name] of sources){
   const group=new T.Group();group.name=name;scene.add(group)
   source.traverseVisible(o=>{
    if(!o.isMesh)return

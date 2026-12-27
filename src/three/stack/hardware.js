@@ -1,8 +1,14 @@
+import {precise} from '../twin/precision.js'
 import * as T from 'three'
 export function hardware({scene,r,box,cyl,label,pipe,heads,feeds,term,beam,io,base,cpu,body,tableBase,white,grey,blue,ink,al,orange,black}){
  const leds=[]
  for(const [j,[slide,tip]] of heads.entries()){
   const d=j?1:-1
+  if(precise)for(const x of [-1,1]){
+   cyl(tip,al,.138*x,.191,.145,.022,.009,'y',16)
+   cyl(tip,ink,.138*x,.199,.145,.013,.01,'y',6)
+   for(const y of [1.73,2.01])cyl(slide,ink,x*.114,y,.094,.019,.008,'z',16)
+  }
   for(let x of [-1,1]){
    for(let y of [1.73,2.01])cyl(slide,al,x*.114,y,.097,.012,.014,'z',6)
    cyl(tip,al,.138*x,.178,.145,.014,.018,'y',6)

@@ -3,6 +3,7 @@
 当前 / Available
 
 - 工艺与设备双入口、三维工位、部件讲解、教学动画。Process and equipment navigation, 3D stations, callouts and illustrative animation.
+- 工位支持流畅和精细两档，支持下载带部件编号的离线讲解单。Two station detail levels and printable offline handouts.
 
 下一阶段 / Next
 

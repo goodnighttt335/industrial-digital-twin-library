@@ -5,6 +5,7 @@ import { processBook } from '../../web/process/routes'
 import { industries, z } from './data'
 import { registry } from './registry'
 import { installNavigation } from './navigation'
+import { useQuality } from '../stores/quality'
 import { getEngineTheme, subscribeEngineTheme } from '../engine/theme'
 import type { PageScope } from '../usePage'
 export function start(scope: PageScope) {
@@ -148,7 +149,7 @@ export function start(scope: PageScope) {
           if (ticket !== generation || !TwinEngine) return
           rendering = true
           engine = TwinEngine.line()
-          engine.attach($('world'), r.id, n, pick, one)
+          engine.attach($('world'), r.id, n, pick, one, undefined, useQuality.getState().mode)
           engine.setTheme?.(getEngineTheme())
           if (compare) engine.compare(true)
           engine.seek(time)
@@ -225,6 +226,8 @@ export function start(scope: PageScope) {
     scope.listen(document, 'keydown', (e: Event) => {
       if ((e as KeyboardEvent).key === 'Escape' && expanded) action('expand')
     })
+    const unsubscribe = useQuality.subscribe(({ mode }) => engine?.setQuality(mode))
+    scope.signal.addEventListener('abort', unsubscribe, { once: true })
     subscribeEngineTheme((mode) => {
       engine?.setTheme?.(mode)
       if (engine?.dirty) engine.draw()

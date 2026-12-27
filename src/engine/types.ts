@@ -1,5 +1,6 @@
 import type { StationView } from '../domain/catalog'
 
+export type ModelQuality = 'smooth' | 'fine'
 export type EngineTheme = 'light' | 'dark'
 
 export interface EngineThemePalette {
@@ -18,7 +19,15 @@ export interface EngineThemePalette {
   envIntensity: number
 }
 
+export interface PartMarkers {
+  width: number
+  height: number
+  pins: { n: number; x: number; y: number; row: number; right: number }[]
+}
+
 export interface StationCell {
+  quality: ModelQuality
+  parts?: { name: string; desc: string; look?: string }[]
   f: { children: { userData: { guide?: unknown } }[] }
   p?: unknown
   m?: unknown
@@ -33,7 +42,10 @@ export interface StationEngine {
     select: (index: number) => void,
     isolated: boolean,
     station?: StationView,
+    quality?: ModelQuality,
   ): void
+  setQuality(quality: ModelQuality): void
+  markers(): PartMarkers | undefined
   disconnect(): void
   draw(): void
   frame(): void

@@ -1,4 +1,6 @@
+import { stationSheet, type StationReference } from '../domain/stationSheet'
 import type { StationView } from '../domain/catalog'
+import { useQuality } from '../stores/quality'
 import { Playback } from './playback'
 import { SceneScope } from './scope'
 import { getEngineTheme, subscribeEngineTheme } from './theme'
@@ -6,6 +8,7 @@ import type { StationCell, StationEngine } from './types'
 
 interface Ports {
   station: StationView
+  references: StationReference[]
   engine: () => StationEngine
   settle: (host: HTMLElement, error?: string) => void
   exportGLB: (cell: StationCell, key: string, title: string) => Promise<void>
@@ -27,6 +30,7 @@ export function connectStation(
   ports: Ports,
 ) {
   const host = root.querySelector<HTMLElement>('.machineStage')!
+  const sheet = root.querySelector<HTMLButtonElement>('.stationSheet')!
   const tools = root.querySelector<HTMLElement>('.stationTools')!
   const play = tools.querySelector<HTMLButtonElement>('.motion')!
   const speed = tools.querySelector<HTMLButtonElement>('.viewSpeed')!
@@ -58,7 +62,8 @@ export function connectStation(
     if (!root.isConnected || scope.isClosed) return
     try {
       const line = (engine = ports.engine())
-      line.attach(host, id, index, () => {}, true, ports.station)
+      line.attach(host, id, index, () => {}, true, ports.station, useQuality.getState().mode)
+      scope.onDispose(useQuality.subscribe(({ mode }) => line.setQuality(mode)))
       line.setTheme?.(getEngineTheme())
       subscribeEngineTheme((mode) => {
         line.setTheme?.(mode)
@@ -93,12 +98,27 @@ export function connectStation(
         transport()
         paint(line)
       })
+      sheet.disabled = false
+      scope.listen(sheet, 'click', () => {
+        const canvas = host.querySelector('canvas')
+        if (!canvas) return
+        line.draw()
+        const html = stationSheet(
+          ports.station, line.cells[index], canvas.toDataURL('image/webp', 0.9),
+          ports.references, slider.disabled, line.markers(),
+        )
+        const link = document.createElement('a')
+        link.download = key + '-' + title + '-工位讲解单.html'
+        link.href = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' }))
+        link.click()
+        setTimeout(() => URL.revokeObjectURL(link.href), 30000)
+      })
       scope.listen(save, 'click', async () => {
         const label = save.querySelector('span')!
         save.disabled = true
         label.textContent = '生成中…'
         try {
-          await ports.exportGLB(cell, key, title)
+          await ports.exportGLB(line.cells[index], key, title)
           label.textContent = '导出 GLB'
           save.title = '再次导出 GLB'
         } catch (error) {

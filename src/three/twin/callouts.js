@@ -189,7 +189,7 @@ export function callouts(host,r,cam,parts,invalidate,onSelect){
   sides.forEach((list,right)=>{
    const min=right?(root.clientWidth<=850?142:92):top,gap=mobile?34:42
    list.sort((a,b)=>a.y-b.y)
-   const limit=!note.hidden&&(mobile||right&&panel?.hidden)?bottom-note.offsetHeight:bottom
+   const limit=!note.hidden&&(mobile||right&&panel?.hidden)?Math.min(bottom,note.offsetTop-22):bottom
    const cap=Math.max(1,Math.floor((limit-min)/gap)+1)
    if(list.length>cap)list.sort((a,b)=>Number(b===focus)-Number(a===focus))
    list.splice(cap).forEach(p=>p.tag.hidden=true)
@@ -199,6 +199,7 @@ export function callouts(host,r,cam,parts,invalidate,onSelect){
     const y=Math.max(prev+gap,Math.min(limit-gap*(list.length-1-i),p.y))
     prev=y
     const edge=mobile?10:Math.min(68,w*.046),x=right?w-edge:edge
+    p.right=right;p.row=y
     const {tag,line}=p
     tag.hidden=false;tag.classList.toggle('hot',p===focus);tag.setAttribute('aria-pressed',String(p===locked))
     tag.style.transform='translate('+Math.round(x)+'px,'+Math.round(y)+'px) translate('+(right?'-100%':'0')+',-50%)'
@@ -211,7 +212,14 @@ export function callouts(host,r,cam,parts,invalidate,onSelect){
  }
  const anchor=V(),tmp=V()
  toggle.setAttribute('aria-pressed','false')
- return {select:i=>pin(parts[i],false),draw(value){
+ return {markers:()=>({
+  width:root.clientWidth,height:root.clientHeight,
+  pins:parts.flatMap(({tag,x,y,row,right},i)=>tag.hidden?[]:[{n:i+1,x,y,row,right}]),
+ }),snapshot:()=>({name:locked?.name,show}),restore(saved,value){
+  expanded=!!value
+  mode(saved.show)
+  if(saved.name)pin(parts.find(p=>p.name===saved.name),false)
+ },select:i=>pin(parts[i],false),draw(value){
   if(!!value!==expanded){expanded=!!value;show=expanded;toggle.setAttribute('aria-pressed',String(show))}
   const focus=hover||locked
   if(focus){paint??=focusPass(r,cam);paint(focus)}
